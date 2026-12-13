@@ -11778,6 +11778,7 @@ function submitAddToHistory(idx) {
 }
 
   </script>
+  
   <script>
 // ============================================================
 // АДАПТЕР v2 — исправленный. Переопределяет старый адаптер выше.
@@ -11847,6 +11848,108 @@ function submitAddToHistory(idx) {
   });
 
   console.log('✅ АДАПТЕР v2 активен');
+})();
+</script>
+  <!-- ============================================================
+МОБИЛЬНЫЙ ФИКС v1 — компактный UI + чистый экран входа
+============================================================ -->
+<style id="mobileFix">
+/* --- Экран входа: прячем всю нижнюю аппаратуру --- */
+body.auth-screen #appBottomBar,
+body.auth-screen #mobileFab { display: none !important; }
+body.auth-screen { padding-bottom: 24px !important; }
+
+/* --- Компактная форма входа --- */
+#loginForm { margin: 16px auto !important; max-width: 420px; }
+#loginForm h2 { font-size: 22px; margin: 8px 0 16px; }
+#loginForm label { display: block; font-size: 14px; font-weight: 600; margin-top: 10px; }
+#loginForm input {
+  font-size: 16px !important; min-height: 46px;
+  border: 1px solid var(--color-border) !important; border-radius: 10px !important;
+  background: var(--color-surface-2) !important; color: var(--color-text-primary) !important;
+  box-sizing: border-box;
+}
+#loginForm button { min-height: 48px; border-radius: 10px !important; }
+
+@media (max-width: 768px) {
+  /* Возвращаем человеческие размеры текста */
+  :root {
+    --text-xs: 12px; --text-sm: 14px; --text-base: 16px; --text-md: 17px;
+    --text-lg: 19px; --text-xl: 22px; --text-2xl: 26px; --text-3xl: 32px;
+    --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px;
+    --bottom-bar-height: 140px; /* бар 64 + островок 64 + ручка */
+  }
+  body.bottom-bar-collapsed { --bottom-bar-height: 76px; }
+
+  /* 16px на инпутах = iOS не зумит при фокусе */
+  input, select, textarea { font-size: 16px !important; }
+  input:not([type="checkbox"]):not([type="radio"]), select { min-height: 46px; }
+  button { min-height: 44px; }
+  .bottom-nav-item, .more-tile, .abb-handle,
+  .font-style-btn, .palette-tile { min-height: 0 !important; }
+
+  /* --- Нижняя панель: бар 64px, а не 200px --- */
+  .app-bottom-bar {
+    min-height: 64px !important;
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    gap: 4px 8px;
+  }
+  .app-bottom-bar .abb-center { height: 64px; padding: 4px 10px 6px; border-radius: 16px 16px 0 0; }
+  .app-bottom-bar .bottom-nav-item { padding: 4px 6px; gap: 2px; }
+  .app-bottom-bar .bottom-nav-item .bn-icon { font-size: 24px; }
+  .app-bottom-bar .bottom-nav-item .bn-label { font-size: 11px; }
+  .app-bottom-bar .bottom-nav-item.active::before { width: 24px; height: 3px; }
+
+  .app-bottom-bar .abb-handle { width: 56px; height: 20px; margin-bottom: 64px; }
+  .app-bottom-bar.nav-collapsed .abb-handle { margin-bottom: 0; }
+  .app-bottom-bar .abb-handle svg { width: 18px; height: 18px; }
+
+  .app-bottom-bar .abb-avatar { width: 44px; height: 44px; font-size: 20px; }
+  .app-bottom-bar .abb-icon-btn { width: 46px; height: 46px; min-height: 46px; font-size: 24px; }
+  .app-bottom-bar .abb-logout { width: auto; padding: 0 14px; min-height: 46px; font-size: 14px; }
+
+  /* --- FAB: компактный, справа от островка, без наложения --- */
+  .mobile-fab {
+    width: 56px; height: 56px; right: 12px;
+    bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+  .mobile-fab .fab-icon { font-size: 26px; }
+
+  /* --- Контент: компактные заголовки и кнопки --- */
+  .part-page .part-header h3 { font-size: 20px; }
+  .part-page .part-header .btn-back { font-size: 15px; min-height: 44px; padding: 10px; }
+  .info-card .name { font-size: 24px; }
+  .info-card .category { font-size: 15px; }
+  .info-card .totals .item .value { font-size: 28px; }
+  .info-card .refresh-btn { font-size: 15px; min-height: 44px; }
+  .month-control-part1 select, .month-control-part1 button { font-size: 16px; min-height: 46px; }
+  .filter-controls label { font-size: 14px; }
+  .filter-controls input[type="date"], .filter-controls select,
+  .filter-controls button { font-size: 16px; min-height: 46px; padding: 10px 12px; }
+  .graphic-table .graphic-input { font-size: 16px !important; min-height: 44px !important; padding: 8px 4px !important; }
+  .transfer-modal h3 { font-size: 20px; }
+  .transfer-actions button { font-size: 16px; min-height: 48px; }
+
+  /* --- Модалка «Ещё»: плитки как на телефоне, не гиганты --- */
+  .more-modal-grid { grid-template-columns: repeat(3, 1fr); gap: 18px 10px; }
+  .more-tile .tile-icon { width: 72px; height: 72px; border-radius: 18px; font-size: 34px; }
+  .more-tile .tile-label { font-size: 12px; }
+  .more-modal-header h3 { font-size: 20px; }
+}
+</style>
+<script>
+(function () {
+  function syncAuthUI() {
+    var login = document.getElementById('loginForm');
+    var onAuth = login && login.style.display !== 'none';
+    document.body.classList.toggle('auth-screen', !!onAuth);
+  }
+  var login = document.getElementById('loginForm');
+  if (login && window.MutationObserver) {
+    new MutationObserver(syncAuthUI).observe(login, { attributes: true, attributeFilter: ['style'] });
+  }
+  window.addEventListener('load', syncAuthUI);
+  syncAuthUI();
 })();
 </script>
 </body>
