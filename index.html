@@ -11952,5 +11952,285 @@ body.auth-screen { padding-bottom: 24px !important; }
   syncAuthUI();
 })();
 </script>
+  <!-- ============================================================
+МАСШТАБ ИНТЕРФЕЙСА v1 — щипок + плавающий регулятор
+============================================================ -->
+<style id="uiZoomStyles">
+/* Скроллбары в палитре приложения */
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:var(--color-surface-2,#f1f3f6)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--color-accent,#6366f1),var(--color-accent-2,#8b5cf6));border-radius:8px;border:2px solid var(--color-surface-2,#f1f3f6)}
+::-webkit-scrollbar-thumb:hover{background:var(--color-accent-hover,#4f46e5)}
+*{scrollbar-width:thin;scrollbar-color:var(--color-accent,#6366f1) var(--color-surface-2,#f1f3f6)}
+
+/* Плавающая кнопка масштаба (слева, зеркально FAB) */
+#zfBtn{
+  position:fixed;left:12px;bottom:var(--zf-bottom,110px);
+  width:56px;height:56px;border-radius:50%;
+  background:var(--color-surface-solid,#fff);
+  border:1.5px solid var(--color-border,rgba(148,163,184,.25));
+  box-shadow:var(--shadow-md,0 8px 24px rgba(15,23,42,.15));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  cursor:pointer;z-index:1440;touch-action:manipulation;
+  transition:transform .15s ease,opacity .2s ease,border-color .2s;
+  font-family:inherit;padding:0;
+}
+#zfBtn:active{transform:scale(.9)}
+#zfBtn .zf-ico{font-size:15px;line-height:1}
+#zfBtn .zf-pct{font-size:11px;font-weight:800;color:var(--color-accent,#6366f1);line-height:1.1}
+#zfBtn.zf-modified{border-color:var(--color-accent,#6366f1)}
+#zfBtn.zf-hidden,#zfPanel.zf-hidden{opacity:0;pointer-events:none;transform:scale(.7)}
+
+/* Панель регулятора */
+#zfPanel{
+  position:fixed;left:12px;bottom:calc(var(--zf-bottom,110px) + 64px);
+  width:min(264px,calc(100vw - 24px));
+  background:var(--color-surface-solid,#fff);
+  border:1px solid var(--color-border,rgba(148,163,184,.25));
+  border-radius:16px;box-shadow:var(--shadow-lg,0 16px 48px rgba(15,23,42,.2));
+  padding:14px;z-index:1445;transform-origin:bottom left;
+  transition:transform .18s cubic-bezier(.2,.9,.3,1.1),opacity .18s;
+  transform:scale(.85);opacity:0;pointer-events:none;
+}
+#zfPanel.zf-open{transform:scale(1);opacity:1;pointer-events:auto}
+#zfPanel .zf-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+#zfPanel .zf-title{font-size:13px;font-weight:700;color:var(--color-text-primary,#0f172a);flex:1}
+#zfPanel .zf-val{font-size:12px;font-weight:800;color:#fff;background:linear-gradient(135deg,var(--color-accent,#6366f1),var(--color-accent-2,#8b5cf6));padding:3px 9px;border-radius:999px;min-width:44px;text-align:center}
+#zfPanel .zf-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+#zfPanel .zf-step{
+  width:40px;height:40px;border-radius:12px;flex-shrink:0;
+  background:var(--color-surface-2,#f4f6fa);
+  border:1.5px solid var(--color-border,rgba(148,163,184,.25));
+  color:var(--color-text-primary,#0f172a);font-size:20px;font-weight:800;line-height:1;
+  cursor:pointer;touch-action:manipulation;transition:transform .1s,border-color .15s;
+  display:flex;align-items:center;justify-content:center;font-family:inherit;padding:0;
+}
+#zfPanel .zf-step:hover{border-color:var(--color-accent,#6366f1);color:var(--color-accent,#6366f1)}
+#zfPanel .zf-step:active{transform:scale(.88)}
+#zfPanel .zf-step:disabled{opacity:.35;pointer-events:none}
+#zfRange{
+  flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:6px;outline:none;
+  background:linear-gradient(90deg,var(--color-accent,#6366f1) var(--zf-fill,40%),var(--color-border,rgba(148,163,184,.3)) var(--zf-fill,40%));
+  touch-action:none;cursor:pointer;margin:0;min-height:0;
+}
+#zfRange::-webkit-slider-thumb{
+  -webkit-appearance:none;width:22px;height:22px;border-radius:50%;
+  background:#fff;border:3px solid var(--color-accent,#6366f1);
+  box-shadow:0 2px 8px rgba(15,23,42,.25);cursor:grab;
+}
+#zfRange::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid var(--color-accent,#6366f1);box-shadow:0 2px 8px rgba(15,23,42,.25);cursor:grab}
+#zfPanel .zf-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+#zfPanel .zf-chip{
+  padding:6px 10px;border-radius:999px;font-size:12px;font-weight:700;
+  background:var(--color-surface-2,#f4f6fa);color:var(--color-text-secondary,#334155);
+  border:1.5px solid var(--color-border,rgba(148,163,184,.25));
+  cursor:pointer;touch-action:manipulation;transition:transform .1s;font-family:inherit;min-height:0;
+}
+#zfPanel .zf-chip:active{transform:scale(.92)}
+#zfPanel .zf-chip.zf-active{background:var(--color-accent,#6366f1);color:#fff;border-color:transparent}
+#zfPanel .zf-reset{
+  width:100%;padding:9px;border-radius:10px;font-size:13px;font-weight:700;
+  background:var(--color-accent-soft,rgba(99,102,241,.1));color:var(--color-accent,#6366f1);
+  border:none;cursor:pointer;touch-action:manipulation;font-family:inherit;min-height:0;
+}
+#zfPanel .zf-reset:active{transform:scale(.97)}
+#zfPanel .zf-hint{font-size:11px;color:var(--color-text-muted,#4b5563);margin-top:10px;line-height:1.45;text-align:center}
+
+@media (max-width:380px){
+  #zfBtn{width:48px;height:48px;left:10px}
+  #zfBtn .zf-pct{font-size:10px}
+  #zfPanel{left:10px;width:calc(100vw - 20px)}
+}
+/* iOS: поля не вызывают автозум при любом масштабе */
+@supports (-webkit-touch-callout:none){
+  @media (max-width:768px){
+    input:not([type=checkbox]):not([type=radio]),select,textarea{
+      font-size:calc(16px / var(--zf-scale,1)) !important;
+    }
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #zfBtn,#zfPanel,#zfPanel .zf-step,#zfPanel .zf-chip{transition:none}
+}
+</style>
+<script>
+(function () {
+  var KEY = 'uiZoom', MIN = 60, MAX = 160, STEP = 5;
+  var root = document.documentElement;
+  var zoom = 100;
+  try { zoom = parseInt(localStorage.getItem(KEY) || '100', 10) || 100; } catch (e) {}
+  zoom = clamp(zoom);
+
+  function clamp(v) { v = Math.round(v / STEP) * STEP; return Math.max(MIN, Math.min(MAX, v)); }
+
+  /* 1. Разрешаем нативный щипок (перекрывает любые прошлые запреты) */
+  var vp = document.querySelector('meta[name="viewport"]');
+  if (!vp) { vp = document.createElement('meta'); vp.name = 'viewport'; document.head.appendChild(vp); }
+  vp.setAttribute('content', 'width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover');
+
+  /* 2. DOM регулятора */
+  var wrap = document.createElement('div');
+  wrap.innerHTML =
+    '<button id="zfBtn" type="button" aria-label="Масштаб интерфейса" aria-expanded="false">' +
+      '<span class="zf-ico" aria-hidden="true">🔍</span><span class="zf-pct" id="zfBtnPct">100%</span>' +
+    '</button>' +
+    '<div id="zfPanel" role="dialog" aria-label="Масштаб интерфейса">' +
+      '<div class="zf-head"><span class="zf-title">Масштаб интерфейса</span><span class="zf-val" id="zfVal" aria-live="polite">100%</span></div>' +
+      '<div class="zf-row">' +
+        '<button class="zf-step" id="zfMinus" type="button" aria-label="Уменьшить">−</button>' +
+        '<input type="range" id="zfRange" min="' + MIN + '" max="' + MAX + '" step="' + STEP + '" value="100" aria-label="Масштаб, процентов">' +
+        '<button class="zf-step" id="zfPlus" type="button" aria-label="Увеличить">+</button>' +
+      '</div>' +
+      '<div class="zf-presets" id="zfPresets">' +
+        [75, 90, 100, 110, 125, 150].map(function (p) {
+          return '<button type="button" class="zf-chip" data-z="' + p + '">' + p + '%</button>';
+        }).join('') +
+      '</div>' +
+      '<button class="zf-reset" id="zfReset" type="button">↺ Сбросить (100%)</button>' +
+      '<div class="zf-hint">👌 Щипок двумя пальцами тоже работает.<br>Выбранный масштаб сохраняется.</div>' +
+    '</div>';
+  while (wrap.firstChild) document.body.appendChild(wrap.firstChild);
+
+  var btn = document.getElementById('zfBtn'),
+      panel = document.getElementById('zfPanel'),
+      btnPct = document.getElementById('zfBtnPct'),
+      val = document.getElementById('zfVal'),
+      range = document.getElementById('zfRange'),
+      minus = document.getElementById('zfMinus'),
+      plus = document.getElementById('zfPlus'),
+      presets = Array.prototype.slice.call(document.querySelectorAll('#zfPresets .zf-chip'));
+
+  /* 3. Применение масштаба ко всему интерфейсу */
+  var supportsZoom = typeof root.style.zoom === 'string';
+  function apply() {
+    var z = zoom / 100;
+    root.style.setProperty('--zf-scale', z);
+    if (supportsZoom) {
+      root.style.zoom = z;
+    } else {
+      document.body.style.zoom = z;
+      document.body.style.width = (10000 / zoom) + '%';
+    }
+    btnPct.textContent = zoom + '%';
+    val.textContent = zoom + '%';
+    range.value = zoom;
+    range.setAttribute('aria-valuetext', zoom + ' процентов');
+    range.style.setProperty('--zf-fill', ((zoom - MIN) / (MAX - MIN) * 100) + '%');
+    minus.disabled = zoom <= MIN;
+    plus.disabled = zoom >= MAX;
+    presets.forEach(function (c) { c.classList.toggle('zf-active', +c.getAttribute('data-z') === zoom); });
+    btn.classList.toggle('zf-modified', zoom !== 100);
+    try { localStorage.setItem(KEY, String(zoom)); } catch (e) {}
+    place();
+  }
+
+  /* 4. Позиция над нижней панелью (учитывает её реальную высоту) */
+  function place() {
+    var bar = document.getElementById('appBottomBar');
+    var h = bar ? bar.offsetHeight : 90;
+    root.style.setProperty('--zf-bottom', (h + 12) + 'px');
+  }
+  if (window.ResizeObserver) {
+    var barEl = document.getElementById('appBottomBar');
+    if (barEl) new ResizeObserver(place).observe(barEl);
+  }
+  window.addEventListener('resize', place);
+  window.addEventListener('orientationchange', function () { setTimeout(place, 300); });
+  window.addEventListener('load', place);
+
+  /* 5. Открытие / закрытие панели */
+  var open = false;
+  function setOpen(v) {
+    open = v;
+    panel.classList.toggle('zf-open', v);
+    btn.setAttribute('aria-expanded', String(v));
+  }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!open); });
+  document.addEventListener('click', function (e) {
+    if (open && !e.target.closest('#zfPanel') && !e.target.closest('#zfBtn')) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+
+  /* 6. Управление: кнопки (с автоповтором при удержании), слайдер, пресеты, сброс */
+  function bindStep(el, dir) {
+    var t = null, iv = null, held = false;
+    function step() {
+      var next = clamp(zoom + dir * STEP);
+      if (next === zoom) { clearInterval(iv); return; }
+      zoom = next; apply();
+    }
+    el.addEventListener('click', function () { if (held) { held = false; return; } step(); });
+    el.addEventListener('pointerdown', function () {
+      held = false;
+      t = setTimeout(function () { iv = setInterval(function () { held = true; step(); }, 110); }, 420);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+      el.addEventListener(ev, function () { clearTimeout(t); clearInterval(iv); });
+    });
+  }
+  bindStep(minus, -1);
+  bindStep(plus, 1);
+  range.addEventListener('input', function () { zoom = clamp(+range.value); apply(); });
+  presets.forEach(function (c) {
+    c.addEventListener('click', function () { zoom = clamp(+c.getAttribute('data-z')); apply(); });
+  });
+  document.getElementById('zfReset').addEventListener('click', function () {
+    zoom = 100; apply();
+    if (typeof window.toastOk === 'function') window.toastOk('Масштаб сброшен: 100%');
+  });
+
+  /* 7. Прячем регулятор на экране входа и поверх модалок */
+  function syncVis() {
+    var login = document.getElementById('loginForm');
+    var auth = (login && getComputedStyle(login).display !== 'none') ||
+               document.body.classList.contains('auth-screen');
+    var modal = document.querySelector('.modal-overlay.show, .transfer-modal-bg.show, .more-modal-bg.show');
+    var picker = document.getElementById('employeePickerModal');
+    var pickerOpen = picker && picker.style.display === 'flex';
+    var hide = !!(auth || modal || pickerOpen);
+    btn.classList.toggle('zf-hidden', hide);
+    panel.classList.toggle('zf-hidden', hide);
+    if (hide) setOpen(false);
+  }
+  var raf = false;
+  new MutationObserver(function () {
+    if (raf) return;
+    raf = true;
+    requestAnimationFrame(function () { raf = false; syncVis(); });
+  }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  window.addEventListener('load', syncVis);
+
+  /* 8. Щипок внутри установленного PWA (где нативный pinch отключён) */
+  var standalone = window.navigator.standalone === true ||
+    (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if (standalone) {
+    var pd = 0, pz = 100, pinching = false;
+    function dist(e) {
+      var a = e.touches[0], b = e.touches[1];
+      return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+    }
+    document.addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) { pinching = true; pd = dist(e); pz = zoom; }
+    }, { passive: true });
+    document.addEventListener('touchmove', function (e) {
+      if (pinching && e.touches.length === 2 && pd > 0) {
+        e.preventDefault();
+        zoom = clamp(pz * dist(e) / pd);
+        apply();
+      }
+    }, { passive: false });
+    document.addEventListener('touchend', function (e) {
+      if (e.touches.length < 2) pinching = false;
+    }, { passive: true });
+  }
+
+  /* Отладочный хук из консоли: __uiZoom.set(120) */
+  window.__uiZoom = { set: function (v) { zoom = clamp(v); apply(); }, get: function () { return zoom; } };
+
+  apply();
+  place();
+  syncVis();
+})();
+</script>
 </body>
 </html>
