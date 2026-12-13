@@ -20,10 +20,8 @@
 --tx:#0f172a;--tx2:#334155;--mut:#64748b;
 --acc:#6366f1;--acc2:#8b5cf6;--acc-hover:#4f46e5;--acc-soft:rgba(99,102,241,.12);
 --ok:#10b981;--warn:#f59e0b;--bad:#ef4444;--info:#0ea5e9;
---pl-podz:#94a3b8;--pl-vysh:#d4c77a;--pl-park:#5da84e;--pl-vyezd:#c94f7c;
 --sh-sm:0 2px 8px rgba(15,23,42,.07);--sh-md:0 8px 24px rgba(15,23,42,.1);--sh-lg:0 16px 48px rgba(15,23,42,.16);
---r:12px;--r-lg:18px;
---barH:138px;--barCollapsedH:74px;
+--r:12px;--r-lg:18px;--barH:138px;--barCollapsedH:74px;
 }
 body.dark{
 --bg1:#0a0a1a;--bg2:#1a0f2e;--bg3:#0a1a2e;--bg4:#0a1a1a;
@@ -41,13 +39,13 @@ body.pal-rose{--acc:#ec4899;--acc2:#f43f5e;--acc-hover:#db2777;--acc-soft:rgba(2
 body.pal-violet{--acc:#8b5cf6;--acc2:#a855f7;--acc-hover:#7c3aed;--acc-soft:rgba(139,92,246,.13);--bg1:#ede9fe;--bg2:#f3e8ff;--bg3:#faf5ff;--bg4:#f5f3ff}
 body.pal-crimson{--acc:#dc2626;--acc2:#ef4444;--acc-hover:#b91c1c;--acc-soft:rgba(220,38,38,.12);--bg1:#fee2e2;--bg2:#ffe4e6;--bg3:#fef2f2;--bg4:#fff1f2}
 body.pal-teal{--acc:#14b8a6;--acc2:#06b6d4;--acc-hover:#0d9488;--acc-soft:rgba(20,184,166,.13);--bg1:#ccfbf1;--bg2:#cffafe;--bg3:#ecfeff;--bg4:#f0fdfa}
-body.dark.pal-ocean{--acc:#38bdf8;--acc2:#22d3ee;--acc-hover:#7dd3fc;--acc-soft:rgba(56,189,248,.16);--bg1:#0a1929;--bg2:#0a2233;--bg3:#0a1a2e;--bg4:#0a2229}
-body.dark.pal-forest{--acc:#34d399;--acc2:#2dd4bf;--acc-hover:#6ee7b7;--acc-soft:rgba(52,211,153,.16);--bg1:#0a1a12;--bg2:#0a1f1a;--bg3:#0a1a1a;--bg4:#0a1f12}
-body.dark.pal-sunset{--acc:#fb923c;--acc2:#fbbf24;--acc-hover:#fdba74;--acc-soft:rgba(251,146,60,.16);--bg1:#2a1408;--bg2:#2a1a08;--bg3:#2a0e08;--bg4:#2a1a0e}
-body.dark.pal-rose{--acc:#f472b6;--acc2:#fb7185;--acc-hover:#f9a8d4;--acc-soft:rgba(244,114,182,.16);--bg1:#2a0f1f;--bg2:#2a0f2a;--bg3:#2a0a1a;--bg4:#2a0f12}
-body.dark.pal-violet{--acc:#a78bfa;--acc2:#c084fc;--acc-hover:#c4b5fd;--acc-soft:rgba(167,139,250,.16);--bg1:#1a0f2e;--bg2:#200f33;--bg3:#1a0f2e;--bg4:#1a0f29}
-body.dark.pal-crimson{--acc:#f87171;--acc2:#fb7185;--acc-hover:#fca5a5;--acc-soft:rgba(248,113,113,.16);--bg1:#2a0f0f;--bg2:#2a0f1a;--bg3:#2a0a0a;--bg4:#2a0f12}
-body.dark.pal-teal{--acc:#2dd4bf;--acc2:#22d3ee;--acc-hover:#5eead4;--acc-soft:rgba(45,212,191,.16);--bg1:#0a1a1a;--bg2:#0a1a22;--bg3:#0a1a1f;--bg4:#0a1a1a}
+body.dark.pal-ocean{--acc:#38bdf8;--acc2:#22d3ee;--acc-hover:#7dd3fc;--bg1:#0a1929;--bg2:#0a2233;--bg3:#0a1a2e;--bg4:#0a2229}
+body.dark.pal-forest{--acc:#34d399;--acc2:#2dd4bf;--acc-hover:#6ee7b7;--bg1:#0a1a12;--bg2:#0a1f1a;--bg3:#0a1a1a;--bg4:#0a1f12}
+body.dark.pal-sunset{--acc:#fb923c;--acc2:#fbbf24;--acc-hover:#fdba74;--bg1:#2a1408;--bg2:#2a1a08;--bg3:#2a0e08;--bg4:#2a1a0e}
+body.dark.pal-rose{--acc:#f472b6;--acc2:#fb7185;--acc-hover:#f9a8d4;--bg1:#2a0f1f;--bg2:#2a0f2a;--bg3:#2a0a1a;--bg4:#2a0f12}
+body.dark.pal-violet{--acc:#a78bfa;--acc2:#c084fc;--acc-hover:#c4b5fd;--bg1:#1a0f2e;--bg2:#200f33;--bg3:#1a0f2e;--bg4:#1a0f29}
+body.dark.pal-crimson{--acc:#f87171;--acc2:#fb7185;--acc-hover:#fca5a5;--bg1:#2a0f0f;--bg2:#2a0f1a;--bg3:#2a0a0a;--bg4:#2a0f12}
+body.dark.pal-teal{--acc:#2dd4bf;--acc2:#22d3ee;--acc-hover:#5eead4;--bg1:#0a1a1a;--bg2:#0a1a22;--bg3:#0a1a1f;--bg4:#0a1a1a}
 body.font-serif{--font:Georgia,'Times New Roman',serif}
 body.font-mono{--font:'JetBrains Mono',Consolas,monospace}
 body.font-rounded{--font:'Nunito','Segoe UI',sans-serif}
@@ -106,10 +104,8 @@ label.f>span{display:block;font-size:12.5px;font-weight:600;color:var(--mut);mar
 .err{padding:12px 14px;border-left:4px solid var(--bad);background:rgba(239,68,68,.07);border-radius:8px;color:var(--bad);font-size:14px;margin:8px 0}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid var(--acc-soft);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
-/* login */
 #loginView{max-width:400px;margin:6vh auto}
 #loginView h2{text-align:center;font-size:22px;margin-bottom:16px}
-/* view */
 .vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-sub)}
 .vhead h3{font-size:19px;flex:1}
 .tscroll{overflow:auto;max-height:74vh;border:1px solid var(--border-sub);border-radius:var(--r);background:var(--surface);-webkit-overflow-scrolling:touch}
@@ -120,7 +116,6 @@ table.dt tbody tr:hover td{background:var(--acc-soft)}
 .gcell{width:100%;min-width:56px;border:none;background:transparent;text-align:center;padding:8px 4px;min-height:40px;border-radius:6px;font-size:14px}
 .gcell:focus{outline:2px solid var(--acc);background:var(--acc-soft)}
 .gcell[readonly]{color:var(--mut);cursor:not-allowed}
-/* dashboard */
 .kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .kpi{flex:1 1 200px;background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r);padding:14px 16px}
 .kpi .lb{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:700}
@@ -134,7 +129,6 @@ table.dt tbody tr:hover td{background:var(--acc-soft)}
 .shift .ln:last-child{border:none}
 .shift .ln b{color:var(--tx);text-align:right}
 .shift .ft{padding:8px 12px;border-top:1px solid var(--border-sub);display:flex;gap:6px}
-/* games */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .game{border-radius:var(--r);padding:12px 14px;color:#fff;display:flex;flex-direction:column;gap:5px;cursor:pointer;border:2px solid transparent;transition:.15s;position:relative}
 .game:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
@@ -148,7 +142,6 @@ table.dt tbody tr:hover td{background:var(--acc-soft)}
 .game .ga{display:flex;gap:5px;margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25)}
 .game .ga button{width:32px;height:30px;border-radius:7px;border:none;background:rgba(255,255,255,.22);color:#fff;font-size:14px}
 .game .ga button:hover{background:rgba(255,255,255,.4)}
-/* history cards */
 .hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .hcard{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r);padding:14px;cursor:pointer;transition:.15s}
 .hcard:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:var(--sh-sm)}
@@ -158,14 +151,12 @@ table.dt tbody tr:hover td{background:var(--acc-soft)}
 .seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
 .seg button{padding:6px 12px;border:none;border-radius:7px;background:transparent;color:var(--tx2);font-size:13px;font-weight:600}
 .seg button.on{background:var(--acc);color:#fff}
-/* dropdown */
 .dd{position:relative;display:inline-block}
 .dd-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:1200;min-width:230px;max-height:300px;overflow:auto;background:var(--surface-solid);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-lg);padding:6px;display:none}
 .dd.open .dd-menu{display:block}
 .dd-menu label{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;font-size:13.5px;color:var(--tx2);cursor:pointer}
 .dd-menu label:hover{background:var(--acc-soft)}
 .dd-menu input{width:16px;height:16px;accent-color:var(--acc)}
-/* bottom bar */
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:900;min-height:60px;display:flex;align-items:center;gap:8px;
 padding:6px 14px calc(6px + env(safe-area-inset-bottom));background:var(--surface);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
 border-top:1px solid var(--glass-border);box-shadow:0 -6px 24px rgba(15,23,42,.1)}
@@ -197,7 +188,6 @@ border-radius:10px 10px 0 0;background:var(--surface-solid);color:var(--mut);dis
 .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface-solid)}
 #updInd{display:none;background:var(--warn);color:#fff;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:.65}50%{opacity:1}}
-/* fab + zoom */
 #fab{position:fixed;right:14px;bottom:calc(var(--barH) + env(safe-area-inset-bottom) + 12px);width:54px;height:54px;border-radius:50%;border:none;
 background:var(--ok);color:#fff;font-size:24px;box-shadow:0 8px 22px rgba(16,185,129,.4);z-index:940;display:none;align-items:center;justify-content:center;transition:transform .15s,bottom .35s}
 #fab:active{transform:scale(.9)}
@@ -216,7 +206,6 @@ background:var(--surface-solid);border:1px solid var(--border);border-radius:16p
 body.auth #bar,body.auth #fab,body.auth #zoomBtn,body.auth #zoomPanel{display:none!important}
 body.auth{padding-bottom:24px}
 body.modal-open #fab,body.modal-open #zoomBtn,body.modal-open #zoomPanel{display:none!important}
-/* notif pop */
 #notifPop{position:fixed;right:12px;bottom:calc(var(--barH) + env(safe-area-inset-bottom) + 10px);width:min(400px,94vw);max-height:66vh;overflow:auto;z-index:960;
 background:var(--surface-solid);border:1px solid var(--border);border-radius:14px;box-shadow:var(--sh-lg);display:none}
 #notifPop.open{display:block}
@@ -227,7 +216,6 @@ background:var(--surface-solid);border:1px solid var(--border);border-radius:14p
 .ni b{display:block;font-size:13.5px;margin-bottom:2px}
 .ni p{margin:0;font-size:12.5px;color:var(--tx2)}
 .ni time{font-size:10.5px;color:var(--mut)}
-/* modal */
 .overlay{position:fixed;inset:0;z-index:1000;background:rgba(8,10,18,.66);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;animation:fin .18s}
 @keyframes fin{from{opacity:0}to{opacity:1}}
 .modal{background:var(--surface-solid);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-lg);width:100%;max-height:92vh;overflow:auto;padding:18px;position:relative;animation:min .22s cubic-bezier(.2,.9,.3,1.1)}
@@ -242,7 +230,6 @@ background:var(--surface-solid);border:1px solid var(--border);border-radius:14p
 .inforow b{color:var(--tx);text-align:right}
 .sect{background:var(--surface2);border:1px solid var(--border-sub);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
 .sect b.tt{display:block;margin-bottom:5px;color:var(--tx)}
-/* tiles */
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:transparent;padding:4px;color:var(--tx)}
 .tile i{font-style:normal;width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:27px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:var(--sh-sm);transition:transform .15s}
@@ -252,13 +239,11 @@ background:var(--surface-solid);border:1px solid var(--border);border-radius:14p
 .tile:nth-child(4n+2) i{background:linear-gradient(135deg,#10b981,#059669)}
 .tile:nth-child(4n+3) i{background:linear-gradient(135deg,#f59e0b,#d97706)}
 .tile:nth-child(4n+4) i{background:linear-gradient(135deg,#ec4899,#be185d)}
-/* toasts */
 #toasts{position:fixed;top:12px;right:12px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:min(380px,92vw)}
 .toast{display:flex;gap:9px;align-items:flex-start;background:var(--surface-solid);border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:10px;padding:11px 13px;box-shadow:var(--sh-lg);font-size:13.5px;animation:tin .25s}
 .toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
 .toast button{border:none;background:none;color:var(--mut);font-size:15px;padding:0;margin-left:auto}
 @keyframes tin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-/* charts */
 .pies{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .piebox{flex:1 1 300px;background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r);padding:14px}
 .piebox h4{font-size:14.5px;margin-bottom:8px}
@@ -269,17 +254,24 @@ details.blk{background:var(--surface);border:1px solid var(--border-sub);border-
 details.blk summary{cursor:pointer;padding:11px 14px;font-weight:700;font-size:14px;background:var(--surface2);user-select:none}
 details.blk .inner{padding:10px}
 .clickrow{cursor:pointer}
-/* schedule editor */
-.sched-block{margin-bottom:14px}
-.sched-place{display:inline-block;font-weight:800;font-size:14px;padding:5px 12px;border-radius:8px;color:#111;margin-bottom:5px}
-.sched-t{border-collapse:collapse;width:100%;border:1px solid var(--border)}
-.sched-t td{border:1px solid var(--border);padding:3px;vertical-align:top}
-.sched-t textarea{width:100%;border:none;background:transparent;resize:vertical;min-height:34px;font-size:13px;padding:5px;text-align:center;font-family:inherit}
-.sched-t textarea:focus{outline:2px solid var(--acc);border-radius:4px}
-.sched-t input[type=date]{width:100%;border:none;background:transparent;text-align:center;font-weight:700;font-size:13.5px;padding:4px}
-.picker-t{width:100%;border-collapse:collapse;font-size:13.5px}
-.picker-t td,.picker-t th{padding:6px 9px;border-bottom:1px solid var(--border-sub);text-align:left}
-/* profile grids */
+.sched-block{margin-bottom:14px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
+.sched-head{display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:800;font-size:15px;color:#111}
+.sched-head input[type=date]{border:none;background:rgba(255,255,255,.55);border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;color:#111;margin-left:auto;min-height:36px}
+.sched-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sched-table{border-collapse:collapse;width:100%;min-width:640px}
+.sched-table th{padding:6px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:var(--surface2);color:var(--tx2);border-bottom:1px solid var(--border);text-align:center}
+.sched-table td{border-bottom:1px solid var(--border-sub);padding:4px;vertical-align:top}
+.sched-ta{width:100%;min-height:64px;border:none;background:transparent;resize:vertical;font-family:inherit;font-size:14px;line-height:1.45;padding:6px;text-align:center;color:var(--tx);border-radius:6px}
+.sched-ta:focus{outline:2px solid var(--acc);background:var(--acc-soft)}
+.sched-ta.dirty{background:rgba(245,158,11,.10)}
+.sched-fio-wrap{display:flex;gap:4px;align-items:stretch}
+.sched-pick-btn{border:none;background:var(--acc);color:#fff;border-radius:8px;padding:0 10px;cursor:pointer;font-size:15px;min-width:38px}
+.sched-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sched-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.sched-tab{padding:8px 14px;border-radius:9px;border:1.5px solid var(--border);background:var(--surface2);color:var(--tx2);font-weight:600;cursor:pointer;font-size:14px;min-height:40px;position:relative}
+.sched-tab.on{background:var(--acc);color:#fff;border-color:transparent}
+.sched-tab .dot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--warn);border:2px solid var(--surface-solid)}
+.sched-banner{padding:10px 14px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid var(--warn);color:var(--tx2);font-size:13px;margin-bottom:12px}
 .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ptile{border:2px solid var(--border);border-radius:11px;overflow:hidden;background:transparent;padding:0}
 .ptile.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
@@ -290,7 +282,6 @@ details.blk .inner{padding:10px}
 .ftile.on{border-color:var(--acc);background:var(--acc-soft)}
 .ftile b{display:block;font-size:13.5px}
 .ftile small{font-size:11px;color:var(--mut)}
-/* mobile */
 @media (max-width:768px){
 body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
 .card{padding:14px 12px;border-radius:14px}
@@ -315,7 +306,7 @@ body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
 .inp,select.inp,textarea.inp{font-size:16px}
 .games{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
 .fgrid{grid-template-columns:1fr}
-.pgrid{grid-template-columns:repeat(4,1fr)}
+.sched-table{min-width:560px}.sched-ta{font-size:15px}.sched-head{font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
@@ -372,11 +363,11 @@ body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
 
 <script>
 "use strict";
-/* ═══════════ КОНФИГ / ТРАНСПОРТ ═══════════ */
+/* ═══════════ ТРАНСПОРТ ═══════════ */
 const GAS_URL='https://script.google.com/macros/s/AKfycbwPdzRkNggOacXmxN0IaB-bwamKyHhspb5gUuIujUlGJKgJubw7tLXbw6RwTbQwsfOzow/exec';
 const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSdo3UBSrCIRiYuuuFGDFeFzf-9I0poUsbYN85hcJIaMGa_V-Q/viewform';
 async function api(action,...args){
-if(action==='updateZarplataOnly')return api('runFromWebApp',...args); // совместимость со старым doPost
+if(action==='updateZarplataOnly')return api('runFromWebApp',...args);
 let r;
 try{r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,args})});}
 catch(e){throw new Error('Нет связи с сервером. Проверьте интернет.');}
@@ -398,7 +389,6 @@ const PLACES=['Подземка','Вышка','Парк','Выезд'];
 const PLACE_COLORS={'подземка':'#94a3b8','вышка':'#d4c77a','парк':'#5da84e','перекресток':'#5da84e','перекрёсток':'#5da84e','выезд':'#c94f7c'};
 const TYPE_PALETTE=['#1a73e8','#e91e63','#ff9800','#9c27b0','#00bcd4','#8bc34a','#ff5722','#3f51b5','#795548','#009688','#f44336','#607d8b'];
 function placeColor(p){const k=String(p||'').toLowerCase().replace(/ё/g,'е').trim();if(PLACE_COLORS[k])return PLACE_COLORS[k];for(const key in PLACE_COLORS)if(k.includes(key))return PLACE_COLORS[key];return '#9e9e9e';}
-function placeClass(p){const k=String(p||'').toLowerCase();if(k.includes('подземка'))return'bg-podz';if(k.includes('парк')||k.includes('перекр'))return'bg-park';if(k.includes('вышка'))return'bg-vysh';if(k.includes('выезд'))return'bg-vyezd';return'';}
 function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function ruDate(s){if(!s)return'';const p=String(s).split('-');return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:s;}
 function parseDateFlexible(str,defYear){
@@ -453,7 +443,6 @@ h+='<tbody>';
 rows.forEach(r=>{h+='<tr>'+r.map(c=>{const x=cellNorm(c);return'<td style="'+cellStyle(c)+'">'+esc(fmtCellDate(String(x.value)))+'</td>';}).join('')+'</tr>';});
 return h+'</tbody></table></div>';
 }
-/* видимость колонок */
 const COLREG={};
 function colVisible(key,id,def=true){try{const s=JSON.parse(localStorage.getItem('cols_'+key)||'{}');return s[id]===undefined?def:!!s[id];}catch(e){return def;}}
 function colSet(key,id,v){try{const s=JSON.parse(localStorage.getItem('cols_'+key)||'{}');s[id]=v;localStorage.setItem('cols_'+key,JSON.stringify(s));}catch(e){}}
@@ -488,7 +477,7 @@ function setAvatar(el,name,url){if(!el)return;const init=(name||'?').trim().char
 if(url){el.innerHTML='';const img=document.createElement('img');img.alt='';img.src=url;img.onerror=()=>{el.textContent=init;};el.appendChild(img);}else el.textContent=init;}
 async function loadUserPrefs(){
 if(!S.name)return;
-try{const[ pal,font,bg,av]=await Promise.all([api('getUserPalette',S.name),api('getUserFontStyle',S.name),api('getUserBackground',S.name),api('getUserAvatar',S.name)]);
+try{const[pal,font,bg,av]=await Promise.all([api('getUserPalette',S.name),api('getUserFontStyle',S.name),api('getUserBackground',S.name),api('getUserAvatar',S.name)]);
 applyPalette(pal);applyFont(font);applyBg(bg);S.user.avatar=av||'';setAvatar($('barAvatar'),S.name,av);}catch(e){}
 try{$('barTime').textContent=await api('getLastUpdateTime',S.name)||'—';}catch(e){$('barTime').textContent='—';}
 }
@@ -524,7 +513,6 @@ const mgr=S.role==='Менеджер ОП';
 $('navSalary').style.display=mgr?'none':'';
 $('navShifts').style.display=mgr?'none':'';
 $('fab').style.display=(mgr||window.innerWidth>768)?'none':'';
-if(mgr&&window.innerWidth<=768)$('fab').style.display='none';
 }
 function showUpd(t){const el=$('updInd');el.textContent=t;el.style.display='inline-flex';}
 function hideUpdSoon(t){const el=$('updInd');el.textContent=t;setTimeout(()=>el.style.display='none',3000);}
@@ -634,7 +622,6 @@ case 10:renderAnalytics(body);break;
 case 11:renderInvent(body);break;
 }
 }
-/* ── 1 зарплата ── */
 function renderPart1(body){
 const rows=(S.parts.part1||{}).rows||[];
 let h='<div class="row" style="margin-bottom:12px;background:var(--surface2);padding:10px 12px;border-radius:10px;border:1px solid var(--border-sub)">'+
@@ -654,7 +641,6 @@ showPart(1);loadUserPrefs();
 if(msg&&String(msg).startsWith('⚠️'))warn(msg);else ok('Зарплата обновлена за '+m);
 }catch(e){bad(e.message);if(btn){btn.disabled=false;btn.textContent='🔄 Обновить за месяц';}}
 }
-/* ── 2 график ── */
 function renderPart2(body){
 const rows=(S.parts.part2||{}).rows||[];
 const head=rows[0]||[],data=rows[1]||[];
@@ -689,7 +675,6 @@ const d=await api('getPartData',S.name,2);S.parts.part2=(d&&d.rows)?d:{rows:[]};
 showPart(2);loadUserPrefs();ok(msg||'График сохранён');
 }catch(e){bad(e.message);btn.disabled=false;btn.textContent='💾 Сохранить график';}
 }
-/* ── 3 метрики ── */
 async function renderPart3(body){
 const rows=(S.parts.part3||{}).rows||[];
 if(rows.length<2){body.innerHTML='<div class="empty">Нет данных</div>';return;}
@@ -766,7 +751,6 @@ if(r&&r.success){ok(r.message);S.mtk.ch={};loadMTKAdmin();}else bad(r&&r.message
 }catch(e){bad(e.message);}
 if(btn){btn.disabled=false;btn.textContent='💾 Сохранить';}
 }
-/* ── 4 категории ── */
 function renderPart4(body){
 const rows=(S.parts.part4||{}).rows||[];
 let h='<div class="tscroll"><table class="dt"><thead><tr><th style="text-align:left">Категория</th><th>Отметка</th></tr></thead><tbody>';
@@ -817,7 +801,6 @@ if(res&&res.success){td.textContent=res.newValue;td.style.background='rgba(16,18
 else{td.textContent=cur;bad(res&&res.message||'Не удалось изменить');}}
 catch(e){td.style.opacity='';td.style.pointerEvents='';td.textContent=cur;bad(e.message);}
 }
-/* ── 5 расписание ── */
 function renderPart5(body){
 const rows=(S.parts.part5||{}).rows||[];
 const n=Math.floor(rows.length/5);let h='',any=false;
@@ -842,7 +825,6 @@ h+='</div>';
 }
 body.innerHTML=any?h:'<div class="empty">У вас нет ближайших смен 🌙</div>';
 }
-/* ── 6 график сотрудников ── */
 function renderPart6(body){
 const rows=(S.parts.part6||{}).rows||[];
 const extra=$('vheadExtra');
@@ -1196,7 +1178,7 @@ let loaded=0;
 for(const d of DAYS){
 if(!S.sched.days[d]){
 try{const data=await api('getScheduleDataWithCalendar',d);
-if(data&&!data.error){S.sched.days[d]=data;S.sched.dirty[d]=false;}}catch(e){console.warn(d,e.message);}
+if(data&&!data.error){S.sched.days[d]=data;S.sched.dirty[d]=false;normalizeDay(d,data);}}catch(e){console.warn(d,e.message);}
 }
 loaded++;const el=$('schedLoad');if(el)el.innerHTML='<span class="spin"></span> Загружено '+loaded+' из 7 дней…';
 if(loaded===1&&S.sched.days[day])renderScheduleDay(day);
@@ -1204,51 +1186,93 @@ if(loaded===1&&S.sched.days[day])renderScheduleDay(day);
 S.sched.loading=false;
 const el=$('schedLoad');if(el)el.textContent='✅ Все дни загружены';
 if(S.sched.days[day])renderScheduleDay(day);
-else $('schedBody').innerHTML='<div class="err">Не удалось загрузить данные дня «'+esc(day)+'». Проверьте, что в doPost добавлены действия редактора расписания (см. инструкцию).</div>';
+else $('schedBody').innerHTML='<div class="err">Не удалось загрузить данные дня «'+esc(day)+'». Проверьте, что в doPost добавлены действия редактора расписания.</div>';
 }catch(e){S.sched.loading=false;const b=$('schedBody');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
 }
-function renderScheduleDay(day){
-const data=S.sched.days[day];if(!data||!data.values)return;
-const headers=S.sched.headers||[];
+function normalizeDay(day,data){
 const now=new Date();now.setHours(0,0,0,0);
 const dow=now.getDay();const monday=new Date(now);monday.setDate(now.getDate()-((dow===0)?6:dow-1));
 const di=DAYS.indexOf(day);
 const target=new Date(monday);target.setDate(monday.getDate()+di);
-const targetStr=String(target.getDate()).padStart(2,'0')+'.'+String(target.getMonth()+1).padStart(2,'0')+'.'+target.getFullYear();
-const targetISO=iso(target);
-const blocks=[{s:0,c:'#b5b5b5',pi:0},{s:6,c:'#dad291',pi:6},{s:12,c:'#69c144',pi:12},{s:18,c:'#d54488',pi:18}];
-blocks.forEach(b=>{
-const oldStr=String(data.values[0][b.s]||'').trim();
-const oldD=parseDateFlexible(oldStr);
-if(!oldD||oldD<monday){for(let o=0;o<5;o++)data.values[2][b.s+o]='';}
-data.values[0][b.s]=targetStr;
+const tStr=String(target.getDate()).padStart(2,'0')+'.'+String(target.getMonth()+1).padStart(2,'0')+'.'+target.getFullYear();
+[0,6,12,18].forEach(s=>{
+const old=String(data.values[0][s]||'').trim();
+const p=old.split('.');
+let oldD=null;
+if(p.length===3){oldD=new Date(+p[2],+p[1]-1,+p[0]);if(isNaN(oldD))oldD=null;}
+if(!oldD||oldD<monday){for(let o=0;o<5;o++){if(String(data.values[2][s+o]||'').trim()!==''){data.values[2][s+o]='';S.sched.dirty[day]=true;}}}
+if(old!==tStr){data.values[0][s]=tStr;}
 });
-let h='<div class="row" style="margin-bottom:10px">'+DAYS.map(d=>'<button class="btn sm'+(d===day?' pri':'')+'" data-act="schedDay" data-d="'+d+'">'+d.slice(0,2)+'</button>').join('')+'</div>';
-blocks.forEach((b,bi)=>{
-const place=headers[b.pi]?String(headers[b.pi].value||'').trim():PLACES[bi];
-h+='<div class="sched-block"><span class="sched-place" style="background:'+b.c+'">'+esc(place||PLACES[bi])+'</span>'+
-'<table class="sched-t"><tr><td colspan="5" style="background:'+b.c+'33"><input type="date" class="schedDate" data-inp="schedDate" data-day="'+day+'" data-b="'+bi+'" value="'+targetISO+'"></td></tr><tr>';
-for(let c=0;c<5;c++){const hd=data.values[1][b.s+c];h+='<td style="background:var(--surface2);text-align:center;font-size:11.5px;font-weight:700;padding:5px">'+esc(String(hd??''))+'</td>';}
-h+='</tr><tr>';
-for(let c=0;c<5;c++){
-const v=String(data.values[2][b.s+c]??'');
-h+='<td style="min-width:'+(c===0?150:90)+'px"><div style="display:flex;gap:2px"><textarea class="schedTa" data-inp="schedTa" data-day="'+day+'" data-b="'+bi+'" data-c="'+c+'" rows="2">'+esc(v)+'</textarea>'+
-(c===0?'<button class="btn sm" data-act="picker" data-day="'+day+'" data-b="'+bi+'" style="align-self:stretch">👥</button>':'')+'</div></td>';
 }
-h+='</tr></table></div>';
+function renderScheduleDay(day){
+const data=S.sched.days[day];if(!data||!data.values)return;
+const root=$('schedBody');if(!root)return;
+const now=new Date();now.setHours(0,0,0,0);
+const dow=now.getDay();const monday=new Date(now);monday.setDate(now.getDate()-((dow===0)?6:dow-1));
+const di=DAYS.indexOf(day);
+const target=new Date(monday);target.setDate(monday.getDate()+di);
+const targetISO=iso(target);
+const blocks=[{s:0,c:'#b5b5b5',n:'Подземка'},{s:6,c:'#dad291',n:'Вышка'},{s:12,c:'#69c144',n:'Парк'},{s:18,c:'#d54488',n:'Выезд'}];
+let h='<div class="sched-tabs" id="schedTabs">'+DAYS.map(d=>'<button class="sched-tab'+(d===day?' on':'')+'" data-act="schedDay" data-d="'+d+'">'+d.slice(0,2)+(S.sched.dirty[d]?'<span class="dot"></span>':'')+'</button>').join('')+'</div>';
+blocks.forEach((b,bi)=>{
+const dateStr=String(data.values[0][b.s]||'');
+const p=dateStr.split('.');
+const dObj=p.length===3?new Date(+p[2],+p[1]-1,+p[0]):null;
+h+='<div class="sched-block"><div class="sched-head" style="background:'+b.c+'">'+esc(b.n)+
+'<input type="date" data-inp="schedDate" data-day="'+day+'" data-b="'+bi+'" value="'+(dObj?iso(dObj):targetISO)+'"></div>'+
+'<div class="sched-scroll"><table class="sched-table"><thead><tr>'+['ФИО','Время','ЛТ','Сюжет / Персонаж','Допы'].map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody><tr>';
+for(let c=0;c<5;c++){
+const val=String(data.values[2][b.s+c]||'');
+if(c===0){
+h+='<td style="min-width:170px"><div class="sched-fio-wrap"><textarea class="sched-ta" rows="3" data-inp="schedTa" data-day="'+day+'" data-b="'+bi+'" data-c="'+c+'">'+esc(val)+'</textarea>'+
+'<button class="sched-pick-btn" data-act="picker" data-day="'+day+'" data-b="'+bi+'" title="Выбрать сотрудников">👥</button></div></td>';
+}else{
+h+='<td style="min-width:'+(c===3?150:110)+'px"><textarea class="sched-ta" rows="3" data-inp="schedTa" data-day="'+day+'" data-b="'+bi+'" data-c="'+c+'">'+esc(val)+'</textarea></td>';
+}
+}
+h+='</tr></tbody></table></div></div>';
 });
-h+='<div class="row" style="margin-top:12px"><button class="btn ok" data-act="schedSave" id="schedSaveBtn">💾 Сохранить ВСЕ дни</button><button class="btn pri" data-act="schedSend" id="schedSendBtn">📨 Отправить расписание</button><button class="btn" data-act="schedSummary">📋 Сводка</button></div>';
-$('schedBody').innerHTML=h;
+h+='<div class="sched-actions"><button class="btn ok" data-act="schedSave" id="schedSaveBtn">💾 Сохранить ВСЕ дни</button>'+
+'<button class="btn pri" data-act="schedSend" id="schedSendBtn">📨 Отправить расписание</button>'+
+'<button class="btn" data-act="schedSummary">📋 Сводка</button></div>';
+root.innerHTML=h;
+root.querySelectorAll('[data-inp="schedTa"]').forEach(ta=>{
+ta.setAttribute('data-orig',ta.value);
+ta.addEventListener('input',function(){
+const bi=+this.dataset.b,c=+this.dataset.c;
+S.sched.days[day].values[2][blocks[bi].s+c]=this.value;
+S.sched.dirty[day]=true;
+this.classList.toggle('dirty',this.value!==this.getAttribute('data-orig'));
+renderTabsDirty();
+});
+});
+root.querySelectorAll('[data-inp="schedDate"]').forEach(inp=>{
+inp.addEventListener('change',function(){
+const bi=+this.dataset.b;if(!this.value)return;
+const p=this.value.split('-');
+S.sched.days[day].values[0][blocks[bi].s]=p[2]+'.'+p[1]+'.'+p[0];
+S.sched.dirty[day]=true;renderTabsDirty();
+});
+});
+}
+function renderTabsDirty(){
+document.querySelectorAll('#schedTabs .sched-tab').forEach(b=>{
+const d=b.dataset.d;
+b.classList.toggle('on',d===S.sched.day);
+const dot=b.querySelector('.dot');
+if(S.sched.dirty[d]&&!dot){const s=document.createElement('span');s.className='dot';b.appendChild(s);}
+if(!S.sched.dirty[d]&&dot)dot.remove();
+});
 }
 async function schedSave(){
-const days={};
-DAYS.forEach(d=>{if(S.sched.dirty[d]&&S.sched.days[d])days[d]=S.sched.days[d].values;});
-if(!Object.keys(days).length){info('Нет изменений для сохранения');return;}
+const days={};const names=[];
+DAYS.forEach(d=>{if(S.sched.dirty[d]&&S.sched.days[d]){days[d]=S.sched.days[d].values;names.push(d);}});
+if(!names.length){info('Нет изменений для сохранения');return;}
 const btn=$('schedSaveBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Сохранение…';
 try{
 const r=await api('saveAllScheduleDays',days);
 if(r&&r.error)bad(r.error);
-else{ok('Все изменения сохранены, цвета графика обновлены');Object.keys(days).forEach(d=>S.sched.dirty[d]=false);}
+else{names.forEach(d=>S.sched.dirty[d]=false);renderTabsDirty();ok('Сохранены дни: '+names.join(', ')+'. Цвета графика обновлены.');}
 }catch(e){bad(e.message);}
 btn.disabled=false;btn.textContent='💾 Сохранить ВСЕ дни';
 }
@@ -1259,37 +1283,37 @@ catch(e){bad(e.message);}
 btn.disabled=false;btn.textContent='📨 Отправить расписание';
 }
 function schedSummary(){
-let h='<h3>📋 Сводка по расписанию</h3><div class="tscroll" style="max-height:66vh"><table class="dt"><thead><tr><th>День</th>'+PLACES.map(p=>'<th>'+p+'</th>').join('')+'</tr></thead><tbody>';
+let h='<h3>📋 Сводка недели</h3><div class="tscroll" style="max-height:66vh"><table class="dt"><thead><tr><th>День</th>'+PLACES.map(p=>'<th>'+p+'</th>').join('')+'</tr></thead><tbody>';
 DAYS.forEach(d=>{
 const data=S.sched.days[d];if(!data)return;
-h+='<tr><td style="font-weight:700">'+d+'</td>'+[0,6,12,18].map(s=>'<td style="white-space:pre-wrap;text-align:left">'+esc(String(data.values[2][s]||''))+'</td>').join('')+'</tr>';
+h+='<tr><td style="font-weight:700">'+d+'</td>'+[0,6,12,18].map(s=>'<td style="white-space:pre-wrap;text-align:left">'+esc(String(data.values[2][s]||'—'))+'</td>').join('')+'</tr>';
 });
 openModal(h+'</tbody></table></div>',{w:820});
 }
 async function openPicker(day,bi){
 const data=S.sched.days[day];
-const dateInput=document.querySelector('.schedDate[data-day="'+day+'"][data-b="'+bi+'"]');
-const dateStr=dateInput?dateInput.value:'';
-if(!S.empList.length){try{S.empList=await api('getEmployeesForBot')||[];}catch(e){bad(e.message);return;}}
-if(!Object.keys(S.graphicAll).length){try{S.graphicAll=await api('getAllGraphicData')||{};}catch(e){}}
-const ta=document.querySelector('.schedTa[data-day="'+day+'"][data-b="'+bi+'"][data-c="0"]');
+const dateStr=String(data.values[0][[0,6,12,18][bi]]||'');
+const p=dateStr.split('.');
+const dObj=p.length===3?new Date(+p[2],+p[1]-1,+p[0]):null;
+const dateISO=dObj?iso(dObj):'';
+const ta=document.querySelector('.sched-ta[data-day="'+day+'"][data-b="'+bi+'"][data-c="0"]');
 const cur=(ta?ta.value:'').split('\n').map(s=>s.trim()).filter(Boolean);
-let h='<h3>👥 Выберите сотрудников</h3><div class="row" style="margin-bottom:8px"><button class="btn sm" data-act="pickAll">Выбрать всех</button><button class="btn sm" data-act="pickNone">Снять всех</button><span class="sp"></span><span class="pill" id="pickCount">0</span></div>'+
-'<div class="tscroll" style="max-height:52vh"><table class="picker-t"><thead><tr><th></th><th>Сотрудник</th><th>График</th></tr></thead><tbody>';
-S.empList.forEach(n=>{
-const info=(S.graphicAll[n]||{})[dateStr]||{};
-h+='<tr><td><input type="checkbox" class="pickCb" value="'+esc(n)+'" data-chg="pickCount"'+(cur.includes(n)?' checked':'')+' style="width:17px;height:17px;accent-color:var(--acc)"></td><td>'+esc(n)+'</td>'+
-'<td style="'+(info.bg&&info.bg!=='#ffffff'?'background:'+info.bg+';':'')+(info.fontColor&&info.fontColor!=='#000000'?'color:'+info.fontColor+';':'')+'">'+esc(info.value||(dateStr?'—':'нет даты'))+'</td></tr>';
-});
-h+='</tbody></table></div><div class="mfoot"><button class="btn" data-act="mclose">Отмена</button><button class="btn ok" data-act="pickOk" data-day="'+day+'" data-b="'+bi+'">OK</button></div>';
-openModal(h);updatePickCount();
-}
-function updatePickCount(){const el=$('pickCount');if(el)el.textContent='Выбрано: '+document.querySelectorAll('.pickCb:checked').length;}
-function pickOk(day,bi){
-const sel=[...document.querySelectorAll('.pickCb:checked')].map(c=>c.value);
-const ta=document.querySelector('.schedTa[data-day="'+day+'"][data-b="'+bi+'"][data-c="0"]');
-if(ta){ta.value=sel.join('\n');ta.dispatchEvent(new Event('input',{bubbles:true}));}
-closeModal();
+const ov=openModal('<h3>👥 '+esc(PLACES[bi])+' · '+esc(dateStr)+'</h3><div id="pkList" class="tscroll" style="max-height:52vh"><div class="empty"><span class="spin"></span> Загрузка…</div></div>'+
+'<div class="mfoot"><button class="btn sp" data-act="mclose">Отмена</button><button class="btn ok sp" id="pkOk">OK</button></div>');
+try{
+const[emps,graph]=await Promise.all([api('getEmployeesForBot'),api('getAllGraphicData')]);
+if(!document.body.contains(ov))return;
+const list=$('pkList');
+list.innerHTML=(emps||[]).map(n=>{
+const g=(graph[n]||{})[dateISO]||{};
+return'<label class="cb" style="display:flex;padding:7px 10px;border-bottom:1px solid var(--border-sub)"><input type="checkbox" class="pkCb" value="'+esc(n)+'"'+(cur.includes(n)?' checked':'')+' style="width:18px;height:18px"><span style="flex:1;font-size:14px">'+esc(n)+'</span><span class="pill" style="background:'+(g.bg||'var(--surface2)')+';color:'+(g.fontColor||'var(--mut)')+'">'+esc(g.value||'—')+'</span></label>';
+}).join('')||'<div class="empty">Список пуст</div>';
+$('pkOk').onclick=()=>{
+const sel=[...list.querySelectorAll('.pkCb:checked')].map(c=>c.value);
+if(ta){ta.value=sel.join('\n');ta.dispatchEvent(new Event('input'));}
+closeModal(ov);
+};
+}catch(e){const l=$('pkList');if(l)l.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
 }
 /* ── 10 аналитика ── */
 function anDates(){
@@ -1321,7 +1345,6 @@ return'<div class="row" style="margin-bottom:12px;background:var(--surface2);pad
 }
 function renderAnTable(body,data){
 const emps=(data.employees||[]).slice();
-const total=data.totalEvents||0;
 const{field,dir}=S.an.sort;const dr=dir==='asc'?1:-1;
 emps.sort((a,b)=>{
 let va,vb;
@@ -1336,7 +1359,7 @@ const cols=[{id:'name',l:'Сотрудник'},{id:'events',l:'Мероприя�
 const av=id=>colVisible('analytics',id);
 const th=(id,l)=>{if(!av(id))return'';const on=field===id;return'<th class="clickrow" data-act="anSort" data-f="'+id+'" style="cursor:pointer;'+(on?'color:var(--acc)':'')+'">'+l+(on?(dir==='asc'?' ▲':' ▼'):'')+'</th>';};
 let h=anRangeBar()+
-'<div class="row" style="margin-bottom:8px"><span class="pill">Период: '+esc(data.periodDisplay||'')+'</span><span class="pill">Всего мероприятий: '+total+'</span><span class="sp"></span>'+
+'<div class="row" style="margin-bottom:8px"><span class="pill">Период: '+esc(data.periodDisplay||'')+'</span><span class="pill">Всего мероприятий: '+data.totalEvents+'</span><span class="sp"></span>'+
 colsButton('analytics',cols,()=>renderAnTable($('partBody'),S.an.data))+'</div>'+
 '<div class="tscroll"><table class="dt"><thead><tr>'+cols.map(c=>th(c.id,c.l)).join('')+'</tr></thead><tbody>';
 emps.forEach(e=>{
@@ -1429,7 +1452,6 @@ if(r&&r.success){ok(r.message);closeModal();empModal(name);}else bad(r&&r.messag
 catch(e){bad(e.message);}
 });
 }
-/* общая аналитика */
 async function renderGeneral(body){
 const box=$('generalBox');if(!box)return;
 box.innerHTML='<div class="empty"><span class="spin"></span> Загрузка общей аналитики…</div>';
@@ -1471,7 +1493,7 @@ const total=items.reduce((s,x)=>s+x.value,0);
 if(!total)return'<div class="empty">Нет данных</div>';
 const size=210,cx=size/2,cy=size/2,r=size/2-6,ir=r*.55;
 let a=-Math.PI/2,paths='';
-items.forEach((it,i)=>{
+items.forEach(it=>{
 const f=it.value/total,b=a+f*Math.PI*2;
 let d;
 if(f>=.9999)d='M '+cx+' '+(cy-r)+' A '+r+' '+r+' 0 1 1 '+(cx-.01)+' '+(cy-r)+' Z M '+cx+' '+(cy-ir)+' A '+ir+' '+ir+' 0 1 0 '+(cx-.01)+' '+(cy-ir)+' Z';
@@ -1557,7 +1579,7 @@ const ow=owner[k];const cs=ow&&ow.cs>1?' colspan="'+ow.cs+'"':'';const rs=ow&&ow
 const v=String(vals[r][c]??'');const bg=(bgs[r]||[])[c]||'';const fc=(fcs[r]||[])[c]||'';const fw=(fws[r]||[])[c]||'';
 const label=c===0||c===5||c===10;
 const st=(bg&&bg!=='#ffffff'?'background:'+bg+';':'')+(fc&&fc!=='#000000'?'color:'+fc+';':'')+(fw&&fw!=='normal'?'font-weight:'+fw+';':'')+(label?'text-align:left;min-width:130px;':'min-width:56px;');
-if(hdr[r])h+='<td'+cs+rs+' style="'+st+'white-space:nowrap;'+(hdr[r]?'font-weight:700;':'')+'">'+esc(fmtCellDate(v))+'</td>';
+if(hdr[r])h+='<td'+cs+rs+' style="'+st+'white-space:nowrap;font-weight:700;">'+esc(fmtCellDate(v))+'</td>';
 else h+='<td'+cs+rs+' style="'+st+'padding:2px"><input class="gcell" style="text-align:'+(label?'left':'center')+'" data-inp="inv" data-r="'+r+'" data-c="'+c+'" data-orig="'+esc(v)+'" value="'+esc(v)+'"></td>';
 }
 h+='</tr>';
@@ -1610,7 +1632,6 @@ renderProfile(p);
 }catch(e){const b=$('profBody');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
 }
 function renderProfile(p){
-const init=(p.name||S.name||'?').trim().charAt(0).toUpperCase();
 let h='<div style="text-align:center;margin-bottom:14px"><div class="avatar" id="profAv" style="width:92px;height:92px;font-size:38px;margin:0 auto 8px"></div>'+
 '<input type="file" id="avFile" accept="image/*" style="display:none"><input type="file" id="bgFile" accept="image/*" style="display:none">'+
 '<div class="row" style="justify-content:center"><button class="btn sm pri" data-act="avPick" id="avBtn">📷 Загрузить фото</button>'+
@@ -1736,7 +1757,7 @@ openModal('<h3>🗑️ Увольнение сотрудника</h3><div id="du
 try{
 const users=await api('getAllUsersNames')||[];
 const box=$('duList');if(!box)return;
-box.innerHTML=users.length?users.map((u,i)=>'<label class="cb" style="display:flex"><input type="checkbox" class="duCb" value="'+esc(u)+'"> '+esc(u)+'</label>').join(''):'<div class="empty">Нет сотрудников</div>';
+box.innerHTML=users.length?users.map(u=>'<label class="cb" style="display:flex"><input type="checkbox" class="duCb" value="'+esc(u)+'"> '+esc(u)+'</label>').join(''):'<div class="empty">Нет сотрудников</div>';
 }catch(e){const b=$('duList');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
 }
 async function delDo(){
@@ -1895,22 +1916,65 @@ document.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2&&pd>0){
 document.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=false;},{passive:true});
 }
 }
-/* ═══════════ PWA (манифест и иконки — внутри файла, без 404) ═══════════ */
+/* ═══════════ PWA (манифест и иконки генерируются внутри файла) ═══════════ */
+function drawIcon(size,maskable){
+const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
+if(maskable){x.fillStyle='#0b0e14';x.fillRect(0,0,size,size);}
+const s=maskable?size*0.62:size*0.92;
+const ox=(size-s)/2,oy=(size-s)/2;
+const topY=oy+s*0.06,botY=oy+s*0.86;
+const g=x.createLinearGradient(0,topY,0,botY);
+g.addColorStop(0,'#ffe0a0');g.addColorStop(0.5,'#ff7a18');g.addColorStop(1,'#e63946');
+x.beginPath();x.moveTo(ox+s*0.5,topY);x.lineTo(ox+s*0.94,botY);x.lineTo(ox+s*0.06,botY);x.closePath();
+x.fillStyle=g;x.fill();
+x.lineWidth=Math.max(2,s*0.045);x.strokeStyle='#7a1220';x.lineJoin='round';x.stroke();
+const cx=ox+s*0.5,cy=oy+s*0.62;
+x.strokeStyle='#fff';x.lineWidth=Math.max(1.5,s*0.03);x.lineCap='round';
+for(let i=0;i<11;i++){
+const a=-Math.PI/2+(i-5)*0.29;
+x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*s*0.33,cy+Math.sin(a)*s*0.33);x.stroke();
+}
+x.beginPath();x.arc(cx,cy,s*0.06,0,7);x.fillStyle='#fff';x.fill();
+return c.toDataURL('image/png');
+}
 function initPWA(){
 try{
-const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');
-x.fillStyle='#eef2ff';x.fillRect(0,0,512,512);
-const g=x.createLinearGradient(0,60,0,460);g.addColorStop(0,'#ffe0a0');g.addColorStop(.5,'#ff7a18');g.addColorStop(1,'#e63946');
-x.beginPath();x.moveTo(256,52);x.lineTo(468,452);x.lineTo(44,452);x.closePath();
-x.fillStyle=g;x.fill();x.lineWidth=22;x.strokeStyle='#7a1220';x.lineJoin='round';x.stroke();
-x.strokeStyle='#fff';x.lineWidth=15;x.lineCap='round';
-for(let i=0;i<11;i++){const a=-Math.PI/2+(i-5)*.29;x.beginPath();x.moveTo(256,320);x.lineTo(256+Math.cos(a)*168,320+Math.sin(a)*168);x.stroke();}
-x.beginPath();x.arc(256,320,30,0,7);x.fillStyle='#fff';x.fill();
-const url=c.toDataURL('image/png');
-const man={name:'Метка — Личный кабинет',short_name:'Метка',description:'График, зарплата и смены команды лазертаг-арен «Метка»',start_url:'.',scope:'.',display:'standalone',background_color:'#eef2ff',theme_color:'#6366f1',icons:[{src:url,sizes:'512x512',type:'image/png',purpose:'any'},{src:url,sizes:'192x192',type:'image/png',purpose:'any'}]};
-const l=document.createElement('link');l.rel='manifest';l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));document.head.appendChild(l);
-const ap=document.createElement('link');ap.rel='apple-touch-icon';ap.href=url;document.head.appendChild(ap);
-const fv=document.createElement('link');fv.rel='icon';fv.href=url;document.head.appendChild(fv);
+if(!/^https?:$/.test(location.protocol))return;
+const BASE=new URL('./',location.href).href;
+const url192=drawIcon(192,false),url512=drawIcon(512,false),url512m=drawIcon(512,true);
+const man={
+id:BASE,
+name:'Метка — Личный кабинет',
+short_name:'Метка',
+description:'График, зарплата и смены команды лазертаг-арен «Метка»',
+lang:'ru',dir:'ltr',
+start_url:BASE,
+scope:BASE,
+display:'standalone',
+display_override:['standalone','minimal-ui'],
+orientation:'any',
+background_color:'#eef2ff',
+theme_color:'#6366f1',
+categories:['business','productivity'],
+icons:[
+{src:url192,sizes:'192x192',type:'image/png',purpose:'any'},
+{src:url512,sizes:'512x512',type:'image/png',purpose:'any'},
+{src:url512m,sizes:'512x512',type:'image/png',purpose:'maskable'}
+]
+};
+document.querySelectorAll('link[rel="manifest"]').forEach(l=>{
+if(l.href&&l.href.indexOf('blob:')===0){try{URL.revokeObjectURL(l.href);}catch(e){}}
+l.remove();
+});
+const l=document.createElement('link');
+l.rel='manifest';
+l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
+document.head.appendChild(l);
+document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(x=>x.remove());
+const fv=document.createElement('link');fv.rel='icon';fv.href=url192;document.head.appendChild(fv);
+const ap=document.createElement('link');ap.rel='apple-touch-icon';ap.href=url512m;document.head.appendChild(ap);
+const tc=document.querySelector('meta[name="theme-color"]');
+if(tc)tc.content='#6366f1';
 }catch(e){}
 }
 /* ═══════════ ДИСПЕТЧЕР СОБЫТИЙ ═══════════ */
@@ -1942,9 +2006,6 @@ histCard:t=>histCard(t.dataset.n),
 schedDay:t=>openSchedule(t.dataset.d),
 schedSave,schedSend,schedSummary,
 picker:t=>openPicker(t.dataset.day,+t.dataset.b),
-pickAll:()=>{document.querySelectorAll('.pickCb').forEach(c=>c.checked=true);updatePickCount();},
-pickNone:()=>{document.querySelectorAll('.pickCb').forEach(c=>c.checked=false);updatePickCount();},
-pickOk:t=>pickOk(t.dataset.day,+t.dataset.b),
 anPreset:t=>{const n=new Date(),y=n.getFullYear(),m=n.getMonth();let s,e;const p=t.dataset.p;
 if(p==='currentMonth'){s=new Date(y,m,1);e=new Date(y,m+1,0);}
 else if(p==='prevMonth'){s=new Date(y,m-1,1);e=new Date(y,m,0);}
@@ -1953,7 +2014,7 @@ else if(p==='last30'){e=new Date(y,m,n.getDate());s=new Date(e);s.setDate(e.getD
 else{s=new Date(y,0,1);e=new Date(y,11,31);}
 S.an.start=iso(s);S.an.end=iso(e);renderAnalytics($('partBody'));},
 anApply:()=>{S.an.start=$('anFrom').value||S.an.start;S.an.end=$('anTo').value||S.an.end;renderAnalytics($('partBody'));},
-anSort:t=>{const f=t.dataset.f;if(S.an.sort.field===f)S.an.sort.dir=S.an.sort.dir==='asc'?'desc':'asc';else S.an.sort={field:f,dir:f==='name'?'asc':'desc'};renderAnTable($('partBody'),S.an.data);if(S.an.general){const gb=$('generalBox');if(gb){S.an.general=null;renderGeneral($('partBody'));}}},
+anSort:t=>{const f=t.dataset.f;if(S.an.sort.field===f)S.an.sort.dir=S.an.sort.dir==='asc'?'desc':'asc';else S.an.sort={field:f,dir:f==='name'?'asc':'desc'};renderAnTable($('partBody'),S.an.data);},
 anExport,
 empModal:t=>empModal(t.dataset.n),
 genDetail:t=>genDetail(t.dataset.t,t.dataset.k),
@@ -1983,11 +2044,7 @@ inv:t=>{const r=+t.dataset.r,c=+t.dataset.c,k=r+'_'+c;
 if(t.value!==t.dataset.orig){S.inv.ch[k]={row:r+1,col:c+1,value:t.value};t.style.background='var(--acc-soft)';}
 else{delete S.inv.ch[k];t.style.background='';}
 const p=$('invCount');if(p){const n=Object.keys(S.inv.ch).length;p.textContent=n+' изменений';p.className='pill'+(n?' warn':'');}},
-schedTa:t=>{const day=t.dataset.day,b=+t.dataset.b,c=+t.dataset.c;const data=S.sched.days[day];if(!data)return;
-const starts=[0,6,12,18];data.values[2][starts[b]+c]=t.value;S.sched.dirty[day]=true;t.style.background='var(--acc-soft)';},
-schedDate:t=>{const day=t.dataset.day,b=+t.dataset.b;const data=S.sched.days[day];if(!data||!t.value)return;
-const p=t.value.split('-');const formatted=p[2]+'.'+p[1]+'.'+p[0];
-data.values[0][[0,6,12,18][b]]=formatted;S.sched.dirty[day]=true;}
+schedDate:()=>{}
 };
 const CHG={
 zmonth:t=>{S.zMonth=t.value;},
@@ -1996,7 +2053,6 @@ histEmp:t=>{if(t.checked)S.hist.sel.add(t.value);else S.hist.sel.delete(t.value)
 histAll:t=>{S.hist.sel=t.checked?new Set(S.hist.employees):new Set();drawHistory($('partBody'));},
 hDate:()=>{S.hist.from=$('hFrom').value;S.hist.to=$('hTo').value;S.hist.place=$('hPlace').value;S.hist.view==='cards'?drawHistCards():drawHistTable();},
 gfAll:t=>{if(t.checked)document.querySelectorAll('.gfEm').forEach(c=>c.checked=false);},
-pickCount:updatePickCount,
 trAll:t=>{const box=$('trEvents');if(box){box.style.opacity=t.checked?'.4':'1';box.style.pointerEvents=t.checked?'none':'auto';}}
 };
 document.addEventListener('click',e=>{
@@ -2027,288 +2083,6 @@ initZoom();initPWA();
 const saved=localStorage.getItem('userName');
 if(saved){S.name=saved;try{await enterApp();}catch(e){document.body.classList.add('auth');$('loginView').style.display='block';}}
 else{document.body.classList.add('auth');$('loginView').style.display='block';}
-})();
-</script>
-  <!-- ═══════════ ФИКС РЕДАКТОРА РАСПИСАНИЯ v2 ═══════════ -->
-<style>
-.sched-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.sched-tab{padding:8px 14px;border-radius:9px;border:1.5px solid var(--color-border);background:var(--color-surface-2);color:var(--color-text-secondary);font-weight:600;cursor:pointer;font-size:14px;min-height:40px;position:relative}
-.sched-tab.on{background:var(--color-accent);color:#fff;border-color:transparent}
-.sched-tab .dot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--color-warning);border:2px solid var(--color-surface-solid)}
-.sched-banner{padding:10px 14px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid var(--color-warning);color:var(--color-text-secondary);font-size:13px;margin-bottom:12px}
-.sched-block{margin-bottom:16px;border:1px solid var(--color-border);border-radius:12px;overflow:hidden;background:var(--color-surface)}
-.sched-head{display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:800;font-size:15px;color:#111}
-.sched-head input[type=date]{border:none;background:rgba(255,255,255,.55);border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;color:#111;margin-left:auto;min-height:36px}
-.sched-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.sched-table{border-collapse:collapse;width:100%;min-width:640px}
-.sched-table th{padding:6px 8px;font-size:12px;text-transform:uppercase;letter-spacing:.4px;background:var(--color-surface-2);color:var(--color-text-secondary);border-bottom:1px solid var(--color-border);text-align:center}
-.sched-table td{border-bottom:1px solid var(--color-border-subtle);padding:4px;vertical-align:top}
-.sched-ta{width:100%;min-height:64px;border:none;background:transparent;resize:vertical;font-family:inherit;font-size:14px;line-height:1.45;padding:6px;text-align:center;color:var(--color-text-primary);border-radius:6px}
-.sched-ta:focus{outline:2px solid var(--color-accent);background:var(--color-accent-soft)}
-.sched-ta.dirty{background:rgba(245,158,11,.10)}
-.sched-fio-wrap{display:flex;gap:4px;align-items:stretch}
-.sched-pick-btn{border:none;background:var(--color-accent);color:#fff;border-radius:8px;padding:0 10px;cursor:pointer;font-size:15px;min-width:38px}
-.sched-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.sched-actions button{padding:12px 20px;border:none;border-radius:10px;cursor:pointer;font-weight:700;font-size:15px;min-height:48px;color:#fff}
-.sched-save{background:var(--color-success)}.sched-send{background:var(--color-accent)}.sched-sum{background:var(--color-surface-2);color:var(--color-text-secondary)!important;border:1px solid var(--color-border)!important}
-.sched-progress{font-size:13px;color:var(--color-text-muted);margin-bottom:10px}
-@media(max-width:768px){.sched-table{min-width:560px}.sched-ta{font-size:15px}.sched-head{font-size:14px}}
-</style>
-<script>
-(function () {
-  var GAS = 'https://script.google.com/macros/s/AKfycbwPdzRkNggOacXmxN0IaB-bwamKyHhspb5gUuIujUlGJKgJubw7tLXbw6RwTbQwsfOzow/exec';
-  var DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
-  var PLACES = [
-    { name: 'Подземка', color: '#b5b5b5', start: 0 },
-    { name: 'Вышка',    color: '#dad291', start: 6 },
-    { name: 'Парк',     color: '#69c144', start: 12 },
-    { name: 'Выезд',    color: '#d54488', start: 18 }
-  ];
-  var COLS = ['ФИО','Время','ЛТ','Сюжет / Персонаж','Допы'];
-
-  function call(action) {
-    var args = [].slice.call(arguments, 1);
-    return fetch(GAS, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: action, args: args }) })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-      .then(function (t) { var j; try { j = JSON.parse(t); } catch (e) { throw new Error('Сервер вернул не JSON — проверьте развёртывание GAS'); } if (j && j.success === false) throw new Error(j.error || 'Ошибка сервера'); return j && j.data !== undefined ? j.data : j; });
-  }
-  function ok(m) { if (window.toastOk) toastOk(m); else alert(m); }
-  function bad(m) { if (window.toastErr) toastErr(m); else alert('❌ ' + m); }
-  function info(m) { if (window.toastInfo) toastInfo(m); else alert(m); }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function monday() { var n = new Date(); n.setHours(0,0,0,0); var d = n.getDay(); n.setDate(n.getDate() - (d === 0 ? 6 : d - 1)); return n; }
-  function pad(x) { return String(x).padStart(2, '0'); }
-  function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
-  function dmy(d) { return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear(); }
-  function parseDMY(s) { var p = String(s || '').trim().split('.'); if (p.length !== 3) return null; var d = new Date(+p[2], +p[1] - 1, +p[0]); return isNaN(d.getTime()) ? null : d; }
-
-  window.scheduleCache = window.scheduleCache || {};
-  window.scheduleDirty = window.scheduleDirty || {};
-  window.currentScheduleDay = window.currentScheduleDay || 'Понедельник';
-  var loading = false, normalized = false;
-
-  window.loadScheduleEditor = function (day) {
-    window.currentScheduleDay = day;
-    var main = document.getElementById('mainContentArea');
-    main.innerHTML =
-      '<div class="part-page"><div class="part-header"><h3>📝 Составление расписания</h3>' +
-      '<button class="btn-back" onclick="showMainDashboard()">← Назад</button></div>' +
-      '<div class="sched-tabs" id="schedTabs"></div>' +
-      '<div class="sched-progress" id="schedProgress">Загрузка…</div>' +
-      '<div id="schedBanner"></div><div id="schedRoot"></div>' +
-      '<div class="sched-actions">' +
-      '<button class="sched-save" id="schedSaveBtn" onclick="saveAllScheduleChanges()">💾 Сохранить все дни</button>' +
-      '<button class="sched-send" id="sendWeeklyBtn" onclick="sendWeeklySchedule()">📨 Отправить расписание</button>' +
-      '<button class="sched-sum" onclick="showScheduleSummary()">📋 Сводка</button></div></div>';
-    renderTabs();
-    if (loading) return;
-    loading = true; normalized = false;
-    var done = 0;
-    function step(i) {
-      if (i >= DAYS.length) {
-        loading = false;
-        document.getElementById('schedProgress').textContent = '✅ Все дни загружены';
-        if (normalized) document.getElementById('schedBanner').innerHTML =
-          '<div class="sched-banner">🗓️ Даты обновлены на текущую неделю, данные прошлой недели очищены. Нажмите «Сохранить все дни», чтобы записать это в таблицу.</div>';
-        renderDay(window.currentScheduleDay);
-        return;
-      }
-      var d = DAYS[i];
-      call('getScheduleDataWithCalendar', d).then(function (data) {
-        if (data && !data.error && data.values) {
-          window.scheduleCache[d] = data;
-          if (window.scheduleDirty[d] === undefined) window.scheduleDirty[d] = false;
-          normalize(d, data);
-        }
-      }).catch(function (e) {
-        document.getElementById('schedProgress').textContent = '⚠️ ' + d + ': ' + e.message;
-      }).then(function () {
-        done++;
-        var pr = document.getElementById('schedProgress');
-        if (pr && loading) pr.textContent = 'Загружено ' + done + ' из 7 дней…';
-        if (d === window.currentScheduleDay && window.scheduleCache[d]) renderDay(d);
-        renderTabs();
-        step(i + 1);
-      });
-    }
-    step(0);
-  };
-  window.loadAllScheduleDays = function (d) { window.loadScheduleEditor(d || window.currentScheduleDay); };
-
-  function normalize(day, data) {
-    var mon = monday(), idx = DAYS.indexOf(day);
-    var target = new Date(mon); target.setDate(mon.getDate() + idx);
-    var tStr = dmy(target), changed = false;
-    PLACES.forEach(function (p) {
-      var old = String(data.values[0][p.start] || '').trim();
-      var oldD = parseDMY(old);
-      if (!oldD || oldD < mon) {
-        for (var o = 0; o < 5; o++) {
-          if (String(data.values[2][p.start + o] || '').trim() !== '') { data.values[2][p.start + o] = ''; changed = true; }
-        }
-      }
-      if (old !== tStr) { data.values[0][p.start] = tStr; changed = true; }
-    });
-    if (changed) { window.scheduleDirty[day] = true; normalized = true; }
-  }
-
-  function renderTabs() {
-    var el = document.getElementById('schedTabs'); if (!el) return;
-    el.innerHTML = DAYS.map(function (d) {
-      var on = d === window.currentScheduleDay;
-      var dirty = window.scheduleDirty[d];
-      return '<button class="sched-tab' + (on ? ' on' : '') + '" data-day="' + d + '">' + d.slice(0, 2) + (dirty ? '<span class="dot"></span>' : '') + '</button>';
-    }).join('');
-    el.querySelectorAll('.sched-tab').forEach(function (b) {
-      b.addEventListener('click', function () { window.currentScheduleDay = this.getAttribute('data-day'); renderTabs(); renderDay(window.currentScheduleDay); });
-    });
-  }
-
-  function renderDay(day) {
-    var root = document.getElementById('schedRoot'); if (!root) return;
-    var data = window.scheduleCache[day];
-    if (!data || !data.values) { root.innerHTML = '<div class="no-data">День ещё не загружен или недоступен.</div>'; return; }
-    var html = '';
-    PLACES.forEach(function (p, bi) {
-      var dateStr = String(data.values[0][p.start] || '');
-      var dObj = parseDMY(dateStr);
-      html += '<div class="sched-block"><div class="sched-head" style="background:' + p.color + '">' + esc(p.name) +
-        '<input type="date" data-sched-date="' + bi + '" value="' + (dObj ? iso(dObj) : '') + '"></div>' +
-        '<div class="sched-scroll"><table class="sched-table"><thead><tr>' + COLS.map(function (c) { return '<th>' + c + '</th>'; }).join('') + '</tr></thead><tbody><tr>';
-      for (var c = 0; c < 5; c++) {
-        var val = String(data.values[2][p.start + c] || '');
-        if (c === 0) {
-          html += '<td style="min-width:170px"><div class="sched-fio-wrap"><textarea class="sched-ta" rows="3" data-sched="' + bi + '_' + c + '">' + esc(val) + '</textarea>' +
-            '<button class="sched-pick-btn" data-pick="' + bi + '" title="Выбрать сотрудников">👥</button></div></td>';
-        } else {
-          html += '<td style="min-width:' + (c === 3 ? 150 : 110) + 'px"><textarea class="sched-ta" rows="3" data-sched="' + bi + '_' + c + '">' + esc(val) + '</textarea></td>';
-        }
-      }
-      html += '</tr></tbody></table></div></div>';
-    });
-    root.innerHTML = html;
-
-    root.querySelectorAll('[data-sched]').forEach(function (ta) {
-      ta.setAttribute('data-orig', ta.value);
-      ta.addEventListener('input', function () {
-        var parts = this.getAttribute('data-sched').split('_');
-        var bi = +parts[0], c = +parts[1];
-        window.scheduleCache[day].values[2][PLACES[bi].start + c] = this.value;
-        window.scheduleDirty[day] = true;
-        this.classList.toggle('dirty', this.value !== this.getAttribute('data-orig'));
-        renderTabs();
-      });
-    });
-    root.querySelectorAll('[data-sched-date]').forEach(function (inp) {
-      inp.addEventListener('change', function () {
-        var bi = +this.getAttribute('data-sched-date');
-        if (!this.value) return;
-        var p = this.value.split('-');
-        window.scheduleCache[day].values[0][PLACES[bi].start] = p[2] + '.' + p[1] + '.' + p[0];
-        window.scheduleDirty[day] = true;
-        renderTabs();
-      });
-    });
-    root.querySelectorAll('[data-pick]').forEach(function (btn) {
-      btn.addEventListener('click', function () { openPicker(day, +this.getAttribute('data-pick')); });
-    });
-  }
-  window.renderScheduleEditor = function (day) { renderDay(day); };
-  window.navigateScheduleDay = function (delta) {
-    var i = DAYS.indexOf(window.currentScheduleDay) + delta;
-    if (i < 0 || i > 6) { info('Больше нет дней в неделе'); return; }
-    window.currentScheduleDay = DAYS[i]; renderTabs(); renderDay(DAYS[i]);
-  };
-
-  window.saveAllScheduleChanges = function () {
-    var payload = {}, names = [];
-    DAYS.forEach(function (d) {
-      if (window.scheduleDirty[d] && window.scheduleCache[d]) { payload[d] = window.scheduleCache[d].values; names.push(d); }
-    });
-    if (!names.length) { info('Нет изменений для сохранения'); return; }
-    var btn = document.getElementById('schedSaveBtn');
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ Сохранение…'; }
-    call('saveAllScheduleDays', payload).then(function (res) {
-      if (res && res.error) throw new Error(res.error);
-      names.forEach(function (d) {
-        window.scheduleDirty[d] = false;
-        var root = document.getElementById('schedRoot');
-        if (root && d === window.currentScheduleDay) root.querySelectorAll('.sched-ta').forEach(function (ta) { ta.setAttribute('data-orig', ta.value); ta.classList.remove('dirty'); });
-      });
-      var banner = document.getElementById('schedBanner'); if (banner) banner.innerHTML = '';
-      ok('Сохранены дни: ' + names.join(', ') + '. Цвета графика обновлены.');
-      renderTabs();
-    }).catch(function (e) { bad(e.message); }).then(function () {
-      if (btn) { btn.disabled = false; btn.textContent = '💾 Сохранить все дни'; }
-    });
-  };
-
-  window.sendWeeklySchedule = function () {
-    var btn = document.getElementById('sendWeeklyBtn');
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ Отправка…'; }
-    call('sendWeeklySchedule').then(function (msg) { ok(String(msg)); })
-      .catch(function (e) { bad(e.message); })
-      .then(function () { if (btn) { btn.disabled = false; btn.textContent = '📨 Отправить расписание'; } });
-  };
-
-  window.showScheduleSummary = function () {
-    var rows = DAYS.map(function (d) {
-      var data = window.scheduleCache[d]; if (!data) return '';
-      return '<tr><td style="font-weight:700;padding:8px;border:1px solid var(--color-border)">' + d + '</td>' +
-        PLACES.map(function (p) {
-          var v = String(data.values[2][p.start] || '').replace(/\n/g, ', ');
-          return '<td style="padding:8px;border:1px solid var(--color-border);font-size:13px">' + esc(v || '—') + '</td>';
-        }).join('') + '</tr>';
-    }).join('');
-    var m = document.createElement('div');
-    m.className = 'modal-overlay show';
-    m.innerHTML = '<div class="modal-window" style="max-width:860px"><button class="mx" style="position:absolute;top:10px;right:14px;background:none;border:none;font-size:26px;cursor:pointer;color:var(--color-text-secondary)">×</button>' +
-      '<h3 style="margin-top:0;color:var(--color-accent)">📋 Сводка недели</h3>' +
-      '<div style="overflow:auto;max-height:70vh"><table style="border-collapse:collapse;width:100%"><thead><tr><th style="padding:8px;border:1px solid var(--color-border)">День</th>' +
-      PLACES.map(function (p) { return '<th style="padding:8px;border:1px solid var(--color-border);background:' + p.color + ';color:#111">' + p.name + '</th>'; }).join('') +
-      '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
-    m.addEventListener('click', function (e) { if (e.target === m || e.target.classList.contains('mx')) m.remove(); });
-    document.body.appendChild(m);
-  };
-
-  function openPicker(day, bi) {
-    var data = window.scheduleCache[day];
-    var dateStr = String(data.values[0][PLACES[bi].start] || '');
-    var dObj = parseDMY(dateStr), dateISO = dObj ? iso(dObj) : '';
-    var ta = document.querySelector('[data-sched="' + bi + '_0"]');
-    var current = (ta ? ta.value : '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
-
-    var m = document.createElement('div');
-    m.className = 'modal-overlay show';
-    m.innerHTML = '<div class="modal-window" style="max-width:520px"><h3 style="margin-top:0;color:var(--color-accent)">👥 ' + esc(PLACES[bi].name) + ' · ' + esc(dateStr) + '</h3>' +
-      '<div id="pkList" style="max-height:52vh;overflow:auto;border:1px solid var(--color-border);border-radius:10px;padding:6px"><div class="no-data">Загрузка…</div></div>' +
-      '<div style="display:flex;gap:8px;margin-top:12px"><button id="pkOk" style="flex:1;padding:12px;background:var(--color-success);color:#fff;border:none;border-radius:10px;font-weight:700;cursor:pointer">OK</button>' +
-      '<button id="pkNo" style="flex:1;padding:12px;background:var(--color-surface-2);color:var(--color-text-secondary);border:1px solid var(--color-border);border-radius:10px;font-weight:700;cursor:pointer">Отмена</button></div></div>';
-    document.body.appendChild(m);
-    m.querySelector('#pkNo').onclick = function () { m.remove(); };
-    m.addEventListener('click', function (e) { if (e.target === m) m.remove(); });
-
-    Promise.all([call('getEmployeesForBot'), call('getAllGraphicData')]).then(function (res) {
-      var emps = res[0] || [], graph = res[1] || {};
-      var list = m.querySelector('#pkList');
-      list.innerHTML = emps.map(function (n) {
-        var g = (graph[n] || {})[dateISO] || {};
-        var checked = current.indexOf(n) !== -1 ? ' checked' : '';
-        return '<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--color-border-subtle);cursor:pointer">' +
-          '<input type="checkbox" class="pk-cb" value="' + esc(n) + '"' + checked + ' style="width:18px;height:18px;accent-color:var(--color-accent)">' +
-          '<span style="flex:1;font-size:14px">' + esc(n) + '</span>' +
-          '<span style="padding:3px 10px;border-radius:6px;font-size:12px;font-weight:700;background:' + (g.bg || 'var(--color-surface-2)') + ';color:' + (g.fontColor || 'var(--color-text-muted)') + '">' + esc(g.value || '—') + '</span></label>';
-      }).join('') || '<div class="no-data">Список пуст</div>';
-      m.querySelector('#pkOk').onclick = function () {
-        var sel = [].slice.call(list.querySelectorAll('.pk-cb:checked')).map(function (c) { return c.value; });
-        if (ta) { ta.value = sel.join('\n'); ta.dispatchEvent(new Event('input')); }
-        m.remove();
-      };
-    }).catch(function (e) { m.querySelector('#pkList').innerHTML = '<div class="error-msg">' + esc(e.message) + '</div>'; });
-  }
-  window.openEmployeePicker = function (bi, day) { openPicker(day || window.currentScheduleDay, bi); };
-
-  console.log('✅ Редактор расписания v2 активен');
 })();
 </script>
 </body>
