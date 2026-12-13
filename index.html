@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+  
 <base target="_top">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
@@ -15,6 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Метка">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 
 <style>
 /* ============================================================
@@ -8991,7 +8993,7 @@ function closeProfileModal() {
           'display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;' +
           'font-size:44px;overflow:hidden;">';
   if (avatarUrl) {
-    html += '<img src="' + avatarUrl + '" style="width:100%;height:100%;object-fit:cover;">';
+    html += '<img id="avatarPreviewImg" style="width:100%;height:100%;object-fit:cover;">';
   } else {
     html += escapeHtml(initial);
   }
@@ -9093,6 +9095,8 @@ function closeProfileModal() {
   html += '</form>';
 
   container.innerHTML = html;
+  var _avImg = document.getElementById('avatarPreviewImg');
+  if (_avImg && avatarUrl) _avImg.src = avatarUrl;
 
   // ---- Обработчики аватара ----
   var uploadBtn = document.getElementById('avatarUploadBtn');
@@ -9129,7 +9133,7 @@ function closeProfileModal() {
               window._userAvatarUrl = res.url;
               // Обновляем превью в модалке
               var wrap = document.getElementById('avatarPreviewWrap');
-              if (wrap) wrap.innerHTML = '<img src="' + res.url + '" style="width:100%;height:100%;object-fit:cover;">';
+              if (wrap) { wrap.innerHTML = ''; var im = document.createElement('img'); im.src = res.url; im.style.cssText = 'width:100%;height:100%;object-fit:cover;'; wrap.appendChild(im); }
               // Обновляем нижнюю панель
               setAvatarContent(document.getElementById('userAvatar'), currentName, res.url);
               // Показать кнопку «Удалить», если её не было
