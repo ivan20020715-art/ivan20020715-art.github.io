@@ -2333,52 +2333,57 @@ try{S.p6scale=parseFloat(localStorage.getItem('p6scale'))||1;}catch(e){}
 try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
 initZoom();
 initPWA();
-const savedName = localStorage.getItem('userName');
+
+// ---- Вспомогательные функции ----
+function _clearSession() {
+  localStorage.removeItem('userName');
+  localStorage.removeItem('userToken');
+  localStorage.removeItem('userRole');
+}
+function _showLogin() {
+  document.body.classList.add('auth');
+  $('loginView').style.display = 'block';
+}
+
+// ---- Восстановление сессии ----
+const savedName  = localStorage.getItem('userName');
 const savedToken = localStorage.getItem('userToken');
-const savedRole = localStorage.getItem('userRole');
-if(savedName && savedToken){
-try {
-const validation = await api('validateToken', savedToken);
-if(validation && validation.valid){
-S.name = savedName;
-S.role = validation.role || savedRole || 'Сотрудник';
-if(validation.role && validation.role !== savedRole){
-localStorage.setItem('userRole', validation.role);
-}
-try{
-await enterApp();
-}catch(e){
-console.error('Ошибка восстановления сессии:', e);
-localStorage.removeItem('userName');
-localStorage.removeItem('userToken');
-localStorage.removeItem('userRole');
-document.body.classList.add('auth');
-$('loginView').style.display='block';
-}
+const savedRole  = localStorage.getItem('userRole');
+
+if (savedName && savedToken) {
+  try {
+    const validation = await api('validateToken', savedToken);
+    if (validation && validation.valid) {
+      S.name = validation.name  || savedName;
+      S.role = validation.role  || savedRole || 'Сотрудник';
+      if (validation.role && validation.role !== savedRole) {
+        localStorage.setItem('userRole', validation.role);
+      }
+      try {
+        await enterApp();
+      } catch (e) {
+        console.error('Ошибка восстановления сессии:', e);
+        _clearSession();
+        _showLogin();
+      }
+    } else {
+      _clearSession();
+      _showLogin();
+    }
+  } catch (e) {
+    console.error('Ошибка проверки токена:', e);
+    // Сеть упала — пробуем войти по сохранённым данным
+    S.name = savedName;
+    S.role = savedRole || 'Сотрудник';
+    try {
+      await enterApp();
+    } catch (err) {
+      _clearSession();
+      _showLogin();
+    }
+  }
 } else {
-localStorage.removeItem('userName');
-localStorage.removeItem('userToken');
-localStorage.removeItem('userRole');
-document.body.classList.add('auth');
-$('loginView').style.display='block';
-}
-} catch(e) {
-console.error('Ошибка проверки токена:', e);
-S.name = savedName;
-S.role = savedRole || 'Сотрудник';
-try{
-await enterApp();
-}catch(err){
-localStorage.removeItem('userName');
-localStorage.removeItem('userToken');
-localStorage.removeItem('userRole');
-document.body.classList.add('auth');
-$('loginView').style.display='block';
-}
-}
-} else {
-document.body.classList.add('auth');
-$('loginView').style.display='block';
+  _showLogin();
 }
 })();
 </script>
