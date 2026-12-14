@@ -564,12 +564,7 @@ async function enterApp(){
   S.month = MONTHS[now.getMonth()];
   S.zMonth = S.month;
   
-  // ★ ВОЗВРАЩАЕМ ЗАПРОС РОЛИ, чтобы кнопки админа точно появились
-  try { 
-    S.role = await api('getUserRole', S.name) || 'Сотрудник'; 
-  } catch(e) { 
-    S.role = 'Сотрудник'; 
-  }
+  // ★ БОЛЬШЕ НЕ ЗАПРАШИВАЕМ РОЛЬ ЗДЕСЬ, ОНА УЖЕ ЕСТЬ В S.role
   
   applyRole();
   loadUserPrefs();
