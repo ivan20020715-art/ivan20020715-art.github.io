@@ -1990,14 +1990,28 @@ try{await api('markAllNotificationsRead',S.name);ok('Все прочитаны')
 let zoom=100;
 function zoomClamp(v){return Math.max(60,Math.min(160,Math.round(v/5)*5));}
 function zoomApply(){
-const z=zoom/100;
-const root=document.documentElement;
-if('zoom'in root.style)root.style.zoom=z;
-else{document.body.style.zoom=z;document.body.style.width=(10000/zoom)+'%';}
-$('zoomPct').textContent=zoom+'%';$('zoomVal').textContent=zoom+'%';
-$('zoomRange').value=zoom;
-document.querySelectorAll('.zchip').forEach(c=>c.classList.toggle('on',+c.dataset.z===zoom));
-try{localStorage.setItem('uiZoom',String(zoom));}catch(e){}
+  const z = zoom / 100;
+  const wrap = document.querySelector('.wrap');
+  
+  // Используем transform вместо хака с width
+  if (wrap) {
+    wrap.style.transform = `scale(${z})`;
+    wrap.style.transformOrigin = 'top left';
+    wrap.style.width = `${100 / z}%`;
+  }
+  
+  // Обновляем UI
+  $('zoomPct').textContent = zoom + '%';
+  $('zoomVal').textContent = zoom + '%';
+  $('zoomRange').value = zoom;
+  document.querySelectorAll('.zchip').forEach(c => 
+    c.classList.toggle('on', +c.dataset.z === zoom)
+  );
+  
+  // Сохраняем в localStorage
+  try {
+    localStorage.setItem('uiZoom', String(zoom));
+  } catch (e) {}
 }
 function initZoom(){
 try{zoom=zoomClamp(parseInt(localStorage.getItem('uiZoom')||'100',10)||100);}catch(e){}
