@@ -2013,18 +2013,409 @@ function zoomApply(){
     localStorage.setItem('uiZoom', String(zoom));
   } catch (e) {}
 }
-function initZoom(){
-try{zoom=zoomClamp(parseInt(localStorage.getItem('uiZoom')||'100',10)||100);}catch(e){}
-$('zoomPresets').innerHTML=[75,90,100,110,125,150].map(p=>'<button class="zchip" data-act="zoomSet" data-z="'+p+'">'+p+'%</button>').join('');
-zoomApply();
-const standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);
-if(standalone){
-let pd=0,pz=100,pinch=false;
-const dist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-document.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch=true;pd=dist(e);pz=zoom;}},{passive:true});
-document.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2&&pd>0){e.preventDefault();zoom=zoomClamp(pz*dist(e)/pd);zoomApply();}},{passive:false});
-document.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=false;},{passive:true});
+/* ═══════════ МАСШТАБ + МОБИЛЬНЫЕ ЖЕСТЫ ═══════════ */
+let zoom=100;
+function zoomClamp(v){return Math.max(60,Math.min(160,Math.round(v/5)*5));}
+function zoomApply(){
+  const z=zoom/100;
+  const root=document.documentElement;
+  if('zoom'in root.style)root.style.zoom=z;
+  else{document.body.style.zoom=z;document.body.style.width=(10000/zoom)+'%';}
+  $('zoomPct').textContent=zoom+'%';$('zoomVal').textContent=zoom+'%';
+  $('zoomRange').value=zoom;
+  document.querySelectorAll('.zchip').forEach(c=>c.classList.toggle('on',+c.dataset.z===zoom));
+  try{localStorage.setItem('uiZoom',String(zoom));}catch(e){}
 }
+function initZoom(){
+  try{zoom=zoomClamp(parseInt(localStorage.getItem('uiZoom')||'100',10)||100);}catch(e){}
+  $('zoomPresets').innerHTML=[75,90,100,110,125,150].map(p=>'<button class="zchip" data-act="zoomSet" data-z="'+p+'">'+p+'%</button>').join('');
+  zoomApply();
+  initMobileGestures(); // ← НОВОЕ: инициализация жестов
+}
+
+/* ═══════════ МОБИЛЬНЫЕ ЖЕСТЫ ═══════════ */
+function initMobileGestures(){
+  // Проверка: только мобильные устройства
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
+  if(!isMobile) return;
+  
+  initPinchZoom();
+  initScheduleSwipe();
+  initPullToRefresh();
+  optimizeMobileTables();
+}
+
+/* ── 1. Pinch-to-zoom (щипок двумя пальцами) ── */
+function initPinchZoom(){
+  const standalone = window.navigator.standalone===true || 
+                     (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  if(!standalone) return;
+  
+  let pd=0, pz=100, pinch=false;
+  const dist = e => Math.hypot(e.touches[0].clientX-e.touches[1].clientX, 
+                                e.touches[0].clientY-e.touches[1].clientY);
+  
+  document.addEventListener('touchstart', e => {
+    if(e.touches.length===2){ pinch=true; pd=dist(e); pz=zoom; }
+  }, {passive:true});
+  
+  document.addEventListener('touchmove', e => {
+    if(pinch && e.touches.length===2 && pd>0){
+      e.preventDefault();
+      zoom = zoomClamp(pz * dist(e) / pd);
+      zoomApply();
+    }
+  }, {passive:false});
+  
+  document.addEventListener('touchend', e => {
+    if(e.touches.length<2) pinch=false;
+  }, {passive:true});
+}
+
+/* ── 2. Свайп для переключения дней в расписании ── */
+function initScheduleSwipe(){
+  let startX=0, startY=0, tracking=false;
+  const THRESHOLD = 60; // мин. расстояние свайпа в пикселях
+  const VERTICAL_LIMIT = 80; // макс. вертикальное отклонение
+  
+  document.addEventListener('touchstart', e => {
+    // Активируем только в редакторе расписания
+    if(S.view !== 'p9' || !S.sched.days) return;
+    if(e.touches.length !== 1) return;
+    
+    const target = e.target;
+    // Не срабатывать на textarea, input, button
+    if(target.closest('textarea, input, button, .sched-ta, .sched-pick-btn')) return;
+    
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    tracking = true;
+  }, {passive:true});
+  
+  document.addEventListener('touchend', e => {
+    if(!tracking) return;
+    tracking = false;
+    
+    if(S.view !== 'p9') return;
+    
+    const endX = e.changedTouches[0].clientX;
+    const endY = e.changedTouches[0].clientY;
+    const dx = endX - startX;
+    const dy = Math.abs(endY - startY);
+    
+    // Проверяем, что это горизонтальный свайп
+    if(Math.abs(dx) < THRESHOLD || dy > VERTICAL_LIMIT) return;
+    
+    const currentDayIdx = DAYS.indexOf(S.sched.day);
+    if(currentDayIdx === -1) return;
+    
+    let newDayIdx;
+    if(dx < 0) {
+      // Свайп влево → следующий день
+      newDayIdx = (currentDayIdx + 1) % 7;
+    } else {
+      // Свайп вправо → предыдущий день
+      newDayIdx = (currentDayIdx - 1 + 7) % 7;
+    }
+    
+    const newDay = DAYS[newDayIdx];
+    if(newDay !== S.sched.day && S.sched.days[newDay]) {
+      // Визуальная обратная связь
+      const body = $('schedBody');
+      if(body) {
+        body.style.transition = 'transform 0.2s, opacity 0.2s';
+        body.style.transform = dx < 0 ? 'translateX(-30px)' : 'translateX(30px)';
+        body.style.opacity = '0.5';
+        setTimeout(() => {
+          openSchedule(newDay);
+        }, 150);
+      } else {
+        openSchedule(newDay);
+      }
+    }
+  }, {passive:true});
+}
+
+/* ── 3. Pull-to-refresh на главной ── */
+function initPullToRefresh(){
+  let startY=0, pulling=false, pullDistance=0;
+  const THRESHOLD = 80;
+  let indicator = null;
+  
+  function createIndicator(){
+    if(indicator) return indicator;
+    indicator = document.createElement('div');
+    indicator.id = 'pullIndicator';
+    indicator.style.cssText = `
+      position: fixed;
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--surface-solid);
+      border: 2px solid var(--border);
+      box-shadow: var(--sh-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 950;
+      transition: top 0.3s cubic-bezier(.4,0,.2,1);
+      font-size: 22px;
+    `;
+    indicator.innerHTML = '⬇️';
+    document.body.appendChild(indicator);
+    return indicator;
+  }
+  
+  document.addEventListener('touchstart', e => {
+    // Только на главной и если мы в самом верху страницы
+    if(S.view !== 'home') return;
+    if(window.scrollY > 5) return;
+    if(e.touches.length !== 1) return;
+    
+    startY = e.touches[0].clientY;
+    pulling = true;
+    pullDistance = 0;
+    createIndicator();
+  }, {passive:true});
+  
+  document.addEventListener('touchmove', e => {
+    if(!pulling) return;
+    
+    const currentY = e.touches[0].clientY;
+    const dy = currentY - startY;
+    
+    // Только если тянем вниз
+    if(dy <= 0) {
+      if(indicator) indicator.style.top = '-60px';
+      return;
+    }
+    
+    // Ограничиваем расстояние вытягивания (резинка)
+    pullDistance = Math.min(dy * 0.5, 120);
+    
+    if(indicator) {
+      indicator.style.transition = 'none';
+      indicator.style.top = (pullDistance - 60) + 'px';
+      
+      if(pullDistance >= THRESHOLD) {
+        indicator.innerHTML = '🔄';
+        indicator.style.background = 'var(--acc-soft)';
+      } else {
+        indicator.innerHTML = '⬇️';
+        indicator.style.background = 'var(--surface-solid)';
+      }
+    }
+  }, {passive:true});
+  
+  document.addEventListener('touchend', e => {
+    if(!pulling) return;
+    pulling = false;
+    
+    if(indicator) {
+      indicator.style.transition = 'top 0.3s cubic-bezier(.4,0,.2,1)';
+      
+      if(pullDistance >= THRESHOLD) {
+        indicator.style.top = '10px';
+        indicator.innerHTML = '<span class="spin"></span>';
+        
+        // Запускаем обновление
+        manualRefresh().then(() => {
+          indicator.innerHTML = '✅';
+          setTimeout(() => {
+            indicator.style.top = '-60px';
+          }, 800);
+        }).catch(() => {
+          indicator.innerHTML = '❌';
+          setTimeout(() => {
+            indicator.style.top = '-60px';
+          }, 800);
+        });
+      } else {
+        indicator.style.top = '-60px';
+      }
+    }
+  }, {passive:true});
+}
+
+/* ── 4. Оптимизация таблиц для мобильных ── */
+function optimizeMobileTables(){
+  // Добавляем стили для мобильных таблиц
+  if(!document.getElementById('mobileTableStyles')){
+    const style = document.createElement('style');
+    style.id = 'mobileTableStyles';
+    style.textContent = `
+      @media (max-width: 768px) {
+        /* Горизонтальный скролл с индикатором */
+        .tscroll {
+          position: relative;
+          -webkit-overflow-scrolling: touch;
+        }
+        
+        .tscroll::after {
+          content: '';
+          position: sticky;
+          right: 0;
+          top: 0;
+          bottom: 0;
+          width: 20px;
+          background: linear-gradient(to right, transparent, rgba(0,0,0,0.05));
+          pointer-events: none;
+          z-index: 4;
+        }
+        
+        /* Закреплённые первые колонки */
+        table.dt td:first-child,
+        table.dt th:first-child {
+          position: sticky;
+          left: 0;
+          z-index: 3;
+          background: var(--surface-solid);
+          box-shadow: 2px 0 4px rgba(0,0,0,0.05);
+        }
+        
+        /* Компактные отступы */
+        table.dt td {
+          padding: 6px 8px;
+          font-size: 12.5px;
+          min-width: 48px;
+        }
+        
+        table.dt th {
+          padding: 6px 8px;
+          font-size: 10px;
+        }
+        
+        /* Улучшение читаемости карточек смен */
+        .shift {
+          min-width: 100%;
+          margin-bottom: 10px;
+        }
+        
+        /* Адаптивные игры */
+        .games {
+          grid-template-columns: 1fr;
+        }
+        
+        .game {
+          padding: 10px 12px;
+        }
+        
+        /* Улучшение редактора расписания */
+        .sched-ta {
+          font-size: 14px;
+          min-height: 56px;
+        }
+        
+        .sched-head {
+          font-size: 13px;
+          padding: 6px 10px;
+        }
+        
+        .sched-tab {
+          padding: 6px 10px;
+          font-size: 13px;
+          min-height: 36px;
+        }
+        
+        /* Улучшение истории */
+        .hcards {
+          grid-template-columns: 1fr;
+        }
+        
+        /* Адаптивная аналитика */
+        .pies {
+          flex-direction: column;
+        }
+        
+        .piebox {
+          flex: 1 1 100%;
+        }
+        
+        /* KPI карточки */
+        .kpis {
+          gap: 8px;
+        }
+        
+        .kpi {
+          flex: 1 1 100%;
+          padding: 10px 12px;
+        }
+        
+        .kpi .vl {
+          font-size: 20px;
+        }
+        
+        /* Модальные окна на мобильных */
+        .modal {
+          max-width: 100%;
+          max-height: 95vh;
+          border-radius: 12px;
+        }
+        
+        /* Улучшение нижней панели */
+        #bar {
+          padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
+        }
+        
+        .navi {
+          min-width: 0;
+          flex: 1;
+          padding: 2px 3px;
+        }
+        
+        .navi i {
+          font-size: 20px;
+        }
+        
+        .navi span {
+          font-size: 10px;
+        }
+        
+        /* FAB и zoom */
+        #fab, #zoomBtn {
+          width: 48px;
+          height: 48px;
+        }
+      }
+      
+      /* Улучшение для очень маленьких экранов */
+      @media (max-width: 380px) {
+        body {
+          font-size: 14px;
+          padding: 8px 6px calc(var(--barH) + 8px);
+        }
+        
+        .card {
+          padding: 10px 8px;
+          border-radius: 12px;
+        }
+        
+        .vhead h3 {
+          font-size: 16px;
+        }
+        
+        .btn {
+          padding: 7px 12px;
+          font-size: 13px;
+        }
+        
+        .inp, select.inp, textarea.inp {
+          font-size: 15px;
+          padding: 8px 10px;
+        }
+      }
+      
+      /* Тёмная тема для pull-индикатора */
+      body.dark #pullIndicator {
+        background: var(--surface-solid);
+        border-color: var(--border);
+      }
+    `;
+    document.head.appendChild(style);
+  }
 }
 /* ═══════════ PWA: НАСТОЯЩИЙ ЛОГОТИП «МЕТКА» + ЗАПАСНАЯ ИКОНКА ═══════════ */
 function drawIcon(size,maskable){
