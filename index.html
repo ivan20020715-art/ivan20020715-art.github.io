@@ -106,14 +106,12 @@ label.f>span{display:block;font-size:12.5px;font-weight:600;color:var(--mut);mar
 .err{padding:12px 14px;border-left:4px solid var(--bad);background:rgba(239,68,68,.07);border-radius:8px;color:var(--bad);font-size:14px;margin:8px 0}
 .spin{display:inline-block;width:15px;height:15px;border:2px solid var(--acc-soft);border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
-/* login */
 #loginView{max-width:400px;margin:5vh auto}
 #loginView h2{text-align:center;font-size:22px;margin-bottom:16px}
 .brand-wrap{display:flex;justify-content:center;margin-bottom:16px}
 .brand-logo{width:118px;height:118px;object-fit:contain;background:#fff;border-radius:24px;padding:9px;
 box-shadow:var(--sh-md),0 0 0 1px var(--border-sub);display:block}
 .brand-sub{text-align:center;font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:var(--mut);font-weight:700;margin:-8px 0 14px}
-/* view */
 .vhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border-sub)}
 .vhead h3{font-size:19px;flex:1}
 .tscroll{overflow:auto;max-height:74vh;border:1px solid var(--border-sub);border-radius:var(--r);background:var(--surface);-webkit-overflow-scrolling:touch}
@@ -124,7 +122,6 @@ table.dt tbody tr:hover td{background:var(--acc-soft)}
 .gcell{width:100%;min-width:56px;border:none;background:transparent;text-align:center;padding:8px 4px;min-height:40px;border-radius:6px;font-size:14px}
 .gcell:focus{outline:2px solid var(--acc);background:var(--acc-soft)}
 .gcell[readonly]{color:var(--mut);cursor:not-allowed}
-/* dashboard */
 .kpis{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .kpi{flex:1 1 200px;background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r);padding:14px 16px}
 .kpi .lb{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--mut);font-weight:700}
@@ -138,7 +135,6 @@ table.dt tbody tr:hover td{background:var(--acc-soft)}
 .shift .ln:last-child{border:none}
 .shift .ln b{color:var(--tx);text-align:right}
 .shift .ft{padding:8px 12px;border-top:1px solid var(--border-sub);display:flex;gap:6px}
-/* games */
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .game{border-radius:var(--r);padding:12px 14px;color:#fff;display:flex;flex-direction:column;gap:5px;cursor:pointer;border:2px solid transparent;transition:.15s;position:relative}
 .game:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
@@ -152,7 +148,6 @@ table.dt tbody tr:hover td{background:var(--acc-soft)}
 .game .ga{display:flex;gap:5px;margin-top:4px;padding-top:6px;border-top:1px solid rgba(255,255,255,.25)}
 .game .ga button{width:32px;height:30px;border-radius:7px;border:none;background:rgba(255,255,255,.22);color:#fff;font-size:14px}
 .game .ga button:hover{background:rgba(255,255,255,.4)}
-/* history cards */
 .hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
 .hcard{background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r);padding:14px;cursor:pointer;transition:.15s}
 .hcard:hover{transform:translateY(-2px);border-color:var(--acc);box-shadow:var(--sh-sm)}
@@ -162,14 +157,12 @@ table.dt tbody tr:hover td{background:var(--acc-soft)}
 .seg{display:inline-flex;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:2px}
 .seg button{padding:6px 12px;border:none;border-radius:7px;background:transparent;color:var(--tx2);font-size:13px;font-weight:600}
 .seg button.on{background:var(--acc);color:#fff}
-/* dropdown */
 .dd{position:relative;display:inline-block}
 .dd-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:1200;min-width:230px;max-height:300px;overflow:auto;background:var(--surface-solid);border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-lg);padding:6px;display:none}
 .dd.open .dd-menu{display:block}
 .dd-menu label{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;font-size:13.5px;color:var(--tx2);cursor:pointer}
 .dd-menu label:hover{background:var(--acc-soft)}
 .dd-menu input{width:16px;height:16px;accent-color:var(--acc)}
-/* bottom bar */
 #bar{position:fixed;left:0;right:0;bottom:0;z-index:900;min-height:60px;display:flex;align-items:center;gap:8px;
 padding:6px 14px calc(6px + env(safe-area-inset-bottom));background:var(--surface);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
 border-top:1px solid var(--glass-border);box-shadow:0 -6px 24px rgba(15,23,42,.1)}
@@ -201,7 +194,6 @@ border-radius:10px 10px 0 0;background:var(--surface-solid);color:var(--mut);dis
 .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--bad);color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--surface-solid)}
 #updInd{display:none;background:var(--warn);color:#fff;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;animation:pulse 1.5s infinite}
 @keyframes pulse{0%,100%{opacity:.65}50%{opacity:1}}
-/* fab + zoom */
 #fab{position:fixed;right:14px;bottom:calc(var(--barH) + env(safe-area-inset-bottom) + 12px);width:54px;height:54px;border-radius:50%;border:none;
 background:var(--ok);color:#fff;font-size:24px;box-shadow:0 8px 22px rgba(16,185,129,.4);z-index:940;display:none;align-items:center;justify-content:center;transition:transform .15s,bottom .35s}
 #fab:active{transform:scale(.9)}
@@ -220,7 +212,6 @@ background:var(--surface-solid);border:1px solid var(--border);border-radius:16p
 body.auth #bar,body.auth #fab,body.auth #zoomBtn,body.auth #zoomPanel{display:none!important}
 body.auth{padding-bottom:24px}
 body.modal-open #fab,body.modal-open #zoomBtn,body.modal-open #zoomPanel{display:none!important}
-/* notif pop */
 #notifPop{position:fixed;right:12px;bottom:calc(var(--barH) + env(safe-area-inset-bottom) + 10px);width:min(400px,94vw);max-height:66vh;overflow:auto;z-index:960;
 background:var(--surface-solid);border:1px solid var(--border);border-radius:14px;box-shadow:var(--sh-lg);display:none}
 #notifPop.open{display:block}
@@ -231,7 +222,6 @@ background:var(--surface-solid);border:1px solid var(--border);border-radius:14p
 .ni b{display:block;font-size:13.5px;margin-bottom:2px}
 .ni p{margin:0;font-size:12.5px;color:var(--tx2)}
 .ni time{font-size:10.5px;color:var(--mut)}
-/* modal */
 .overlay{position:fixed;inset:0;z-index:1000;background:rgba(8,10,18,.66);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:14px;animation:fin .18s}
 @keyframes fin{from{opacity:0}to{opacity:1}}
 .modal{background:var(--surface-solid);border:1px solid var(--border);border-radius:16px;box-shadow:var(--sh-lg);width:100%;max-height:92vh;overflow:auto;padding:18px;position:relative;animation:min .22s cubic-bezier(.2,.9,.3,1.1)}
@@ -246,7 +236,6 @@ background:var(--surface-solid);border:1px solid var(--border);border-radius:14p
 .inforow b{color:var(--tx);text-align:right}
 .sect{background:var(--surface2);border:1px solid var(--border-sub);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13.5px}
 .sect b.tt{display:block;margin-bottom:5px;color:var(--tx)}
-/* tiles */
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;border:none;background:transparent;padding:4px;color:var(--tx)}
 .tile i{font-style:normal;width:58px;height:58px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:27px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:var(--sh-sm);transition:transform .15s}
@@ -256,13 +245,11 @@ background:var(--surface-solid);border:1px solid var(--border);border-radius:14p
 .tile:nth-child(4n+2) i{background:linear-gradient(135deg,#10b981,#059669)}
 .tile:nth-child(4n+3) i{background:linear-gradient(135deg,#f59e0b,#d97706)}
 .tile:nth-child(4n+4) i{background:linear-gradient(135deg,#ec4899,#be185d)}
-/* toasts */
 #toasts{position:fixed;top:12px;right:12px;z-index:2000;display:flex;flex-direction:column;gap:8px;max-width:min(380px,92vw)}
 .toast{display:flex;gap:9px;align-items:flex-start;background:var(--surface-solid);border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:10px;padding:11px 13px;box-shadow:var(--sh-lg);font-size:13.5px;animation:tin .25s}
 .toast.ok{border-left-color:var(--ok)}.toast.bad{border-left-color:var(--bad)}.toast.warn{border-left-color:var(--warn)}
 .toast button{border:none;background:none;color:var(--mut);font-size:15px;padding:0;margin-left:auto}
 @keyframes tin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-/* charts */
 .pies{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
 .piebox{flex:1 1 300px;background:var(--surface);border:1px solid var(--border-sub);border-radius:var(--r);padding:14px}
 .piebox h4{font-size:14.5px;margin-bottom:8px}
@@ -273,7 +260,6 @@ details.blk{background:var(--surface);border:1px solid var(--border-sub);border-
 details.blk summary{cursor:pointer;padding:11px 14px;font-weight:700;font-size:14px;background:var(--surface2);user-select:none}
 details.blk .inner{padding:10px}
 .clickrow{cursor:pointer}
-/* schedule editor */
 .sched-block{margin-bottom:14px;border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--surface)}
 .sched-head{display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:800;font-size:15px;color:#111}
 .sched-head input[type=date]{border:none;background:rgba(255,255,255,.55);border-radius:8px;padding:6px 10px;font-weight:700;font-size:14px;color:#111;margin-left:auto;min-height:36px}
@@ -292,7 +278,6 @@ details.blk .inner{padding:10px}
 .sched-tab.on{background:var(--acc);color:#fff;border-color:transparent}
 .sched-tab .dot{position:absolute;top:-4px;right:-4px;width:10px;height:10px;border-radius:50%;background:var(--warn);border:2px solid var(--surface-solid)}
 .sched-banner{padding:10px 14px;border-radius:10px;background:rgba(245,158,11,.12);border:1px solid var(--warn);color:var(--tx2);font-size:13px;margin-bottom:12px}
-/* profile grids */
 .pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .ptile{border:2px solid var(--border);border-radius:11px;overflow:hidden;background:transparent;padding:0}
 .ptile.on{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
@@ -303,7 +288,6 @@ details.blk .inner{padding:10px}
 .ftile.on{border-color:var(--acc);background:var(--acc-soft)}
 .ftile b{display:block;font-size:13.5px}
 .ftile small{font-size:11px;color:var(--mut)}
-/* mobile */
 @media (max-width:768px){
 body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
 .card{padding:14px 12px;border-radius:14px}
@@ -348,7 +332,6 @@ body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
 </div>
 <div id="app" style="display:none"><div id="view"></div></div>
 </div>
-
 <nav id="bar" aria-label="Основная навигация">
 <button id="barHandle" data-act="barToggle" aria-label="Свернуть навигацию">
 <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="6 8 12 13 18 8"/><polyline points="6 14 12 19 18 14"/></svg>
@@ -369,7 +352,6 @@ body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
 <button class="ibtn" id="themeBtn" data-act="theme" title="Тема">🌙</button>
 <button class="ibtn" id="logoutBtn" data-act="logout">Выйти</button>
 </nav>
-
 <button id="fab" data-act="form" title="Заполнить форму">✏️</button>
 <button id="zoomBtn" data-act="zoomToggle" title="Масштаб интерфейса"><span style="font-size:15px">🔍</span><span class="p" id="zoomPct">100%</span></button>
 <div id="zoomPanel">
@@ -385,33 +367,27 @@ body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
 </div>
 <div id="notifPop"></div>
 <div id="modalRoot"></div>
-
 <script>
 "use strict";
-/* ═══════════ КОНФИГ / ТРАНСПОРТ ═══════════ */
 const GAS_URL='https://script.google.com/macros/s/AKfycbwPdzRkNggOacXmxN0IaB-bwamKyHhspb5gUuIujUlGJKgJubw7tLXbw6RwTbQwsfOzow/exec';
 const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSdo3UBSrCIRiYuuuFGDFeFzf-9I0poUsbYN85hcJIaMGa_V-Q/viewform';
 async function api(action,...args){
-  if(action==='updateZarplataOnly') return api('runFromWebApp',...args);
-  
-  let r;
-  try{
-    r = await fetch(GAS_URL,{
-      method:'POST',
-      headers:{'Content-Type':'text/plain;charset=utf-8'},
-      // ★ ДОБАВЛЯЕМ ТОКЕН В ТЕЛО ЗАПРОСА
-      body: JSON.stringify({ action, args, token: localStorage.getItem('userToken') })
-    });
-  }
-  catch(e){ throw new Error('Нет связи с сервером.'); }
-  
-  if(!r.ok) throw new Error('Сеть: HTTP '+r.status);
-  const text = await r.text();
-  let j; try{ j=JSON.parse(text); } catch(e){ throw new Error('Сервер вернул не JSON.'); }
-  if(j&&j.success===false) throw new Error(j.error||'Ошибка сервера');
-  return j&&j.data!==undefined?j.data:j;
+if(action==='updateZarplataOnly') return api('runFromWebApp',...args);
+let r;
+try{
+r = await fetch(GAS_URL,{
+method:'POST',
+headers:{'Content-Type':'text/plain;charset=utf-8'},
+body: JSON.stringify({ action, args, token: localStorage.getItem('userToken') })
+});
 }
-/* ═══════════ УТИЛИТЫ ═══════════ */
+catch(e){ throw new Error('Нет связи с сервером.'); }
+if(!r.ok) throw new Error('Сеть: HTTP '+r.status);
+const text = await r.text();
+let j; try{ j=JSON.parse(text); } catch(e){ throw new Error('Сервер вернул не JSON.'); }
+if(j&&j.success===false) throw new Error(j.error||'Ошибка сервера');
+return j&&j.data!==undefined?j.data:j;
+}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n||0).toLocaleString('ru-RU');
@@ -477,7 +453,6 @@ h+='<tbody>';
 rows.forEach(r=>{h+='<tr>'+r.map(c=>{const x=cellNorm(c);return'<td style="'+cellStyle(c)+'">'+esc(fmtCellDate(String(x.value)))+'</td>';}).join('')+'</tr>';});
 return h+'</tbody></table></div>';
 }
-/* видимость колонок */
 const COLREG={};
 function colVisible(key,id,def=true){try{const s=JSON.parse(localStorage.getItem('cols_'+key)||'{}');return s[id]===undefined?def:!!s[id];}catch(e){return def;}}
 function colSet(key,id,v){try{const s=JSON.parse(localStorage.getItem('cols_'+key)||'{}');s[id]=v;localStorage.setItem('cols_'+key,JSON.stringify(s));}catch(e){}}
@@ -489,7 +464,6 @@ cols.forEach(c=>{const v=colVisible(key,c.id,c.default!==false);
 h+='<label><input type="checkbox" data-chg="col" data-key="'+key+'" data-id="'+esc(c.id)+'" '+(v?'checked':'')+'> '+esc(c.label)+'</label>';});
 return h+'</span></span>';
 }
-/* ═══════════ СОСТОЯНИЕ ═══════════ */
 const S={name:'',role:'',month:'',zMonth:'',parts:{},tried:{},totals:null,category:null,view:'home',
 empList:[],graphicAll:{},
 sched:{headers:null,days:{},dirty:{},day:null,loading:false},
@@ -503,7 +477,6 @@ transferInfo:null};
 const PALETTES=[{k:'indigo',n:'Индиго',a:'#6366f1',b:'#8b5cf6'},{k:'ocean',n:'Океан',a:'#0ea5e9',b:'#06b6d4'},{k:'forest',n:'Лес',a:'#10b981',b:'#14b8a6'},{k:'sunset',n:'Закат',a:'#f97316',b:'#f59e0b'},{k:'rose',n:'Роза',a:'#ec4899',b:'#f43f5e'},{k:'violet',n:'Фиалка',a:'#8b5cf6',b:'#a855f7'},{k:'crimson',n:'Багрянец',a:'#dc2626',b:'#ef4444'},{k:'teal',n:'Бирюза',a:'#14b8a6',b:'#06b6d4'}];
 const FONTS=[{k:'default',n:'🅰️ Стандартный',h:'Inter — чистый и современный'},{k:'serif',n:'📖 Книжный',h:'Georgia — как в книге'},{k:'mono',n:'💻 Терминал',h:'JetBrains Mono'},{k:'rounded',n:'🧸 Мягкий',h:'Nunito — округлый'},{k:'condensed',n:'📐 Узкий',h:'Roboto Condensed'}];
 const PART_TITLES={1:'💰 Зарплата',2:'📅 График',3:'📊 Меткарики',4:'📋 Категории',5:'🏷️ Расписание',6:'👥 График сотрудников',7:'🗒️ Ответы на форму',8:'📜 История смен',9:'📝 Составление расписания',10:'📈 Аналитика',11:'📦 Инвент'};
-/* ═══════════ ТЕМА / ПАЛИТРА / ШРИФТ / ФОН ═══════════ */
 function applyTheme(t){document.body.classList.toggle('dark',t==='dark');$('themeBtn').textContent=t==='dark'?'☀️':'🌙';localStorage.setItem('theme',t);}
 function applyPalette(k){k=String(k||'indigo').toLowerCase();PALETTES.forEach(p=>document.body.classList.remove('pal-'+p.k));if(k!=='indigo')document.body.classList.add('pal-'+k);S.user.palette=k;}
 function applyFont(k){['serif','mono','rounded','condensed'].forEach(x=>document.body.classList.remove('font-'+x));if(k&&k!=='default')document.body.classList.add('font-'+k);S.user.font=k||'default';}
@@ -516,65 +489,65 @@ try{const[pal,font,bg,av]=await Promise.all([api('getUserPalette',S.name),api('g
 applyPalette(pal);applyFont(font);applyBg(bg);S.user.avatar=av||'';setAvatar($('barAvatar'),S.name,av);}catch(e){}
 try{$('barTime').textContent=await api('getLastUpdateTime',S.name)||'—';}catch(e){$('barTime').textContent='—';}
 }
-/* ═══════════ АВТОРИЗАЦИЯ ═══════════ */
-async function doLogout(){
-  const token = localStorage.getItem('userToken');
-  
-  // ★ УДАЛЯЕМ ТОКЕН С СЕРВЕРА
-  try {
-    if (token) {
-      await api('logoutToken', token);
-    }
-  } catch(e) {
-    console.warn('Ошибка удаления токена:', e);
-  }
-  
-  // Очищаем localStorage
-  localStorage.removeItem('userName');
-  localStorage.removeItem('userToken');
-  localStorage.removeItem('userRole');
-  
-  location.reload();
+async function doLogin(){
+const l = $('loginInput').value.trim(), p = $('passwordInput').value.trim(), err = $('loginError');
+if(!l || !p){ err.textContent = 'Заполните логин и пароль'; err.style.display = 'block'; return; }
+err.style.display = 'none';
+const btn = $('loginBtn');
+btn.disabled = true;
+btn.innerHTML = '<span class="spin"></span> Проверка…';
+try{
+const authData = await api('checkCredentials', l, p);
+if(!authData){
+err.textContent = 'Неверный логин или пароль';
+err.style.display = 'block';
+btn.disabled = false;
+btn.textContent = 'Войти';
+return;
+}
+localStorage.setItem('userName', authData.name);
+localStorage.setItem('userToken', authData.token);
+localStorage.setItem('userRole', authData.role || 'Сотрудник');
+S.name = authData.name;
+S.role = authData.role || 'Сотрудник';
+await enterApp();
+}catch(e){
+err.textContent = e.message;
+err.style.display = 'block';
+btn.disabled = false;
+btn.textContent = 'Войти';
+}
 }
 async function enterApp(){
-  document.body.classList.remove('auth');
-  $('loginView').style.display='none';
-  $('app').style.display='block';
-  $('barName').textContent = S.name;
-  setAvatar($('barAvatar'), S.name, '');
-  
-  const now = new Date();
-  S.month = MONTHS[now.getMonth()];
-  S.zMonth = S.month;
-  
-  // ★ БОЛЬШЕ НЕ ЗАПРАШИВАЕМ РОЛЬ ЗДЕСЬ, ОНА УЖЕ ЕСТЬ В S.role
-  
-  applyRole();
-  loadUserPrefs();
-  
-  try {
-    const chk = await api('checkEmployeeData', S.name);
-    if(chk && !chk.filled) showContactModal(chk.data);
-  } catch(e){}
-  
-  showUpd('🔄 Загрузка данных…');
-  try { await loadAllData(); } catch(e){}
-  
-  showDashboard();
-  hideUpdSoon('✅ Данные загружены');
-  
-  setTimeout(async () => {
-    try {
-      showUpd('🔄 Обновление…');
-      await api('runFromWebApp', S.name, S.month);
-      await loadAllData();
-      if(S.view === 'home') showDashboard();
-      hideUpdSoon('✅ Обновлено');
-      loadUserPrefs();
-    } catch(e){ hideUpdSoon('⚠️ Обновление не удалось'); }
-  }, 600);
-  
-  initNotifications();
+document.body.classList.remove('auth');
+$('loginView').style.display='none';
+$('app').style.display='block';
+$('barName').textContent = S.name;
+setAvatar($('barAvatar'), S.name, '');
+const now = new Date();
+S.month = MONTHS[now.getMonth()];
+S.zMonth = S.month;
+applyRole();
+loadUserPrefs();
+try {
+const chk = await api('checkEmployeeData', S.name);
+if(chk && !chk.filled) showContactModal(chk.data);
+} catch(e){}
+showUpd('🔄 Загрузка данных…');
+try { await loadAllData(); } catch(e){}
+showDashboard();
+hideUpdSoon('✅ Данные загружены');
+setTimeout(async () => {
+try {
+showUpd('🔄 Обновление…');
+await api('runFromWebApp', S.name, S.month);
+await loadAllData();
+if(S.view === 'home') showDashboard();
+hideUpdSoon('✅ Обновлено');
+loadUserPrefs();
+} catch(e){ hideUpdSoon('⚠️ Обновление не удалось'); }
+}, 600);
+initNotifications();
 }
 function applyRole(){
 const mgr=S.role==='Менеджер ОП';
@@ -584,16 +557,24 @@ $('fab').style.display=(mgr||window.innerWidth>768)?'none':'';
 }
 function showUpd(t){const el=$('updInd');el.textContent=t;el.style.display='inline-flex';}
 function hideUpdSoon(t){const el=$('updInd');el.textContent=t;setTimeout(()=>el.style.display='none',3000);}
-function doLogout(){
-  localStorage.removeItem('userName');
-  localStorage.removeItem('userToken'); // ★ СТИРАЕМ ТОКЕН ПРИ ВЫХОДЕ
-  location.reload();
+async function doLogout(){
+const token = localStorage.getItem('userToken');
+try {
+if (token) {
+await api('logoutToken', token);
+}
+} catch(e) {
+console.warn('Ошибка удаления токена:', e);
+}
+localStorage.removeItem('userName');
+localStorage.removeItem('userToken');
+localStorage.removeItem('userRole');
+location.reload();
 }
 async function loadAllData(){
 if(!S.name)return;
 try{const d=await api('getCurrentData',S.name);S.parts=d||{};S.tried={};}catch(e){S.parts={};}
 }
-/* ═══════════ НАВИГАЦИЯ ═══════════ */
 function navActions(){
 const a=[{k:'home',i:'🏠',t:'Главная'},{k:'p1',i:'💰',t:'Зарплата'},{k:'p2',i:'📅',t:'График'},{k:'p3',i:'📊',t:'Меткарики'},{k:'p11',i:'📦',t:'Инвент'},{k:'p4',i:'📋',t:'Категории'},{k:'p5',i:'🏷️',t:'Расписание'},{k:'p6',i:'👥',t:'График сотрудников'},{k:'p7',i:'🗒️',t:'Ответы на форму'},{k:'p8',i:'📜',t:'История смен'}];
 if(S.role==='Админ'){a.push({k:'addUser',i:'➕',t:'Добавить сотрудника'},{k:'delUser',i:'🗑️',t:'Уволить сотрудника'},{k:'p9',i:'📝',t:'Составление расписания'});}
@@ -616,7 +597,6 @@ if(k==='delUser'){openDelUser();return;}
 if(k==='p9'){openDayModal();return;}
 const p=parseInt(k.slice(1),10);if(!isNaN(p))showPart(p);
 }
-/* ═══════════ ГЛАВНАЯ ═══════════ */
 function showDashboard(){
 S.view='home';setNav('home');
 $('view').innerHTML='<div class="card"><div class="vhead"><h3>🏠 Главная</h3><button class="btn sm" data-act="refreshAll" id="refreshBtn">🔄 Обновить</button><button class="btn sm pri" data-act="form">✏️ Заполнить форму</button></div>'+
@@ -660,7 +640,6 @@ showUpd('🔄 Обновление…');
 try{await api('runFromWebApp',S.name,S.month);await loadAllData();showDashboard();hideUpdSoon('✅ Обновлено');loadUserPrefs();ok('Данные обновлены');}
 catch(e){hideUpdSoon('⚠️ Ошибка');bad(e.message);if(btn){btn.disabled=false;btn.textContent='🔄 Обновить';}}
 }
-/* ═══════════ ЧАСТИ ═══════════ */
 async function showPart(part){
 S.view='p'+part;
 setNav(part>=1&&part<=5?String(part):'more');
@@ -694,7 +673,6 @@ case 10:renderAnalytics(body);break;
 case 11:renderInvent(body);break;
 }
 }
-/* ── 1 зарплата ── */
 function renderPart1(body){
 const rows=(S.parts.part1||{}).rows||[];
 let h='<div class="row" style="margin-bottom:12px;background:var(--surface2);padding:10px 12px;border-radius:10px;border:1px solid var(--border-sub)">'+
@@ -714,7 +692,6 @@ showPart(1);loadUserPrefs();
 if(msg&&String(msg).startsWith('⚠️'))warn(msg);else ok('Зарплата обновлена за '+m);
 }catch(e){bad(e.message);if(btn){btn.disabled=false;btn.textContent='🔄 Обновить за месяц';}}
 }
-/* ── 2 график ── */
 function renderPart2(body){
 const rows=(S.parts.part2||{}).rows||[];
 const head=rows[0]||[],data=rows[1]||[];
@@ -749,7 +726,6 @@ const d=await api('getPartData',S.name,2);S.parts.part2=(d&&d.rows)?d:{rows:[]};
 showPart(2);loadUserPrefs();ok(msg||'График сохранён');
 }catch(e){bad(e.message);btn.disabled=false;btn.textContent='💾 Сохранить график';}
 }
-/* ── 3 метрики ── */
 async function renderPart3(body){
 const rows=(S.parts.part3||{}).rows||[];
 if(rows.length<2){body.innerHTML='<div class="empty">Нет данных</div>';return;}
@@ -826,7 +802,6 @@ if(r&&r.success){ok(r.message);S.mtk.ch={};loadMTKAdmin();}else bad(r&&r.message
 }catch(e){bad(e.message);}
 if(btn){btn.disabled=false;btn.textContent='💾 Сохранить';}
 }
-/* ── 4 категории ── */
 function renderPart4(body){
 const rows=(S.parts.part4||{}).rows||[];
 let h='<div class="tscroll"><table class="dt"><thead><tr><th style="text-align:left">Категория</th><th>Отметка</th></tr></thead><tbody>';
@@ -877,7 +852,6 @@ if(res&&res.success){td.textContent=res.newValue;td.style.background='rgba(16,18
 else{td.textContent=cur;bad(res&&res.message||'Не удалось изменить');}}
 catch(e){td.style.opacity='';td.style.pointerEvents='';td.textContent=cur;bad(e.message);}
 }
-/* ── 5 расписание ── */
 function renderPart5(body){
 const rows=(S.parts.part5||{}).rows||[];
 const n=Math.floor(rows.length/5);let h='',any=false;
@@ -902,7 +876,6 @@ h+='</div>';
 }
 body.innerHTML=any?h:'<div class="empty">У вас нет ближайших смен 🌙</div>';
 }
-/* ── 6 график сотрудников ── */
 function renderPart6(body){
 const rows=(S.parts.part6||{}).rows||[];
 const extra=$('vheadExtra');
@@ -923,7 +896,6 @@ h+='</tr>';
 }
 body.innerHTML=h+'</tbody></table></div>';
 }
-/* ── 7 ответы на форму ── */
 function defaultGF(){const n=new Date();return{startDate:iso(new Date(n.getFullYear(),n.getMonth(),1)),endDate:iso(new Date(n.getFullYear(),n.getMonth()+1,0)),places:[],employees:[]};}
 function renderPart7(body){
 if(!S.gf.f)S.gf.f=defaultGF();
@@ -1080,7 +1052,7 @@ function replaceDo(i,j){
 const g=S.gf.last.games[i];
 const e=g.employees.filter(x=>x.status==='yellow'&&x.formInstructor)[j];
 closeModal();
-confirmDlg('Заменить сотрудника на смене?\n\n'+g.dateDisplay+' · '+g.place+'\n'+g.eventText+'\n\nБыло: '+e.name+'\nСтанет: '+e.formInstructor,async()=>{
+confirmDlg('Заменить сотрудника на смене?\n'+g.dateDisplay+' · '+g.place+'\n'+g.eventText+'\nБыло: '+e.name+'\nСтанет: '+e.formInstructor,async()=>{
 try{const r=await api('replaceGameEmployee',S.name,{dateISO:g.date,dateDisplay:g.dateDisplay,place:g.place,eventText:g.eventText,eventType:g.eventType,oldEmployee:e.name,newEmployee:e.formInstructor});
 if(r&&r.success){ok(r.message);renderPart7($('partBody'));}else bad(r&&r.message||'Ошибка');}
 catch(err){bad(err.message);}
@@ -1088,7 +1060,7 @@ catch(err){bad(err.message);}
 }
 function gameDelete(i){
 const g=S.gf.last.games[i];
-confirmDlg('Удалить мероприятие из «Истории смен»?\n\n'+g.dateDisplay+' · '+g.startTime+'\n'+g.place+' · '+g.eventText+'\n👥 '+g.employees.map(e=>e.name).join(', ')+'\n\n⚠️ Действие нельзя отменить.',async()=>{
+confirmDlg('Удалить мероприятие из «Истории смен»?\n'+g.dateDisplay+' · '+g.startTime+'\n'+g.place+' · '+g.eventText+'\n👥 '+g.employees.map(e=>e.name).join(', ')+'\n⚠️ Действие нельзя отменить.',async()=>{
 try{const r=await api('deleteGameFromHistory',S.name,{dateISO:g.date,place:g.place,eventText:g.eventText,eventType:g.eventType});
 if(r&&r.success){ok(r.message);renderPart7($('partBody'));}else bad(r&&r.message||'Ошибка');}
 catch(e){bad(e.message);}
@@ -1118,7 +1090,6 @@ else{err.textContent=r&&r.message||'Ошибка';err.style.display='block';}}
 catch(e){err.textContent=e.message;err.style.display='block';}
 btn.disabled=false;btn.textContent='📥 Занести';
 }
-/* ── 8 история ── */
 async function renderPart8(body){
 if(!S.hist.loaded){
 body.innerHTML='<div class="empty"><span class="spin"></span> Загрузка истории…</div>';
@@ -1241,7 +1212,6 @@ return'<td style="'+st+'">'+esc(c.text)+'</td>';}).join('')+'</tr>';
 });
 box.innerHTML=h+'</tbody></table></div>';
 }
-/* ── 9 составление расписания ── */
 function openDayModal(){
 openModal('<h3>Выберите день недели</h3><div style="display:flex;flex-direction:column;gap:8px">'+
 DAYS.map(d=>'<button class="btn pri" data-act="schedDay" data-d="'+d+'">'+d+'</button>').join('')+'</div>');
@@ -1264,7 +1234,7 @@ if(loaded===1&&S.sched.days[day])renderScheduleDay(day);
 S.sched.loading=false;
 const el=$('schedLoad');if(el)el.textContent='✅ Все дни загружены';
 if(S.sched.days[day])renderScheduleDay(day);
-else $('schedBody').innerHTML='<div class="err">Не удалось загрузить данные дня «'+esc(day)+'». Проверьте, что в doPost добавлены действия редактора расписания.</div>';
+else $('schedBody').innerHTML='<div class="err">Не удалось загрузить данные дня «'+esc(day)+'».</div>';
 }catch(e){S.sched.loading=false;const b=$('schedBody');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
 }
 function normalizeDay(day,data){
@@ -1393,7 +1363,6 @@ closeModal(ov);
 };
 }catch(e){const l=$('pkList');if(l)l.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
 }
-/* ── 10 аналитика ── */
 function anDates(){
 if(!S.an.start){const n=new Date();S.an.start=iso(new Date(n.getFullYear(),n.getMonth(),1));S.an.end=iso(new Date(n.getFullYear(),n.getMonth()+1,0));}
 }
@@ -1530,7 +1499,6 @@ if(r&&r.success){ok(r.message);closeModal();empModal(name);}else bad(r&&r.messag
 catch(e){bad(e.message);}
 });
 }
-/* общая аналитика */
 async function renderGeneral(body){
 const box=$('generalBox');if(!box)return;
 box.innerHTML='<div class="empty"><span class="spin"></span> Загрузка общей аналитики…</div>';
@@ -1626,7 +1594,6 @@ ok('Готово: '+last.filename);
 }catch(e){bad(e.message);}
 btn.disabled=false;btn.textContent='📥 Экспорт XLSX';
 }
-/* ── 11 инвент ── */
 async function renderInvent(body){
 body.innerHTML='<div class="empty"><span class="spin"></span> Загрузка инвентаря…</div>';
 try{
@@ -1674,7 +1641,6 @@ else bad(r&&r.message||'Ошибка');}
 catch(e){bad(e.message);}
 if(btn){btn.disabled=false;btn.textContent='💾 Сохранить';}
 }
-/* ── форма ── */
 function showForm(){
 S.view='form';setNav('more');closeAllModals();
 $('view').innerHTML='<div class="card"><div class="vhead"><h3>📝 Заполнить форму</h3><button class="btn sm" data-act="nav" data-nav="home">← Назад</button></div>'+
@@ -1682,7 +1648,6 @@ $('view').innerHTML='<div class="card"><div class="vhead"><h3>📝 Заполн�
 '<a class="btn pri" href="'+FORM_URL+'" target="_blank" rel="noopener" style="display:flex;max-width:320px;margin:0 auto 12px">📱 Открыть в новой вкладке</a>'+
 '<div style="border:1px solid var(--border);border-radius:12px;overflow:hidden;height:68vh"><iframe src="'+FORM_URL+'?embedded=true" style="width:100%;height:100%;border:none" loading="lazy"></iframe></div></div>';
 }
-/* ═══════════ КОНТАКТЫ / ПРОФИЛЬ ═══════════ */
 function showContactModal(data){
 data=data||{};
 openModal('<h3>📝 Заполните контактные данные</h3><p class="small mut">Нужны для связи по сменам:</p>'+
@@ -1789,7 +1754,6 @@ applyFont(k);
 document.querySelectorAll('.ftile').forEach(t=>t.classList.toggle('on',t.dataset.k===k));
 try{await api('updateUserFontStyle',S.name,k);}catch(e){bad(e.message);}
 }
-/* ═══════════ ДОБАВИТЬ / УВОЛИТЬ ═══════════ */
 async function openAddUser(){
 let mentors=[];try{mentors=await api('getEmployeesForBot')||[];}catch(e){}
 openModal('<h3>➕ Новый сотрудник</h3><p class="small mut">Логин и пароль сгенерируются автоматически и придут админам в VK.</p><form id="addForm">'+
@@ -1818,7 +1782,7 @@ const r=await api('createNewUser',data);
 if(r&&r.needsConfirmation&&r.match){
 const m=r.match;
 let fd='—';try{const d=new Date(m.firedAt);if(!isNaN(d))fd=d.toLocaleDateString('ru-RU');}catch(e){}
-const restore=confirm('⚠️ Найден уволенный сотрудник:\n\n👤 '+m.name+'\n📅 Уволен: '+fd+'\n📝 Причина: '+(m.reason||'не указана')+'\n\nСовпадений: '+m.matchCount+' из 3.\n\nOK — восстановить (прежний логин/пароль)\nОтмена — создать как нового');
+const restore=confirm('⚠️ Найден уволенный сотрудник:\n👤 '+m.name+'\n📅 Уволен: '+fd+'\n📝 Причина: '+(m.reason||'не указана')+'\nСовпадений: '+m.matchCount+' из 3.\nOK — восстановить (прежний логин/пароль)\nОтмена — создать как нового');
 const nd=Object.assign({},r.pendingData);
 if(restore){nd.restoreConfirmed=true;nd.firedData=m;}else nd.createAnyway=true;
 submitCreateUser(nd);return;
@@ -1844,7 +1808,7 @@ const names=[...document.querySelectorAll('.duCb:checked')].map(c=>c.value);
 const reason=$('duReason').value.trim(),err=$('duErr');
 if(!names.length){err.textContent='Выберите хотя бы одного сотрудника';err.style.display='block';return;}
 if(!reason){err.textContent='Укажите причину увольнения';err.style.display='block';return;}
-confirmDlg('Уволить '+names.length+' сотр.?\n\n'+names.join(', ')+'\n\nПричина: '+reason,async()=>{
+confirmDlg('Уволить '+names.length+' сотр.?\n'+names.join(', ')+'\nПричина: '+reason,async()=>{
 const btn=$('duBtn');if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span>…';}
 try{const r=await api('deleteUsers',names,S.name,reason);
 if(r&&r.success){alert(r.message);closeAllModals();location.reload();}
@@ -1853,7 +1817,6 @@ catch(e){err.textContent=e.message;err.style.display='block';}
 if(btn){btn.disabled=false;btn.textContent='🗑️ Уволить выбранных';}
 },true);
 }
-/* ═══════════ ПЕРЕДАЧА СМЕН ═══════════ */
 async function transferOpen(day,bi){
 const ov=openModal('<h3>↗️ Передать смену</h3><div id="trBody"><div class="empty"><span class="spin"></span> Загрузка…</div></div>',{id:'transferModal'});
 try{
@@ -1921,7 +1884,6 @@ if(accept){await loadAllData();if(S.view==='home')showDashboard();}}
 else if(err){err.textContent=r&&r.message||'Ошибка';err.style.display='block';}
 }catch(e){if(err){err.textContent=e.message;err.style.display='block';}}
 }
-/* ═══════════ УВЕДОМЛЕНИЯ ═══════════ */
 function initNotifications(){
 refreshNotifBadge();
 if(S.notif.timer)clearInterval(S.notif.timer);
@@ -1988,392 +1950,208 @@ $('zoomPresets').innerHTML=[75,90,100,110,125,150].map(p=>'<button class="zchip"
 zoomApply();
 initMobileGestures();
 }
-
-/* ═══════════ МОБИЛЬНЫЕ ЖЕСТЫ ═══════════ */
 function initMobileGestures(){
-  // Проверка: только мобильные устройства
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
-  if(!isMobile) return;
-  
-  initPinchZoom();
-  initScheduleSwipe();
-  initPullToRefresh();
-  optimizeMobileTables();
+const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth <= 768;
+if(!isMobile) return;
+initPinchZoom();
+initScheduleSwipe();
+initPullToRefresh();
+optimizeMobileTables();
 }
-
-/* ── 1. Pinch-to-zoom (щипок двумя пальцами) ── */
 function initPinchZoom(){
-  const standalone = window.navigator.standalone===true || 
-                     (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-  if(!standalone) return;
-  
-  let pd=0, pz=100, pinch=false;
-  const dist = e => Math.hypot(e.touches[0].clientX-e.touches[1].clientX, 
-                                e.touches[0].clientY-e.touches[1].clientY);
-  
-  document.addEventListener('touchstart', e => {
-    if(e.touches.length===2){ pinch=true; pd=dist(e); pz=zoom; }
-  }, {passive:true});
-  
-  document.addEventListener('touchmove', e => {
-    if(pinch && e.touches.length===2 && pd>0){
-      e.preventDefault();
-      zoom = zoomClamp(pz * dist(e) / pd);
-      zoomApply();
-    }
-  }, {passive:false});
-  
-  document.addEventListener('touchend', e => {
-    if(e.touches.length<2) pinch=false;
-  }, {passive:true});
+const standalone = window.navigator.standalone===true ||
+(window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+if(!standalone) return;
+let pd=0, pz=100, pinch=false;
+const dist = e => Math.hypot(e.touches[0].clientX-e.touches[1].clientX,
+e.touches[0].clientY-e.touches[1].clientY);
+document.addEventListener('touchstart', e => {
+if(e.touches.length===2){ pinch=true; pd=dist(e); pz=zoom; }
+}, {passive:true});
+document.addEventListener('touchmove', e => {
+if(pinch && e.touches.length===2 && pd>0){
+e.preventDefault();
+zoom = zoomClamp(pz * dist(e) / pd);
+zoomApply();
 }
-
-/* ── 2. Свайп для переключения дней в расписании ── */
+}, {passive:false});
+document.addEventListener('touchend', e => {
+if(e.touches.length<2) pinch=false;
+}, {passive:true});
+}
 function initScheduleSwipe(){
-  let startX=0, startY=0, tracking=false;
-  const THRESHOLD = 60; // мин. расстояние свайпа в пикселях
-  const VERTICAL_LIMIT = 80; // макс. вертикальное отклонение
-  
-  document.addEventListener('touchstart', e => {
-    // Активируем только в редакторе расписания
-    if(S.view !== 'p9' || !S.sched.days) return;
-    if(e.touches.length !== 1) return;
-    
-    const target = e.target;
-    // Не срабатывать на textarea, input, button
-    if(target.closest('textarea, input, button, .sched-ta, .sched-pick-btn')) return;
-    
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    tracking = true;
-  }, {passive:true});
-  
-  document.addEventListener('touchend', e => {
-    if(!tracking) return;
-    tracking = false;
-    
-    if(S.view !== 'p9') return;
-    
-    const endX = e.changedTouches[0].clientX;
-    const endY = e.changedTouches[0].clientY;
-    const dx = endX - startX;
-    const dy = Math.abs(endY - startY);
-    
-    // Проверяем, что это горизонтальный свайп
-    if(Math.abs(dx) < THRESHOLD || dy > VERTICAL_LIMIT) return;
-    
-    const currentDayIdx = DAYS.indexOf(S.sched.day);
-    if(currentDayIdx === -1) return;
-    
-    let newDayIdx;
-    if(dx < 0) {
-      // Свайп влево → следующий день
-      newDayIdx = (currentDayIdx + 1) % 7;
-    } else {
-      // Свайп вправо → предыдущий день
-      newDayIdx = (currentDayIdx - 1 + 7) % 7;
-    }
-    
-    const newDay = DAYS[newDayIdx];
-    if(newDay !== S.sched.day && S.sched.days[newDay]) {
-      // Визуальная обратная связь
-      const body = $('schedBody');
-      if(body) {
-        body.style.transition = 'transform 0.2s, opacity 0.2s';
-        body.style.transform = dx < 0 ? 'translateX(-30px)' : 'translateX(30px)';
-        body.style.opacity = '0.5';
-        setTimeout(() => {
-          openSchedule(newDay);
-        }, 150);
-      } else {
-        openSchedule(newDay);
-      }
-    }
-  }, {passive:true});
+let startX=0, startY=0, tracking=false;
+const THRESHOLD = 60;
+const VERTICAL_LIMIT = 80;
+document.addEventListener('touchstart', e => {
+if(S.view !== 'p9' || !S.sched.days) return;
+if(e.touches.length !== 1) return;
+const target = e.target;
+if(target.closest('textarea, input, button, .sched-ta, .sched-pick-btn')) return;
+startX = e.touches[0].clientX;
+startY = e.touches[0].clientY;
+tracking = true;
+}, {passive:true});
+document.addEventListener('touchend', e => {
+if(!tracking) return;
+tracking = false;
+if(S.view !== 'p9') return;
+const endX = e.changedTouches[0].clientX;
+const endY = e.changedTouches[0].clientY;
+const dx = endX - startX;
+const dy = Math.abs(endY - startY);
+if(Math.abs(dx) < THRESHOLD || dy > VERTICAL_LIMIT) return;
+const currentDayIdx = DAYS.indexOf(S.sched.day);
+if(currentDayIdx === -1) return;
+let newDayIdx;
+if(dx < 0) {
+newDayIdx = (currentDayIdx + 1) % 7;
+} else {
+newDayIdx = (currentDayIdx - 1 + 7) % 7;
 }
-
-/* ── 3. Pull-to-refresh на главной ── */
+const newDay = DAYS[newDayIdx];
+if(newDay !== S.sched.day && S.sched.days[newDay]) {
+const body = $('schedBody');
+if(body) {
+body.style.transition = 'transform 0.2s, opacity 0.2s';
+body.style.transform = dx < 0 ? 'translateX(-30px)' : 'translateX(30px)';
+body.style.opacity = '0.5';
+setTimeout(() => {
+openSchedule(newDay);
+}, 150);
+} else {
+openSchedule(newDay);
+}
+}
+}, {passive:true});
+}
 function initPullToRefresh(){
-  let startY=0, pulling=false, pullDistance=0;
-  const THRESHOLD = 80;
-  let indicator = null;
-  
-  function createIndicator(){
-    if(indicator) return indicator;
-    indicator = document.createElement('div');
-    indicator.id = 'pullIndicator';
-    indicator.style.cssText = `
-      position: fixed;
-      top: -60px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      background: var(--surface-solid);
-      border: 2px solid var(--border);
-      box-shadow: var(--sh-md);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 950;
-      transition: top 0.3s cubic-bezier(.4,0,.2,1);
-      font-size: 22px;
-    `;
-    indicator.innerHTML = '⬇️';
-    document.body.appendChild(indicator);
-    return indicator;
-  }
-  
-  document.addEventListener('touchstart', e => {
-    // Только на главной и если мы в самом верху страницы
-    if(S.view !== 'home') return;
-    if(window.scrollY > 5) return;
-    if(e.touches.length !== 1) return;
-    
-    startY = e.touches[0].clientY;
-    pulling = true;
-    pullDistance = 0;
-    createIndicator();
-  }, {passive:true});
-  
-  document.addEventListener('touchmove', e => {
-    if(!pulling) return;
-    
-    const currentY = e.touches[0].clientY;
-    const dy = currentY - startY;
-    
-    // Только если тянем вниз
-    if(dy <= 0) {
-      if(indicator) indicator.style.top = '-60px';
-      return;
-    }
-    
-    // Ограничиваем расстояние вытягивания (резинка)
-    pullDistance = Math.min(dy * 0.5, 120);
-    
-    if(indicator) {
-      indicator.style.transition = 'none';
-      indicator.style.top = (pullDistance - 60) + 'px';
-      
-      if(pullDistance >= THRESHOLD) {
-        indicator.innerHTML = '🔄';
-        indicator.style.background = 'var(--acc-soft)';
-      } else {
-        indicator.innerHTML = '⬇️';
-        indicator.style.background = 'var(--surface-solid)';
-      }
-    }
-  }, {passive:true});
-  
-  document.addEventListener('touchend', e => {
-    if(!pulling) return;
-    pulling = false;
-    
-    if(indicator) {
-      indicator.style.transition = 'top 0.3s cubic-bezier(.4,0,.2,1)';
-      
-      if(pullDistance >= THRESHOLD) {
-        indicator.style.top = '10px';
-        indicator.innerHTML = '<span class="spin"></span>';
-        
-        // Запускаем обновление
-        manualRefresh().then(() => {
-          indicator.innerHTML = '✅';
-          setTimeout(() => {
-            indicator.style.top = '-60px';
-          }, 800);
-        }).catch(() => {
-          indicator.innerHTML = '❌';
-          setTimeout(() => {
-            indicator.style.top = '-60px';
-          }, 800);
-        });
-      } else {
-        indicator.style.top = '-60px';
-      }
-    }
-  }, {passive:true});
+let startY=0, pulling=false, pullDistance=0;
+const THRESHOLD = 80;
+let indicator = null;
+function createIndicator(){
+if(indicator) return indicator;
+indicator = document.createElement('div');
+indicator.id = 'pullIndicator';
+indicator.style.cssText = `
+position: fixed;
+top: -60px;
+left: 50%;
+transform: translateX(-50%);
+width: 48px;
+height: 48px;
+border-radius: 50%;
+background: var(--surface-solid);
+border: 2px solid var(--border);
+box-shadow: var(--sh-md);
+display: flex;
+align-items: center;
+justify-content: center;
+z-index: 950;
+transition: top 0.3s cubic-bezier(.4,0,.2,1);
+font-size: 22px;
+`;
+indicator.innerHTML = '⬇️';
+document.body.appendChild(indicator);
+return indicator;
 }
-
-/* ── 4. Оптимизация таблиц для мобильных ── */
+document.addEventListener('touchstart', e => {
+if(S.view !== 'home') return;
+if(window.scrollY > 5) return;
+if(e.touches.length !== 1) return;
+startY = e.touches[0].clientY;
+pulling = true;
+pullDistance = 0;
+createIndicator();
+}, {passive:true});
+document.addEventListener('touchmove', e => {
+if(!pulling) return;
+const currentY = e.touches[0].clientY;
+const dy = currentY - startY;
+if(dy <= 0) {
+if(indicator) indicator.style.top = '-60px';
+return;
+}
+pullDistance = Math.min(dy * 0.5, 120);
+if(indicator) {
+indicator.style.transition = 'none';
+indicator.style.top = (pullDistance - 60) + 'px';
+if(pullDistance >= THRESHOLD) {
+indicator.innerHTML = '🔄';
+indicator.style.background = 'var(--acc-soft)';
+} else {
+indicator.innerHTML = '⬇️';
+indicator.style.background = 'var(--surface-solid)';
+}
+}
+}, {passive:true});
+document.addEventListener('touchend', e => {
+if(!pulling) return;
+pulling = false;
+if(indicator) {
+indicator.style.transition = 'top 0.3s cubic-bezier(.4,0,.2,1)';
+if(pullDistance >= THRESHOLD) {
+indicator.style.top = '10px';
+indicator.innerHTML = '<span class="spin"></span>';
+manualRefresh().then(() => {
+indicator.innerHTML = '✅';
+setTimeout(() => {
+indicator.style.top = '-60px';
+}, 800);
+}).catch(() => {
+indicator.innerHTML = '❌';
+setTimeout(() => {
+indicator.style.top = '-60px';
+}, 800);
+});
+} else {
+indicator.style.top = '-60px';
+}
+}
+}, {passive:true});
+}
 function optimizeMobileTables(){
-  // Добавляем стили для мобильных таблиц
-  if(!document.getElementById('mobileTableStyles')){
-    const style = document.createElement('style');
-    style.id = 'mobileTableStyles';
-    style.textContent = `
-      @media (max-width: 768px) {
-        /* Горизонтальный скролл с индикатором */
-        .tscroll {
-          position: relative;
-          -webkit-overflow-scrolling: touch;
-        }
-        
-        .tscroll::after {
-          content: '';
-          position: sticky;
-          right: 0;
-          top: 0;
-          bottom: 0;
-          width: 20px;
-          background: linear-gradient(to right, transparent, rgba(0,0,0,0.05));
-          pointer-events: none;
-          z-index: 4;
-        }
-        
-        /* Закреплённые первые колонки */
-        table.dt td:first-child,
-        table.dt th:first-child {
-          position: sticky;
-          left: 0;
-          z-index: 3;
-          background: var(--surface-solid);
-          box-shadow: 2px 0 4px rgba(0,0,0,0.05);
-        }
-        
-        /* Компактные отступы */
-        table.dt td {
-          padding: 6px 8px;
-          font-size: 12.5px;
-          min-width: 48px;
-        }
-        
-        table.dt th {
-          padding: 6px 8px;
-          font-size: 10px;
-        }
-        
-        /* Улучшение читаемости карточек смен */
-        .shift {
-          min-width: 100%;
-          margin-bottom: 10px;
-        }
-        
-        /* Адаптивные игры */
-        .games {
-          grid-template-columns: 1fr;
-        }
-        
-        .game {
-          padding: 10px 12px;
-        }
-        
-        /* Улучшение редактора расписания */
-        .sched-ta {
-          font-size: 14px;
-          min-height: 56px;
-        }
-        
-        .sched-head {
-          font-size: 13px;
-          padding: 6px 10px;
-        }
-        
-        .sched-tab {
-          padding: 6px 10px;
-          font-size: 13px;
-          min-height: 36px;
-        }
-        
-        /* Улучшение истории */
-        .hcards {
-          grid-template-columns: 1fr;
-        }
-        
-        /* Адаптивная аналитика */
-        .pies {
-          flex-direction: column;
-        }
-        
-        .piebox {
-          flex: 1 1 100%;
-        }
-        
-        /* KPI карточки */
-        .kpis {
-          gap: 8px;
-        }
-        
-        .kpi {
-          flex: 1 1 100%;
-          padding: 10px 12px;
-        }
-        
-        .kpi .vl {
-          font-size: 20px;
-        }
-        
-        /* Модальные окна на мобильных */
-        .modal {
-          max-width: 100%;
-          max-height: 95vh;
-          border-radius: 12px;
-        }
-        
-        /* Улучшение нижней панели */
-        #bar {
-          padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
-        }
-        
-        .navi {
-          min-width: 0;
-          flex: 1;
-          padding: 2px 3px;
-        }
-        
-        .navi i {
-          font-size: 20px;
-        }
-        
-        .navi span {
-          font-size: 10px;
-        }
-        
-        /* FAB и zoom */
-        #fab, #zoomBtn {
-          width: 48px;
-          height: 48px;
-        }
-      }
-      
-      /* Улучшение для очень маленьких экранов */
-      @media (max-width: 380px) {
-        body {
-          font-size: 14px;
-          padding: 8px 6px calc(var(--barH) + 8px);
-        }
-        
-        .card {
-          padding: 10px 8px;
-          border-radius: 12px;
-        }
-        
-        .vhead h3 {
-          font-size: 16px;
-        }
-        
-        .btn {
-          padding: 7px 12px;
-          font-size: 13px;
-        }
-        
-        .inp, select.inp, textarea.inp {
-          font-size: 15px;
-          padding: 8px 10px;
-        }
-      }
-      
-      /* Тёмная тема для pull-индикатора */
-      body.dark #pullIndicator {
-        background: var(--surface-solid);
-        border-color: var(--border);
-      }
-    `;
-    document.head.appendChild(style);
-  }
+if(!document.getElementById('mobileTableStyles')){
+const style = document.createElement('style');
+style.id = 'mobileTableStyles';
+style.textContent = `
+@media (max-width: 768px) {
+.tscroll { position: relative; -webkit-overflow-scrolling: touch; }
+.tscroll::after { content: ''; position: sticky; right: 0; top: 0; bottom: 0; width: 20px; background: linear-gradient(to right, transparent, rgba(0,0,0,0.05)); pointer-events: none; z-index: 4; }
+table.dt td:first-child, table.dt th:first-child { position: sticky; left: 0; z-index: 3; background: var(--surface-solid); box-shadow: 2px 0 4px rgba(0,0,0,0.05); }
+table.dt td { padding: 6px 8px; font-size: 12.5px; min-width: 48px; }
+table.dt th { padding: 6px 8px; font-size: 10px; }
+.shift { min-width: 100%; margin-bottom: 10px; }
+.games { grid-template-columns: 1fr; }
+.game { padding: 10px 12px; }
+.sched-ta { font-size: 14px; min-height: 56px; }
+.sched-head { font-size: 13px; padding: 6px 10px; }
+.sched-tab { padding: 6px 10px; font-size: 13px; min-height: 36px; }
+.hcards { grid-template-columns: 1fr; }
+.pies { flex-direction: column; }
+.piebox { flex: 1 1 100%; }
+.kpis { gap: 8px; }
+.kpi { flex: 1 1 100%; padding: 10px 12px; }
+.kpi .vl { font-size: 20px; }
+.modal { max-width: 100%; max-height: 95vh; border-radius: 12px; }
+#bar { padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
+.navi { min-width: 0; flex: 1; padding: 2px 3px; }
+.navi i { font-size: 20px; }
+.navi span { font-size: 10px; }
+#fab, #zoomBtn { width: 48px; height: 48px; }
 }
-/* ═══════════ PWA: НАСТОЯЩИЙ ЛОГОТИП «МЕТКА» + ЗАПАСНАЯ ИКОНКА ═══════════ */
+@media (max-width: 380px) {
+body { font-size: 14px; padding: 8px 6px calc(var(--barH) + 8px); }
+.card { padding: 10px 8px; border-radius: 12px; }
+.vhead h3 { font-size: 16px; }
+.btn { padding: 7px 12px; font-size: 13px; }
+.inp, select.inp, textarea.inp { font-size: 15px; padding: 8px 10px; }
+}
+body.dark #pullIndicator { background: var(--surface-solid); border-color: var(--border); }
+`;
+document.head.appendChild(style);
+}
+}
 function drawIcon(size,maskable){
 const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
 if(maskable){x.fillStyle='#ffffff';x.fillRect(0,0,size,size);}
@@ -2410,20 +2188,12 @@ if(l.href&&l.href.indexOf('blob:')===0){try{URL.revokeObjectURL(l.href);}catch(e
 l.remove();
 });
 const man={
-id:BASE,
-name:'Метка — Личный кабинет',
-short_name:'Метка',
+id:BASE,name:'Метка — Личный кабинет',short_name:'Метка',
 description:'График, зарплата и смены команды лазертаг-арен «Метка»',
-lang:'ru',dir:'ltr',
-start_url:BASE,
-scope:BASE,
-display:'standalone',
-display_override:['standalone','minimal-ui'],
-orientation:'any',
-background_color:'#ffffff',
-theme_color:'#6366f1',
-categories:['business','productivity'],
-icons:icons
+lang:'ru',dir:'ltr',start_url:BASE,scope:BASE,
+display:'standalone',display_override:['standalone','minimal-ui'],
+orientation:'any',background_color:'#ffffff',theme_color:'#6366f1',
+categories:['business','productivity'],icons:icons
 };
 const l=document.createElement('link');l.rel='manifest';
 l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
@@ -2439,7 +2209,6 @@ install([
 {src:m,sizes:'512x512',type:'image/png',purpose:'maskable'}
 ],a,m);
 }
-/* Пробуем настоящий логотип; если файла нет — запасная иконка */
 const probe=new Image();
 probe.onload=function(){
 try{
@@ -2459,7 +2228,6 @@ probe.onerror=fallback;
 probe.src=file512;
 }catch(e){}
 }
-/* ═══════════ ДИСПЕТЧЕР СОБЫТИЙ ═══════════ */
 const ACT={
 login:doLogin,logout:doLogout,
 theme:()=>applyTheme(document.body.classList.contains('dark')?'light':'dark'),
@@ -2555,76 +2323,63 @@ else{$('notifPop').classList.remove('open');$('zoomPanel').classList.remove('ope
 if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='passwordInput')doLogin();
 });
 window.addEventListener('resize',()=>{if(S.name)applyRole();});
-/* ═══════════ СТАРТ ═══════════ */
 (async function init(){
-  applyTheme(localStorage.getItem('theme')||'light');
-  if(localStorage.getItem('barCollapsed')==='1'){
-    $('bar').classList.add('collapsed');
-    document.body.classList.add('bar-collapsed');
-  }
-  try{S.p6scale=parseFloat(localStorage.getItem('p6scale'))||1;}catch(e){}
-  try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
-  
-  initZoom();
-  initPWA();
-  
-  const savedName = localStorage.getItem('userName');
-  const savedToken = localStorage.getItem('userToken');
-  const savedRole = localStorage.getItem('userRole');
-  
-  if(savedName && savedToken){
-    // ★ ПРОВЕРЯЕМ ВАЛИДНОСТЬ ТОКЕНА
-    try {
-      const validation = await api('validateToken', savedToken);
-      if(validation && validation.valid){
-        // Токен валиден - восстанавливаем сессию
-        S.name = savedName;
-        S.role = validation.role || savedRole || 'Сотрудник';
-        
-        // Обновляем роль в localStorage если она изменилась
-        if(validation.role && validation.role !== savedRole){
-          localStorage.setItem('userRole', validation.role);
-        }
-        
-        try{
-          await enterApp();
-        }catch(e){
-          console.error('Ошибка восстановления сессии:', e);
-          // Если ошибка - очищаем и показываем форму логина
-          localStorage.removeItem('userName');
-          localStorage.removeItem('userToken');
-          localStorage.removeItem('userRole');
-          document.body.classList.add('auth');
-          $('loginView').style.display='block';
-        }
-      } else {
-        // Токен невалиден - очищаем и показываем форму логина
-        localStorage.removeItem('userName');
-        localStorage.removeItem('userToken');
-        localStorage.removeItem('userRole');
-        document.body.classList.add('auth');
-        $('loginView').style.display='block';
-      }
-    } catch(e) {
-      console.error('Ошибка проверки токена:', e);
-      // Если сеть недоступна - пробуем восстановить из localStorage
-      S.name = savedName;
-      S.role = savedRole || 'Сотрудник';
-      try{
-        await enterApp();
-      }catch(err){
-        localStorage.removeItem('userName');
-        localStorage.removeItem('userToken');
-        localStorage.removeItem('userRole');
-        document.body.classList.add('auth');
-        $('loginView').style.display='block';
-      }
-    }
-  } else {
-    // Нет сохраненных данных - показываем форму логина
-    document.body.classList.add('auth');
-    $('loginView').style.display='block';
-  }
+applyTheme(localStorage.getItem('theme')||'light');
+if(localStorage.getItem('barCollapsed')==='1'){
+$('bar').classList.add('collapsed');
+document.body.classList.add('bar-collapsed');
+}
+try{S.p6scale=parseFloat(localStorage.getItem('p6scale'))||1;}catch(e){}
+try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
+initZoom();
+initPWA();
+const savedName = localStorage.getItem('userName');
+const savedToken = localStorage.getItem('userToken');
+const savedRole = localStorage.getItem('userRole');
+if(savedName && savedToken){
+try {
+const validation = await api('validateToken', savedToken);
+if(validation && validation.valid){
+S.name = savedName;
+S.role = validation.role || savedRole || 'Сотрудник';
+if(validation.role && validation.role !== savedRole){
+localStorage.setItem('userRole', validation.role);
+}
+try{
+await enterApp();
+}catch(e){
+console.error('Ошибка восстановления сессии:', e);
+localStorage.removeItem('userName');
+localStorage.removeItem('userToken');
+localStorage.removeItem('userRole');
+document.body.classList.add('auth');
+$('loginView').style.display='block';
+}
+} else {
+localStorage.removeItem('userName');
+localStorage.removeItem('userToken');
+localStorage.removeItem('userRole');
+document.body.classList.add('auth');
+$('loginView').style.display='block';
+}
+} catch(e) {
+console.error('Ошибка проверки токена:', e);
+S.name = savedName;
+S.role = savedRole || 'Сотрудник';
+try{
+await enterApp();
+}catch(err){
+localStorage.removeItem('userName');
+localStorage.removeItem('userToken');
+localStorage.removeItem('userRole');
+document.body.classList.add('auth');
+$('loginView').style.display='block';
+}
+}
+} else {
+document.body.classList.add('auth');
+$('loginView').style.display='block';
+}
 })();
 </script>
 </body>
