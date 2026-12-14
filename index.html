@@ -601,7 +601,11 @@ $('fab').style.display=(mgr||window.innerWidth>768)?'none':'';
 }
 function showUpd(t){const el=$('updInd');el.textContent=t;el.style.display='inline-flex';}
 function hideUpdSoon(t){const el=$('updInd');el.textContent=t;setTimeout(()=>el.style.display='none',3000);}
-function doLogout(){localStorage.removeItem('userName');location.reload();}
+function doLogout(){
+  localStorage.removeItem('userName');
+  localStorage.removeItem('userToken'); // ★ СТИРАЕМ ТОКЕН ПРИ ВЫХОДЕ
+  location.reload();
+}
 async function loadAllData(){
 if(!S.name)return;
 try{const d=await api('getCurrentData',S.name);S.parts=d||{};S.tried={};}catch(e){S.parts={};}
