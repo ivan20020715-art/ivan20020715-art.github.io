@@ -517,42 +517,25 @@ applyPalette(pal);applyFont(font);applyBg(bg);S.user.avatar=av||'';setAvatar($('
 try{$('barTime').textContent=await api('getLastUpdateTime',S.name)||'—';}catch(e){$('barTime').textContent='—';}
 }
 /* ═══════════ АВТОРИЗАЦИЯ ═══════════ */
-async function doLogin(){
-  const l = $('loginInput').value.trim(), p = $('passwordInput').value.trim(), err = $('loginError');
-  if(!l || !p){ err.textContent = 'Заполните логин и пароль'; err.style.display = 'block'; return; }
+async function doLogout(){
+  const token = localStorage.getItem('userToken');
   
-  err.style.display = 'none';
-  const btn = $('loginBtn'); 
-  btn.disabled = true; 
-  btn.innerHTML = '<span class="spin"></span> Проверка…';
-  
-  try{
-    const authData = await api('checkCredentials', l, p);
-    
-    if(!authData){
-      err.textContent = 'Неверный логин или пароль'; 
-      err.style.display = 'block';
-      btn.disabled = false; 
-      btn.textContent = 'Войти'; 
-      return;
+  // ★ УДАЛЯЕМ ТОКЕН С СЕРВЕРА
+  try {
+    if (token) {
+      await api('logoutToken', token);
     }
-    
-    // ★ СОХРАНЯЕМ ТОКЕН И ИМЯ
-    localStorage.setItem('userName', authData.name);
-    localStorage.setItem('userToken', authData.token);
-    
-    S.name = authData.name;
-    S.role = authData.role || 'Сотрудник';
-    
-    await enterApp();
-  }catch(e){
-    err.textContent = e.message; 
-    err.style.display = 'block';
-    btn.disabled = false; 
-    btn.textContent = 'Войти';
+  } catch(e) {
+    console.warn('Ошибка удаления токена:', e);
   }
+  
+  // Очищаем localStorage
+  localStorage.removeItem('userName');
+  localStorage.removeItem('userToken');
+  localStorage.removeItem('userRole');
+  
+  location.reload();
 }
-
 async function enterApp(){
   document.body.classList.remove('auth');
   $('loginView').style.display='none';
@@ -2601,14 +2584,74 @@ if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='passwor
 window.addEventListener('resize',()=>{if(S.name)applyRole();});
 /* ═══════════ СТАРТ ═══════════ */
 (async function init(){
-applyTheme(localStorage.getItem('theme')||'light');
-if(localStorage.getItem('barCollapsed')==='1'){$('bar').classList.add('collapsed');document.body.classList.add('bar-collapsed');}
-try{S.p6scale=parseFloat(localStorage.getItem('p6scale'))||1;}catch(e){}
-try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
-initZoom();initPWA();
-const saved=localStorage.getItem('userName');
-if(saved){S.name=saved;try{await enterApp();}catch(e){document.body.classList.add('auth');$('loginView').style.display='block';}}
-else{document.body.classList.add('auth');$('loginView').style.display='block';}
+  applyTheme(localStorage.getItem('theme')||'light');
+  if(localStorage.getItem('barCollapsed')==='1'){
+    $('bar').classList.add('collapsed');
+    document.body.classList.add('bar-collapsed');
+  }
+  try{S.p6scale=parseFloat(localStorage.getItem('p6scale'))||1;}catch(e){}
+  try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
+  
+  initZoom();
+  initPWA();
+  
+  const savedName = localStorage.getItem('userName');
+  const savedToken = localStorage.getItem('userToken');
+  const savedRole = localStorage.getItem('userRole');
+  
+  if(savedName && savedToken){
+    // ★ ПРОВЕРЯЕМ ВАЛИДНОСТЬ ТОКЕНА
+    try {
+      const validation = await api('validateToken', savedToken);
+      if(validation && validation.valid){
+        // Токен валиден - восстанавливаем сессию
+        S.name = savedName;
+        S.role = validation.role || savedRole || 'Сотрудник';
+        
+        // Обновляем роль в localStorage если она изменилась
+        if(validation.role && validation.role !== savedRole){
+          localStorage.setItem('userRole', validation.role);
+        }
+        
+        try{
+          await enterApp();
+        }catch(e){
+          console.error('Ошибка восстановления сессии:', e);
+          // Если ошибка - очищаем и показываем форму логина
+          localStorage.removeItem('userName');
+          localStorage.removeItem('userToken');
+          localStorage.removeItem('userRole');
+          document.body.classList.add('auth');
+          $('loginView').style.display='block';
+        }
+      } else {
+        // Токен невалиден - очищаем и показываем форму логина
+        localStorage.removeItem('userName');
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('userRole');
+        document.body.classList.add('auth');
+        $('loginView').style.display='block';
+      }
+    } catch(e) {
+      console.error('Ошибка проверки токена:', e);
+      // Если сеть недоступна - пробуем восстановить из localStorage
+      S.name = savedName;
+      S.role = savedRole || 'Сотрудник';
+      try{
+        await enterApp();
+      }catch(err){
+        localStorage.removeItem('userName');
+        localStorage.removeItem('userToken');
+        localStorage.removeItem('userRole');
+        document.body.classList.add('auth');
+        $('loginView').style.display='block';
+      }
+    }
+  } else {
+    // Нет сохраненных данных - показываем форму логина
+    document.body.classList.add('auth');
+    $('loginView').style.display='block';
+  }
 })();
 </script>
 </body>
