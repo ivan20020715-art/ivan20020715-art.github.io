@@ -564,7 +564,12 @@ async function enterApp(){
   S.month = MONTHS[now.getMonth()];
   S.zMonth = S.month;
   
-  if (!S.role) S.role = 'Сотрудник'; // Роль уже получена при логине
+  // ★ ВОЗВРАЩАЕМ ЗАПРОС РОЛИ, чтобы кнопки админа точно появились
+  try { 
+    S.role = await api('getUserRole', S.name) || 'Сотрудник'; 
+  } catch(e) { 
+    S.role = 'Сотрудник'; 
+  }
   
   applyRole();
   loadUserPrefs();
