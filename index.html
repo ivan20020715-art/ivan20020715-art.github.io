@@ -316,6 +316,198 @@ body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
 .brand-logo{width:96px;height:96px;border-radius:20px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+/* ============================================================
+   МТК (Меткарики) — улучшенный дизайн
+   ============================================================ */
+.mtk-user-table, .mtk-employees-table, .mtk-admin-wrapper {
+  overflow-x: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  margin-bottom: 16px;
+}
+
+.mtk-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  min-width: 800px;
+}
+
+.mtk-table th {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--surface2);
+  backdrop-filter: blur(8px);
+  padding: 10px 12px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--tx2);
+  border-bottom: 2px solid var(--border);
+  text-align: center;
+  white-space: nowrap;
+  font-weight: 700;
+}
+
+.mtk-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-sub);
+  border-right: 1px solid var(--border-sub);
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.mtk-table td:last-child {
+  border-right: none;
+}
+
+.mtk-table tbody tr:hover td {
+  background: var(--acc-soft);
+}
+
+.mtk-name-col {
+  position: sticky;
+  left: 0;
+  z-index: 6;
+  background: var(--surface2);
+  min-width: 120px;
+  text-align: left;
+}
+
+.mtk-name-cell {
+  position: sticky;
+  left: 0;
+  z-index: 4;
+  background: var(--surface-solid);
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+  padding: 10px 12px;
+}
+
+.mtk-total-col {
+  position: sticky;
+  right: 0;
+  z-index: 6;
+  background: var(--surface2);
+  min-width: 80px;
+  font-weight: 700;
+}
+
+.mtk-total-cell {
+  position: sticky;
+  right: 0;
+  z-index: 4;
+  background: var(--surface-solid);
+  font-weight: 700;
+  padding: 10px 12px;
+}
+
+.mtk-user-row td {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.mtk-cell {
+  min-width: 60px;
+  cursor: default;
+}
+
+.mtk-cell:hover {
+  background: var(--acc-soft);
+}
+
+.mtk-readonly {
+  background: var(--surface2);
+  font-weight: 700;
+  cursor: default;
+}
+
+.mtk-editable {
+  position: relative;
+  padding: 2px;
+}
+
+.mtk-input {
+  width: 100%;
+  min-width: 50px;
+  border: 1px solid transparent;
+  background: transparent;
+  text-align: center;
+  padding: 6px 4px;
+  font-size: 13px;
+  font-family: inherit;
+  color: var(--tx);
+  border-radius: 4px;
+  transition: all 0.15s;
+}
+
+.mtk-input:focus {
+  outline: none;
+  border-color: var(--acc);
+  background: var(--acc-soft);
+}
+
+.mtk-input.dirty {
+  background: rgba(245, 158, 11, 0.15);
+  border-color: var(--warn);
+}
+
+.mtk-note-indicator {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  font-size: 10px;
+  cursor: pointer;
+  opacity: 0.6;
+  transition: opacity 0.15s;
+}
+
+.mtk-note-indicator:hover {
+  opacity: 1;
+}
+
+.mtk-admin-table-inner {
+  width: auto;
+}
+
+.mtk-admin-table-inner td {
+  min-width: 70px;
+}
+
+/* Темная тема — улучшенные границы */
+body.dark .mtk-table td {
+  border-color: rgba(148, 163, 184, 0.15);
+}
+
+body.dark .mtk-table th {
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+body.dark .mtk-name-cell,
+body.dark .mtk-total-cell {
+  background: var(--surface-solid);
+  border-color: rgba(148, 163, 184, 0.15);
+}
+
+/* Мобильная адаптация */
+@media (max-width: 768px) {
+  .mtk-table {
+    font-size: 12px;
+    min-width: 600px;
+  }
+  .mtk-table th, .mtk-table td {
+    padding: 6px 8px;
+  }
+  .mtk-name-col, .mtk-name-cell {
+    min-width: 100px;
+  }
+}
+  
 </style>
 </head>
 <body class="auth">
@@ -2357,7 +2549,30 @@ form:showForm,profile:openProfile,
 refreshAll:manualRefresh,
 mclose:t=>closeModal(t.closest('.overlay')),
 salaryRefresh,graphicSave,
-mtkSave,mtkReload:loadMTKAdmin,catReload:loadCatAdmin,catToggle,
+mtkSave,
+mtkNote:async (t)=>{
+  const r=+t.dataset.r,c=+t.dataset.c;
+  const origNote=(S.mtk.origNotes&&S.mtk.origNotes[r]&&S.mtk.origNotes[r][c])||'';
+  const ov=openModal('<h3>📝 Примечание</h3>'+
+    '<label class="f"><span>Текст примечания</span>'+
+    '<textarea class="inp" id="mtkNoteText" rows="4" placeholder="Введите примечание...">'+esc(origNote)+'</textarea></label>'+
+    '<div class="mfoot"><button class="btn" data-act="mclose">Отмена</button>'+
+    '<button class="btn ok" id="mtkNoteSave">💾 Сохранить</button></div>',{w:400});
+  $('mtkNoteSave').onclick=async()=>{
+    const newNote=$('mtkNoteText').value.trim();
+    const k=r+'_'+c;
+    if(!S.mtk.ch[k])S.mtk.ch[k]={row:r+1,col:c+1,value:S.mtk.orig[r][c]};
+    S.mtk.ch[k].note=newNote;
+    const inp=document.querySelector('.mtk-input[data-r="'+r+'"][data-c="'+c+'"]');
+    if(inp){inp.title=newNote?'Примечание: '+newNote:'';inp.classList.add('dirty');}
+    const ind=document.querySelector('.mtk-note-indicator[data-r="'+r+'"][data-c="'+c+'"]');
+    if(ind)ind.textContent=newNote?'📝':'';
+    closeModal(ov);
+    const st=$('mtkStatus');
+    if(st)st.textContent=Object.keys(S.mtk.ch).length+' изменений';
+  };
+},
+mtkReload:loadMTKAdmin,catReload:loadCatAdmin,catToggle,
 p6scale:t=>{S.p6scale=Math.max(.5,Math.min(2,S.p6scale+ +t.dataset.d));localStorage.setItem('p6scale',S.p6scale);const p=$('p6pct');if(p)p.textContent=Math.round(S.p6scale*100)+'%';const tb=$('p6table');if(tb)tb.style.zoom=S.p6scale;},
 ddToggle:t=>{const dd=t.closest('.dd');document.querySelectorAll('.dd.open').forEach(x=>{if(x!==dd)x.classList.remove('open');});dd.classList.toggle('open');},
 colsReset:t=>{localStorage.removeItem('cols_'+t.dataset.key);const fn=COLREG[t.dataset.key];closeAllDd();if(fn)fn();},
