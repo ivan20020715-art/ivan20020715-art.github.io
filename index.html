@@ -507,7 +507,199 @@ body.dark .mtk-total-cell {
     min-width: 100px;
   }
 }
-  
+ /* ============================================================
+   МТК — исправленный дизайн
+   ============================================================ */
+.mtk-admin-wrapper{
+  overflow-x:auto;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  max-height:60vh;
+}
+.mtk-admin-inner{
+  border-collapse:collapse;
+  width:auto;
+  font-size:13px;
+  min-width:800px;
+}
+.mtk-admin-inner td{
+  padding:4px 6px;
+  border:1px solid var(--border-sub);
+  vertical-align:middle;
+  white-space:nowrap;
+  min-width:70px;
+}
+.mtk-readonly{
+  background:var(--surface2);
+  font-weight:700;
+  cursor:default;
+  color:var(--tx);
+}
+.mtk-editable-cell{
+  position:relative;
+  padding:2px !important;
+}
+.mtk-input{
+  width:100%;
+  min-width:60px;
+  border:1px solid transparent;
+  background:var(--surface-solid);
+  color:var(--tx);
+  text-align:center;
+  padding:6px 4px;
+  font-size:13px;
+  font-family:inherit;
+  border-radius:4px;
+  transition:all .15s;
+  box-sizing:border-box;
+}
+.mtk-input:focus{
+  outline:none;
+  border-color:var(--acc);
+  background:var(--acc-soft);
+}
+.mtk-input.dirty{
+  background:rgba(245,158,11,.18);
+  border-color:var(--warn);
+}
+/* Темная тема — явные границы */
+body.dark .mtk-admin-inner td{
+  border-color:rgba(148,163,184,.25);
+}
+body.dark .mtk-input{
+  background:#1e293b;
+  color:#e2e8f0;
+  border-color:rgba(148,163,184,.3);
+}
+body.dark .mtk-input:focus{
+  background:#334155;
+  border-color:var(--acc);
+}
+body.dark .mtk-readonly{
+  background:#1e293b;
+  color:#e2e8f0;
+}
+/* Кнопка примечания */
+.mtk-note-btn{
+  position:absolute;
+  top:2px;
+  right:3px;
+  font-size:11px;
+  cursor:pointer;
+  opacity:.7;
+  transition:opacity .15s;
+  z-index:2;
+  line-height:1;
+  user-select:none;
+}
+.mtk-note-btn:hover{
+  opacity:1;
+  transform:scale(1.2);
+}
+/* Верхняя таблица "Ваши меткарики" — тоже фикс */
+.mtk-user-table{
+  overflow-x:auto;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--surface);
+}
+.mtk-user-table table{
+  border-collapse:collapse;
+  width:100%;
+  font-size:13px;
+}
+.mtk-user-table th,.mtk-user-table td{
+  padding:8px 10px;
+  border:1px solid var(--border-sub);
+  text-align:center;
+  white-space:nowrap;
+  min-width:65px;
+}
+.mtk-user-table th{
+  background:var(--surface2);
+  font-weight:700;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:var(--tx2);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.mtk-user-table td{
+  color:var(--tx);
+}
+.mtk-user-table .mtk-name-cell{
+  text-align:left;
+  font-weight:700;
+  min-width:120px;
+  position:sticky;
+  left:0;
+  background:var(--surface-solid);
+  z-index:4;
+}
+.mtk-user-table .mtk-total-cell{
+  font-weight:800;
+  color:var(--acc);
+  min-width:80px;
+}
+/* Таблица сотрудников */
+.mtk-employees-table{
+  overflow-x:auto;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--surface);
+  margin-top:16px;
+}
+.mtk-employees-table table{
+  border-collapse:collapse;
+  width:100%;
+  font-size:13px;
+}
+.mtk-employees-table th,.mtk-employees-table td{
+  padding:7px 9px;
+  border:1px solid var(--border-sub);
+  text-align:center;
+  white-space:nowrap;
+  min-width:65px;
+}
+.mtk-employees-table th{
+  background:var(--surface2);
+  font-weight:700;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.4px;
+  color:var(--tx2);
+  position:sticky;
+  top:0;
+  z-index:5;
+}
+.mtk-employees-table td{
+  color:var(--tx);
+}
+.mtk-employees-table .mtk-name-cell{
+  text-align:left;
+  font-weight:700;
+  min-width:120px;
+  position:sticky;
+  left:0;
+  background:var(--surface-solid);
+  z-index:4;
+}
+.mtk-employees-table .mtk-total-cell{
+  font-weight:800;
+  color:var(--acc);
+  min-width:80px;
+}
+body.dark .mtk-user-table td,
+body.dark .mtk-employees-table td{
+  border-color:rgba(148,163,184,.2);
+}
+body.dark .mtk-user-table th,
+body.dark .mtk-employees-table th{
+  border-color:rgba(148,163,184,.3);
+} 
 </style>
 </head>
 <body class="auth">
@@ -918,60 +1110,70 @@ const d=await api('getPartData',S.name,2);S.parts.part2=(d&&d.rows)?d:{rows:[]};
 showPart(2);loadUserPrefs();ok(msg||'График сохранён');
 }catch(e){bad(e.message);btn.disabled=false;btn.textContent='💾 Сохранить график';}
 }
-async function renderPart3(body) {
-  const rows = (S.parts.part3 || {}).rows || [];
-  if (rows.length < 2) {
-    body.innerHTML = '<div class="empty">Нет данных</div>';
-    return;
+async function renderPart3(body){
+  const rows=(S.parts.part3||{}).rows||[];
+  if(rows.length<2){body.innerHTML='<div class="empty">Нет данных</div>';return;}
+  const head=rows[0],data=rows[1];
+  const yr=new Date().getFullYear();
+  const headers=head.map(c=>{const d=parseDateFlexible(String(c.value),yr);return d?MON_S[d.getMonth()]+' '+String(d.getFullYear()).slice(-2):String(c.value);});
+  let h='<h4 style="margin-bottom:10px">📊 Ваши меткарики</h4>';
+  h+='<div class="mtk-user-table"><table><thead><tr>';
+  h+='<th class="mtk-name-cell">Месяц</th>';
+  headers.forEach((hdr,i)=>{if(i<12)h+='<th>'+esc(hdr)+'</th>';});
+  h+='<th class="mtk-total-cell">Итого</th>';
+  h+='</tr></thead><tbody><tr>';
+  h+='<td class="mtk-name-cell"><b>'+esc(S.name)+'</b></td>';
+  for(let c=0;c<12&&c<data.length;c++){
+    const cell=cellNorm(data[c]||{});
+    const note=cell.note||'';
+    h+='<td style="'+cellStyle(cell)+'"'+(note?' title="'+esc(note)+'"':'')+'>'+esc(fmtCellDate(String(cell.value)))+'</td>';
   }
-  const head = rows[0], data = rows[1];
-  const yr = new Date().getFullYear();
-  const headers = head.map(c => {
-    const d = parseDateFlexible(String(c.value), yr);
-    return d ? MON_S[d.getMonth()] + ' ' + String(d.getFullYear()).slice(-2) : String(c.value);
-  });
-  
-  let h = '<h4 style="margin-bottom:12px">📊 Ваши меткарики</h4>';
-  h += '<div class="mtk-user-table">';
-  h += '<table class="mtk-table"><thead><tr>';
-  h += '<th class="mtk-name-col">Месяц</th>';
-  headers.forEach((hdr, i) => {
-    if (i < 12) h += '<th>' + esc(hdr) + '</th>';
-  });
-  h += '<th class="mtk-total-col">Итого</th>';
-  h += '</tr></thead><tbody><tr class="mtk-user-row">';
-  h += '<td class="mtk-name-cell"><b>' + esc(S.name) + '</b></td>';
-  for (let c = 0; c < 12 && c < data.length; c++) {
-    const cell = cellNorm(data[c] || {});
-    const note = cell.note || '';
-    h += '<td class="mtk-cell" style="' + cellStyle(cell) + '"';
-    if (note) h += ' title="' + esc(note) + '"';
-    h += '>' + esc(fmtCellDate(String(cell.value))) + '</td>';
-  }
-  // Итого (последняя колонка)
-  const totalCell = cellNorm(data[12] || {});
-  h += '<td class="mtk-total-cell" style="' + cellStyle(totalCell) + '"><b>' + esc(fmtCellDate(String(totalCell.value))) + '</b></td>';
-  h += '</tr></tbody></table>';
-  h += '</div>';
-  
-  h += '<div id="mtkEmpBox" style="margin-top:24px"><div class="empty"><span class="spin"></span> Загрузка данных сотрудников…</div></div>';
-  body.innerHTML = h;
-  
-  try {
-    const emp = await api('getMTKEmployeesRange');
-    const box = $('mtkEmpBox');
-    if (!box) return;
-    if (!emp || !emp.values || !emp.values.length) {
-      box.innerHTML = '<div class="empty">Нет данных сотрудников</div>';
-    } else {
-      box.innerHTML = renderMTKEmployeesTable(emp);
+  const totalCell=cellNorm(data[12]||{});
+  h+='<td class="mtk-total-cell" style="'+cellStyle(totalCell)+'"><b>'+esc(fmtCellDate(String(totalCell.value)))+'</b></td>';
+  h+='</tr></tbody></table></div>';
+  h+='<div id="mtkEmpBox" style="margin-top:16px"><div class="empty"><span class="spin"></span> Загрузка данных сотрудников…</div></div>';
+  body.innerHTML=h;
+  try{
+    const emp=await api('getMTKEmployeesRange');
+    const box=$('mtkEmpBox');if(!box)return;
+    if(!emp||!emp.values||!emp.values.length){box.innerHTML='<div class="empty">Нет данных сотрудников</div>';}
+    else{
+      const vals=emp.values,bgs=emp.backgrounds||[],fcs=emp.fontColors||[],notes=emp.notes||[];
+      let t='<h4 style="margin-bottom:10px">👥 Данные сотрудников</h4>';
+      t+='<div class="mtk-employees-table"><table><thead><tr>';
+      t+='<th class="mtk-name-cell">Сотрудник</th>';
+      (vals[0]||[]).forEach((v,i)=>{if(i<12)t+='<th>'+esc(fmtCellDate(String(v??'')))+'</th>';});
+      t+='<th class="mtk-total-cell">Итого</th>';
+      t+='</tr></thead><tbody>';
+      for(let r=1;r<vals.length;r++){
+        const name=vals[r][0]||'';if(!name)continue;
+        t+='<tr>';
+        t+='<td class="mtk-name-cell"><b>'+esc(String(name))+'</b></td>';
+        for(let c=1;c<13&&c<vals[r].length;c++){
+          const v=vals[r][c];
+          const bg=(bgs[r]||[])[c]||'';
+          const fc=(fcs[r]||[])[c]||'';
+          const note=(notes[r]||[])[c]||'';
+          const isEmpty=(v===''||v===null||v===undefined);
+          t+='<td style="'+
+             (bg&&bg!=='#ffffff'?'background:'+bg+';':'')+
+             (fc&&fc!=='#000000'?'color:'+fc+';':'')+
+             '"'+(note?' title="'+esc(note)+'"':'')+'>'+
+             (isEmpty?'':esc(fmtCellDate(String(v))))+'</td>';
+        }
+        const totalVal=vals[r][12]||'';
+        const totalBg=(bgs[r]||[])[12]||'';
+        const totalFc=(fcs[r]||[])[12]||'';
+        t+='<td class="mtk-total-cell" style="'+
+           (totalBg&&totalBg!=='#ffffff'?'background:'+totalBg+';':'')+
+           (totalFc&&totalFc!=='#000000'?'color:'+totalFc+';':'')+
+           '"><b>'+esc(fmtCellDate(String(totalVal)))+'</b></td>';
+        t+='</tr>';
+      }
+      box.innerHTML=t+'</tbody></table></div>';
     }
-  } catch (e) {
-    const b = $('mtkEmpBox');
-    if (b) b.innerHTML = '<div class="err">' + esc(e.message) + '</div>';
-  }
-  
-  if (S.role === 'Админ') appendMTKAdmin(body);
+  }catch(e){const b=$('mtkEmpBox');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
+  if(S.role==='Админ')appendMTKAdmin(body);
 }
 
 function renderMTKEmployeesTable(emp) {
@@ -1032,69 +1234,53 @@ function appendMTKAdmin(body) {
   loadMTKAdmin();
 }
 
-async function loadMTKAdmin() {
-  const box = $('mtkTable');
-  if (!box) return;
-  S.mtk = { orig: null, ch: {} };
-  
-  try {
-    const full = await api('getAllMTKFullData');
-    if (!full || full.error || !full.values) {
-      box.innerHTML = '<div class="err">' + esc(full && full.error || 'Нет данных') + '</div>';
-      return;
-    }
-    
-    S.mtk.orig = full.values.map(r => r.slice());
-    S.mtk.origNotes = full.notes || [];
-    const vals = full.values;
-    const bgs = full.backgrounds || [];
-    const fcs = full.fontColors || [];
-    const fws = full.fontWeights || [];
-    const notes = full.notes || [];
-    const n = full.numCols;
-    
-    let h = '<div class="mtk-admin-wrapper">';
-    h += '<table class="mtk-table mtk-admin-table-inner"><tbody>';
-    
-    for (let r = 0; r < vals.length; r++) {
-      h += '<tr>';
-      for (let c = 0; c < n; c++) {
-        const v = String(vals[r][c] ?? '');
-        const bg = (bgs[r] || [])[c] || '';
-        const fc = (fcs[r] || [])[c] || '';
-        const fw = (fws[r] || [])[c] || '';
-        const note = (notes[r] || [])[c] || '';
-        const isHeader = r < 2;
-        const isNameCol = c === 0;
-        const ro = isHeader || (isNameCol && r >= 2);
-        
-        const st = (bg && bg !== '#ffffff' ? 'background:' + bg + ';' : '') +
-                   (fc && fc !== '#000000' ? 'color:' + fc + ';' : '') +
-                   (fw && fw !== 'normal' ? 'font-weight:' + fw + ';' : '') +
-                   (isNameCol ? 'text-align:left;min-width:120px;' : 'text-align:center;') +
-                   (r === 0 ? 'font-size:16px;' : '');
-        
-        if (ro) {
-          h += '<td class="mtk-readonly" style="' + st + '"';
-          if (note) h += ' title="' + esc(note) + '"';
-          h += '>' + esc(fmtCellDate(v)) + '</td>';
+async function loadMTKAdmin(){
+  const box=$('mtkTable');if(!box)return;S.mtk={orig:null,ch:{}};
+  try{
+    const full=await api('getAllMTKFullData');
+    if(!full||full.error||!full.values){box.innerHTML='<div class="err">'+esc(full&&full.error||'Нет данных')+'</div>';return;}
+    S.mtk.orig=full.values.map(r=>r.slice());
+    S.mtk.origNotes=full.notes||[];
+    const vals=full.values,bgs=full.backgrounds||[],fcs=full.fontColors||[],fws=full.fontWeights||[];
+    const notes=full.notes||[];
+    const n=full.numCols;
+    let h='<div class="mtk-admin-wrapper"><table class="mtk-table mtk-admin-inner"><tbody>';
+    for(let r=0;r<vals.length;r++){
+      h+='<tr>';
+      for(let c=0;c<n;c++){
+        const v=String(vals[r][c]??'');
+        const bg=(bgs[r]||[])[c]||'';
+        const fc=(fcs[r]||[])[c]||'';
+        const fw=(fws[r]||[])[c]||'';
+        const note=(notes[r]||[])[c]||'';
+        const isHeader=r<2;
+        const isNameCol=c===0;
+        const ro=isHeader||(isNameCol&&r>=2);
+        const st=(bg&&bg!=='#ffffff'?'background:'+bg+';':'')+
+                 (fc&&fc!=='#000000'?'color:'+fc+';':'')+
+                 (fw&&fw!=='normal'?'font-weight:'+fw+';':'')+
+                 (isNameCol?'text-align:left;min-width:120px;':'text-align:center;')+
+                 (r===0?'font-size:14px;':'');
+        if(ro){
+          h+='<td class="mtk-readonly" style="'+st+'white-space:nowrap;"';
+          if(note)h+=' title="'+esc(note)+'"';
+          h+='>'+esc(fmtCellDate(v))+'</td>';
         } else {
-          const k = r + '_' + c;
-          const hasNote = note ? '📝' : '';
-          h += '<td class="mtk-editable" style="' + st + 'padding:2px">';
-          h += '<input class="mtk-input" data-inp="mtk" data-r="' + r + '" data-c="' + c + '" data-orig="' + esc(v) + '" value="' + esc(v) + '"';
-          if (note) h += ' title="Примечание: ' + esc(note) + '"';
-          h += '><span class="mtk-note-indicator" data-act="mtkNote" data-r="' + r + '" data-c="' + c + '">' + hasNote + '</span>';
-          h += '</td>';
+          const k=r+'_'+c;
+          const hasNote=note?'📝':'';
+          h+='<td class="mtk-editable-cell" style="'+st+'padding:3px;min-width:70px;position:relative;">';
+          h+='<input class="mtk-input" data-inp="mtk" data-r="'+r+'" data-c="'+c+'" data-orig="'+esc(v)+'" value="'+esc(v)+'" title="'+esc(note)+'">';
+          if(hasNote){
+            h+='<span class="mtk-note-btn" data-act="mtkNote" data-r="'+r+'" data-c="'+c+'" title="Примечание: '+esc(note)+'">📝</span>';
+          }
+          h+='</td>';
         }
       }
-      h += '</tr>';
+      h+='</tr>';
     }
-    h += '</tbody></table></div>';
-    box.innerHTML = h;
-  } catch (e) {
-    box.innerHTML = '<div class="err">' + esc(e.message) + '</div>';
-  }
+    h+='</tbody></table></div>';
+    box.innerHTML=h;
+  }catch(e){box.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
 }
 
 async function mtkSave() {
@@ -2620,10 +2806,18 @@ zoomReset:()=>{zoom=100;zoomApply();ok('Масштаб сброшен: 100%');}
 const INP={
 zoom:t=>{zoom=zoomClamp(+t.value);zoomApply();},
 graphic:t=>{const n=[...document.querySelectorAll('.gcell[data-inp="graphic"]')].filter(x=>x.value!==x.dataset.orig).length;const p=$('grCount');if(p){p.textContent=n+' изменений';p.className='pill'+(n?' warn':'');}t.style.background=t.value!==t.dataset.orig?'var(--acc-soft)':'';},
-mtk:t=>{const r=+t.dataset.r,c=+t.dataset.c,k=r+'_'+c;
-if(t.value!==t.dataset.orig){S.mtk.ch[k]={row:r+1,col:c+1,value:t.value};t.style.background='var(--acc-soft)';}
-else{delete S.mtk.ch[k];t.style.background='';}
-const st=$('mtkStatus');if(st)st.textContent=Object.keys(S.mtk.ch).length+' изменений';},
+mtk:t=>{
+  const r=+t.dataset.r,c=+t.dataset.c,k=r+'_'+c;
+  if(t.value!==t.dataset.orig){
+    S.mtk.ch[k]={row:r+1,col:c+1,value:t.value};
+    t.classList.add('dirty');
+  } else {
+    delete S.mtk.ch[k];
+    t.classList.remove('dirty');
+  }
+  const st=$('mtkStatus');
+  if(st)st.textContent=Object.keys(S.mtk.ch).length+' изменений';
+},
 inv:t=>{const r=+t.dataset.r,c=+t.dataset.c,k=r+'_'+c;
 if(t.value!==t.dataset.orig){S.inv.ch[k]={row:r+1,col:c+1,value:t.value};t.style.background='var(--acc-soft)';}
 else{delete S.inv.ch[k];t.style.background='';}
