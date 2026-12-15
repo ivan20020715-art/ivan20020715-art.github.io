@@ -2324,67 +2324,73 @@ if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='passwor
 });
 window.addEventListener('resize',()=>{if(S.name)applyRole();});
 (async function init(){
-applyTheme(localStorage.getItem('theme')||'light');
-if(localStorage.getItem('barCollapsed')==='1'){
-$('bar').classList.add('collapsed');
-document.body.classList.add('bar-collapsed');
-}
-try{S.p6scale=parseFloat(localStorage.getItem('p6scale'))||1;}catch(e){}
-try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
-initZoom();
-initPWA();
-
-// ---- Вспомогательные функции ----
-function _clearSession() {
-  localStorage.removeItem('userName');
-  localStorage.removeItem('userToken');
-  localStorage.removeItem('userRole');
-}
-function _showLogin() {
-  document.body.classList.add('auth');
-  $('loginView').style.display = 'block';
-}
-
-// ---- Восстановление сессии ----
-const savedName  = localStorage.getItem('userName');
-const savedToken = localStorage.getItem('userToken');
-const savedRole  = localStorage.getItem('userRole');
-
-if (savedName && savedToken) {
-  try {
-    const validation = await api('validateToken', savedToken);
-    if (validation && validation.valid) {
-      S.name = validation.name  || savedName;
-      S.role = validation.role  || savedRole || 'Сотрудник';
-      if (validation.role && validation.role !== savedRole) {
-        localStorage.setItem('userRole', validation.role);
-      }
-      try {
-        await enterApp();
-      } catch (e) {
-        console.error('Ошибка восстановления сессии:', e);
+  applyTheme(localStorage.getItem('theme')||'light');
+  if(localStorage.getItem('barCollapsed')==='1'){
+    $('bar').classList.add('collapsed');
+    document.body.classList.add('bar-collapsed');
+  }
+  try{S.p6scale=parseFloat(localStorage.getItem('p6scale'))||1;}catch(e){}
+  try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
+  initZoom();
+  initPWA();
+  
+  // ---- Вспомогательные функции ----
+  function _clearSession() {
+    localStorage.removeItem('userName');
+    localStorage.removeItem('userToken');
+    localStorage.removeItem('userRole');
+  }
+  function _showLogin() {
+    document.body.classList.add('auth');
+    $('loginView').style.display = 'block';
+  }
+  
+  // ---- Восстановление сессии ----
+  const savedName  = localStorage.getItem('userName');
+  const savedToken = localStorage.getItem('userToken');
+  const savedRole  = localStorage.getItem('userRole');
+  
+  console.log('[init] savedName:', savedName, 'savedToken:', savedToken ? 'есть' : 'нет');
+  
+  if (savedName && savedToken) {
+    try {
+      const validation = await api('validateToken', savedToken);
+      console.log('[init] validation:', validation);
+      
+      if (validation && validation.valid) {
+        S.name = validation.name  || savedName;
+        S.role = validation.role  || savedRole || 'Сотрудник';
+        if (validation.role && validation.role !== savedRole) {
+          localStorage.setItem('userRole', validation.role);
+        }
+        try {
+          await enterApp();
+        } catch (e) {
+          console.error('[init] Ошибка восстановления сессии:', e);
+          _clearSession();
+          _showLogin();
+        }
+      } else {
+        console.warn('[init] Токен невалиден, показываем логин');
         _clearSession();
         _showLogin();
       }
-    } else {
-      _clearSession();
-      _showLogin();
+    } catch (e) {
+      console.error('[init] Ошибка проверки токена:', e);
+      // Сеть упала — пробуем войти по сохранённым данным
+      S.name = savedName;
+      S.role = savedRole || 'Сотрудник';
+      try {
+        await enterApp();
+      } catch (err) {
+        _clearSession();
+        _showLogin();
+      }
     }
-  } catch (e) {
-    console.error('Ошибка проверки токена:', e);
-    // Сеть упала — пробуем войти по сохранённым данным
-    S.name = savedName;
-    S.role = savedRole || 'Сотрудник';
-    try {
-      await enterApp();
-    } catch (err) {
-      _clearSession();
-      _showLogin();
-    }
+  } else {
+    console.log('[init] Нет сохранённой сессии, показываем логин');
+    _showLogin();
   }
-} else {
-  _showLogin();
-}
 })();
 </script>
 </body>
