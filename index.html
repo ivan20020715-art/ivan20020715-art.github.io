@@ -700,6 +700,78 @@ body.dark .mtk-user-table th,
 body.dark .mtk-employees-table th{
   border-color:rgba(148,163,184,.3);
 } 
+
+/* ============================================================
+   График сотрудников — улучшенный скролл и контраст
+   ============================================================ */
+.p6-scroll {
+  overflow-x: auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--acc) var(--surface2);
+}
+
+.p6-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.p6-scroll::-webkit-scrollbar-track {
+  background: var(--surface2);
+  border-radius: 4px;
+}
+
+.p6-scroll::-webkit-scrollbar-thumb {
+  background: var(--acc);
+  border-radius: 4px;
+}
+
+.p6-table {
+  border-collapse: collapse;
+  table-layout: auto;
+}
+
+.p6-table td,
+.p6-table th {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+  min-width: 80px;
+  padding: 6px 8px;
+  vertical-align: middle;
+  border: 1px solid var(--border-sub);
+}
+
+.p6-table td:hover {
+  overflow: visible;
+  white-space: normal;
+  position: relative;
+  z-index: 10;
+  background: var(--acc-soft);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Тёмная тема — улучшенные границы */
+body.dark .p6-table td,
+body.dark .p6-table th {
+  border-color: rgba(148, 163, 184, 0.2);
+}
+
+/* Мобильная адаптация */
+@media (max-width: 768px) {
+  .p6-table td,
+  .p6-table th {
+    min-width: 60px;
+    max-width: 90px;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  .p6-scroll {
+    max-height: 70vh;
+  }
+}   
 </style>
 </head>
 <body class="auth">
@@ -1374,24 +1446,45 @@ h+='</div>';
 body.innerHTML=any?h:'<div class="empty">У вас нет ближайших смен 🌙</div>';
 }
 function renderPart6(body){
-const rows=(S.parts.part6||{}).rows||[];
-const extra=$('vheadExtra');
-if(extra)extra.innerHTML='<button class="btn sm" data-act="p6scale" data-d="-0.1">−</button><span class="pill" id="p6pct">'+Math.round(S.p6scale*100)+'%</span><button class="btn sm" data-act="p6scale" data-d="0.1">+</button>'+
-colsButton('part6',Array.from({length:14},(_,i)=>({id:'d'+(i+1),label:'День '+(i+1)})),()=>renderPart6($('partBody')));
-const vis=c=>colVisible('part6','d'+(c-1));
-let h='<div class="tscroll" style="max-height:76vh"><table class="dt" id="p6table" style="width:auto;zoom:'+S.p6scale+'"><thead><tr><th style="position:sticky;left:0;z-index:7;background:var(--surface2)">Сотрудник</th><th>F</th>';
-for(let c=2;c<16;c++)if(vis(c))h+='<th>'+(c-1)+'</th>';
-h+='</tr>';
-if(rows[0]){h+='<tr><td style="position:sticky;left:0;background:var(--surface2);font-weight:600">'+esc(String(cellNorm(rows[0][0]).value))+'</td><td>'+esc(String(cellNorm(rows[0][1]).value))+'</td>';
-for(let c=2;c<16;c++)if(vis(c))h+='<td style="'+cellStyle(rows[0][c])+'">'+esc(String(cellNorm(rows[0][c]).value))+'</td>';
-h+='</tr>';}
-h+='</thead><tbody>';
-for(let r=1;r<rows.length;r++){
-h+='<tr><td style="position:sticky;left:0;background:var(--surface-solid);font-weight:600;text-align:left;white-space:nowrap">'+esc(String(cellNorm(rows[r][0]).value))+'</td><td style="'+cellStyle(rows[r][1])+'">'+esc(String(cellNorm(rows[r][1]).value))+'</td>';
-for(let c=2;c<16;c++)if(vis(c))h+='<td style="'+cellStyle(rows[r][c])+'min-width:52px">'+esc(String(cellNorm(rows[r][c]).value))+'</td>';
-h+='</tr>';
-}
-body.innerHTML=h+'</tbody></table></div>';
+  const rows=(S.parts.part6||{}).rows||[];
+  const extra=$('vheadExtra');
+  if(extra)extra.innerHTML='<button class="btn sm" data-act="p6scale" data-d="-0.1">−</button><span class="pill" id="p6pct">'+Math.round(S.p6scale*100)+'%</span><button class="btn sm" data-act="p6scale" data-d="0.1">+</button>'+
+  colsButton('part6',Array.from({length:14},(_,i)=>({id:'d'+(i+1),label:'День '+(i+1)})),()=>renderPart6($('partBody')));
+  const vis=c=>colVisible('part6','d'+(c-1));
+  
+  // ★ ИСПРАВЛЕНИЕ: автоконтраст для цветных ячеек
+  function smartTextColor(bg){
+    if(!bg||bg==='#ffffff'||bg==='transparent')return '';
+    const hex=bg.replace('#','');
+    if(hex.length!==6)return '';
+    const r=parseInt(hex.substr(0,2),16);
+    const g=parseInt(hex.substr(2,2),16);
+    const b=parseInt(hex.substr(4,2),16);
+    const brightness=(r*299+g*587+b*114)/1000;
+    return brightness<140?'#ffffff':'#000000';
+  }
+  
+  let h='<div class="tscroll p6-scroll" style="max-height:76vh"><table class="dt p6-table" id="p6table" style="width:auto;zoom:'+S.p6scale+'"><thead><tr><th style="position:sticky;left:0;z-index:7;background:var(--surface2)">Сотрудник</th><th>F</th>';
+  for(let c=2;c<16;c++)if(vis(c))h+='<th>'+(c-1)+'</th>';
+  h+='</tr>';
+  if(rows[0]){h+='<tr><td style="position:sticky;left:0;background:var(--surface2);font-weight:600">'+esc(String(cellNorm(rows[0][0]).value))+'</td><td>'+esc(String(cellNorm(rows[0][1]).value))+'</td>';
+  for(let c=2;c<16;c++)if(vis(c)){
+    const cell=cellNorm(rows[0][c]);
+    const smartColor=smartTextColor(cell.bg);
+    h+='<td style="'+cellStyle(cell)+(smartColor?'color:'+smartColor+' !important;':'')+'white-space:nowrap;min-width:80px;max-width:120px;overflow:hidden;text-overflow:ellipsis;">'+esc(String(cell.value))+'</td>';
+  }
+  h+='</tr>';}
+  h+='</thead><tbody>';
+  for(let r=1;r<rows.length;r++){
+    h+='<tr><td style="position:sticky;left:0;background:var(--surface-solid);font-weight:600;text-align:left;white-space:nowrap">'+esc(String(cellNorm(rows[r][0]).value))+'</td><td style="'+cellStyle(rows[r][1])+'white-space:nowrap;">'+esc(String(cellNorm(rows[r][1]).value))+'</td>';
+    for(let c=2;c<16;c++)if(vis(c)){
+      const cell=cellNorm(rows[r][c]);
+      const smartColor=smartTextColor(cell.bg);
+      h+='<td style="'+cellStyle(cell)+(smartColor?'color:'+smartColor+' !important;':'')+'white-space:nowrap;min-width:80px;max-width:120px;overflow:hidden;text-overflow:ellipsis;">'+esc(String(cell.value))+'</td>';
+    }
+    h+='</tr>';
+  }
+  body.innerHTML=h+'</tbody></table></div>';
 }
 function defaultGF(){const n=new Date();return{startDate:iso(new Date(n.getFullYear(),n.getMonth(),1)),endDate:iso(new Date(n.getFullYear(),n.getMonth()+1,0)),places:[],employees:[]};}
 function renderPart7(body){
