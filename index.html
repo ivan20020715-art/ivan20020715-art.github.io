@@ -317,7 +317,7 @@ body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 /* ============================================================
-   МТК (Меткарики) — улучшенный дизайн
+   МТК (Меткарики) — таблицы и редактор
    ============================================================ */
 .mtk-user-table, .mtk-employees-table, .mtk-admin-wrapper {
   overflow-x: auto;
@@ -326,561 +326,76 @@ body{padding:10px 10px calc(var(--barH) + 10px);font-size:15px}
   background: var(--surface);
   margin-bottom: 16px;
 }
-
-.mtk-table {
-  border-collapse: collapse;
-  width: 100%;
-  font-size: 13px;
-  min-width: 800px;
-}
-
-.mtk-table th {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: var(--surface2);
-  backdrop-filter: blur(8px);
-  padding: 10px 12px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--tx2);
-  border-bottom: 2px solid var(--border);
-  text-align: center;
-  white-space: nowrap;
-  font-weight: 700;
-}
-
-.mtk-table td {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--border-sub);
-  border-right: 1px solid var(--border-sub);
-  text-align: center;
-  vertical-align: middle;
-  white-space: nowrap;
-  transition: background 0.15s;
-}
-
-.mtk-table td:last-child {
-  border-right: none;
-}
-
-.mtk-table tbody tr:hover td {
-  background: var(--acc-soft);
-}
-
-.mtk-name-col {
-  position: sticky;
-  left: 0;
-  z-index: 6;
-  background: var(--surface2);
-  min-width: 120px;
-  text-align: left;
-}
-
-.mtk-name-cell {
-  position: sticky;
-  left: 0;
-  z-index: 4;
-  background: var(--surface-solid);
-  text-align: left;
-  font-weight: 600;
-  white-space: nowrap;
-  padding: 10px 12px;
-}
-
-.mtk-total-col {
-  position: sticky;
-  right: 0;
-  z-index: 6;
-  background: var(--surface2);
-  min-width: 80px;
-  font-weight: 700;
-}
-
-.mtk-total-cell {
-  position: sticky;
-  right: 0;
-  z-index: 4;
-  background: var(--surface-solid);
-  font-weight: 700;
-  padding: 10px 12px;
-}
-
-.mtk-user-row td {
-  font-weight: 600;
-  font-size: 14px;
-}
-
-.mtk-cell {
-  min-width: 60px;
-  cursor: default;
-}
-
-.mtk-cell:hover {
-  background: var(--acc-soft);
-}
-
-.mtk-readonly {
-  background: var(--surface2);
-  font-weight: 700;
-  cursor: default;
-}
-
-.mtk-editable {
-  position: relative;
-  padding: 2px;
-}
-
-.mtk-input {
-  width: 100%;
-  min-width: 50px;
-  border: 1px solid transparent;
-  background: transparent;
-  text-align: center;
-  padding: 6px 4px;
-  font-size: 13px;
-  font-family: inherit;
-  color: var(--tx);
-  border-radius: 4px;
-  transition: all 0.15s;
-}
-
-.mtk-input:focus {
-  outline: none;
-  border-color: var(--acc);
-  background: var(--acc-soft);
-}
-
-.mtk-input.dirty {
-  background: rgba(245, 158, 11, 0.15);
-  border-color: var(--warn);
-}
-
-.mtk-note-indicator {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  font-size: 10px;
-  cursor: pointer;
-  opacity: 0.6;
-  transition: opacity 0.15s;
-}
-
-.mtk-note-indicator:hover {
-  opacity: 1;
-}
-
-.mtk-admin-table-inner {
-  width: auto;
-}
-
-.mtk-admin-table-inner td {
-  min-width: 70px;
-}
-
-/* Темная тема — улучшенные границы */
-body.dark .mtk-table td {
-  border-color: rgba(148, 163, 184, 0.15);
-}
-
-body.dark .mtk-table th {
-  border-color: rgba(148, 163, 184, 0.2);
-}
-
-body.dark .mtk-name-cell,
-body.dark .mtk-total-cell {
-  background: var(--surface-solid);
-  border-color: rgba(148, 163, 184, 0.15);
-}
-
-/* Мобильная адаптация */
-@media (max-width: 768px) {
-  .mtk-table {
-    font-size: 12px;
-    min-width: 600px;
-  }
-  .mtk-table th, .mtk-table td {
-    padding: 6px 8px;
-  }
-  .mtk-name-col, .mtk-name-cell {
-    min-width: 100px;
-  }
-}
- /* ============================================================
-   МТК — исправленный дизайн
-   ============================================================ */
-.mtk-admin-wrapper{
-  overflow-x:auto;
-  border-radius:12px;
-  border:1px solid var(--border);
-  background:var(--surface);
-  max-height:60vh;
-}
-.mtk-admin-inner{
-  border-collapse:collapse;
-  width:auto;
-  font-size:13px;
-  min-width:800px;
-}
-.mtk-admin-inner td{
-  padding:4px 6px;
-  border:1px solid var(--border-sub);
-  vertical-align:middle;
-  white-space:nowrap;
-  min-width:70px;
-}
-.mtk-readonly{
-  background:var(--surface2);
-  font-weight:700;
-  cursor:default;
-  color:var(--tx);
-}
-.mtk-editable-cell{
-  position:relative;
-  padding:2px !important;
-}
-.mtk-input{
-  width:100%;
-  min-width:60px;
-  border:1px solid transparent;
-  background:var(--surface-solid);
-  color:var(--tx);
-  text-align:center;
-  padding:6px 4px;
-  font-size:13px;
-  font-family:inherit;
-  border-radius:4px;
-  transition:all .15s;
-  box-sizing:border-box;
-}
-.mtk-input:focus{
-  outline:none;
-  border-color:var(--acc);
-  background:var(--acc-soft);
-}
-.mtk-input.dirty{
-  background:rgba(245,158,11,.18);
-  border-color:var(--warn);
-}
-/* Темная тема — явные границы */
-body.dark .mtk-admin-inner td{
-  border-color:rgba(148,163,184,.25);
-}
-body.dark .mtk-input{
-  background:#1e293b;
-  color:#e2e8f0;
-  border-color:rgba(148,163,184,.3);
-}
-body.dark .mtk-input:focus{
-  background:#334155;
-  border-color:var(--acc);
-}
-body.dark .mtk-readonly{
-  background:#1e293b;
-  color:#e2e8f0;
-}
-/* Кнопка примечания */
-.mtk-note-btn{
-  position:absolute;
-  top:2px;
-  right:3px;
-  font-size:11px;
-  cursor:pointer;
-  opacity:.7;
-  transition:opacity .15s;
-  z-index:2;
-  line-height:1;
-  user-select:none;
-}
-.mtk-note-btn:hover{
-  opacity:1;
-  transform:scale(1.2);
-}
-/* Верхняя таблица "Ваши меткарики" — тоже фикс */
-.mtk-user-table{
-  overflow-x:auto;
-  border-radius:12px;
-  border:1px solid var(--border);
-  background:var(--surface);
-}
-.mtk-user-table table{
-  border-collapse:collapse;
-  width:100%;
-  font-size:13px;
-}
-.mtk-user-table th,.mtk-user-table td{
-  padding:8px 10px;
-  border:1px solid var(--border-sub);
-  text-align:center;
-  white-space:nowrap;
-  min-width:65px;
-}
-.mtk-user-table th{
-  background:var(--surface2);
-  font-weight:700;
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:.4px;
-  color:var(--tx2);
-  position:sticky;
-  top:0;
-  z-index:5;
-}
-.mtk-user-table td{
-  color:var(--tx);
-}
-.mtk-user-table .mtk-name-cell{
-  text-align:left;
-  font-weight:700;
-  min-width:120px;
-  position:sticky;
-  left:0;
-  background:var(--surface-solid);
-  z-index:4;
-}
-.mtk-user-table .mtk-total-cell{
-  font-weight:800;
-  color:var(--acc);
-  min-width:80px;
-}
-/* Таблица сотрудников */
-.mtk-employees-table{
-  overflow-x:auto;
-  border-radius:12px;
-  border:1px solid var(--border);
-  background:var(--surface);
-  margin-top:16px;
-}
-.mtk-employees-table table{
-  border-collapse:collapse;
-  width:100%;
-  font-size:13px;
-}
-.mtk-employees-table th,.mtk-employees-table td{
-  padding:7px 9px;
-  border:1px solid var(--border-sub);
-  text-align:center;
-  white-space:nowrap;
-  min-width:65px;
-}
-.mtk-employees-table th{
-  background:var(--surface2);
-  font-weight:700;
-  font-size:11px;
-  text-transform:uppercase;
-  letter-spacing:.4px;
-  color:var(--tx2);
-  position:sticky;
-  top:0;
-  z-index:5;
-}
-.mtk-employees-table td{
-  color:var(--tx);
-}
-.mtk-employees-table .mtk-name-cell{
-  text-align:left;
-  font-weight:700;
-  min-width:120px;
-  position:sticky;
-  left:0;
-  background:var(--surface-solid);
-  z-index:4;
-}
-.mtk-employees-table .mtk-total-cell{
-  font-weight:800;
-  color:var(--acc);
-  min-width:80px;
-}
-body.dark .mtk-user-table td,
-body.dark .mtk-employees-table td{
-  border-color:rgba(148,163,184,.2);
-}
-body.dark .mtk-user-table th,
-body.dark .mtk-employees-table th{
-  border-color:rgba(148,163,184,.3);
-} 
-
+.mtk-table{border-collapse:collapse;width:100%;font-size:13px;min-width:800px}
+.mtk-table th{position:sticky;top:0;z-index:5;background:var(--surface2);backdrop-filter:blur(8px);padding:10px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--tx2);border-bottom:2px solid var(--border);text-align:center;white-space:nowrap;font-weight:700}
+.mtk-table td{padding:8px 10px;border-bottom:1px solid var(--border-sub);border-right:1px solid var(--border-sub);text-align:center;vertical-align:middle;white-space:nowrap;transition:background .15s}
+.mtk-table td:last-child{border-right:none}
+.mtk-table tbody tr:hover td{background:var(--acc-soft)}
+.mtk-name-col{position:sticky;left:0;z-index:6;background:var(--surface2);min-width:120px;text-align:left}
+.mtk-name-cell{position:sticky;left:0;z-index:4;background:var(--surface-solid);text-align:left;font-weight:600;white-space:nowrap;padding:10px 12px}
+.mtk-total-col{position:sticky;right:0;z-index:6;background:var(--surface2);min-width:80px;font-weight:700}
+.mtk-total-cell{position:sticky;right:0;z-index:4;background:var(--surface-solid);font-weight:700;padding:10px 12px}
+.mtk-cell{min-width:60px;cursor:default}
+.mtk-cell:hover{background:var(--acc-soft)}
+.mtk-readonly{background:var(--surface2);font-weight:700;cursor:default;color:var(--tx)}
+.mtk-editable{position:relative;padding:2px}
+.mtk-input{width:100%;min-width:60px;border:1px solid transparent;background:var(--surface-solid);color:var(--tx);text-align:center;padding:6px 4px;font-size:13px;font-family:inherit;border-radius:4px;transition:all .15s;box-sizing:border-box}
+.mtk-input:focus{outline:none;border-color:var(--acc);background:var(--acc-soft)}
+.mtk-input.dirty{background:rgba(245,158,11,.18);border-color:var(--warn)}
+.mtk-note-btn{position:absolute;top:2px;right:3px;font-size:11px;cursor:pointer;opacity:.3;transition:opacity .15s,transform .15s;z-index:2;line-height:1;user-select:none}
+.mtk-note-btn.has-note{opacity:.9}
+.mtk-note-btn:hover{opacity:1;transform:scale(1.2)}
+.mtk-admin-table-inner{width:auto}
+.mtk-admin-table-inner td{min-width:70px}
+body.dark .mtk-table td{border-color:rgba(148,163,184,.15)}
+body.dark .mtk-table th{border-color:rgba(148,163,184,.2)}
+body.dark .mtk-name-cell,body.dark .mtk-total-cell{background:var(--surface-solid);border-color:rgba(148,163,184,.15)}
+@media (max-width:768px){.mtk-table{font-size:12px;min-width:600px}.mtk-table th,.mtk-table td{padding:6px 8px}.mtk-name-col,.mtk-name-cell{min-width:100px}}
+/* Админский редактор MTK */
+.mtk-admin-wrapper{overflow-x:auto;border-radius:12px;border:1px solid var(--border);background:var(--surface);max-height:60vh}
+.mtk-admin-inner{border-collapse:collapse;width:auto;font-size:13px;min-width:800px}
+.mtk-admin-inner td{padding:4px 6px;border:1px solid var(--border-sub);vertical-align:middle;white-space:nowrap;min-width:70px}
+.mtk-editable-cell{position:relative;padding:2px!important}
+body.dark .mtk-admin-inner td{border-color:rgba(148,163,184,.25)}
+body.dark .mtk-input{background:#1e293b;color:#e2e8f0;border-color:rgba(148,163,184,.3)}
+body.dark .mtk-input:focus{background:#334155;border-color:var(--acc)}
+body.dark .mtk-readonly{background:#1e293b;color:#e2e8f0}
+/* Пользовательские таблицы MTK */
+.mtk-user-table table,.mtk-employees-table table{border-collapse:collapse;width:100%;font-size:13px}
+.mtk-user-table th,.mtk-user-table td,.mtk-employees-table th,.mtk-employees-table td{padding:8px 10px;border:1px solid var(--border-sub);text-align:center;white-space:nowrap;min-width:65px}
+.mtk-user-table th,.mtk-employees-table th{background:var(--surface2);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:var(--tx2);position:sticky;top:0;z-index:5}
+.mtk-user-table td,.mtk-employees-table td{color:var(--tx)}
+.mtk-user-table .mtk-name-cell,.mtk-employees-table .mtk-name-cell{text-align:left;font-weight:700;min-width:120px;position:sticky;left:0;background:var(--surface-solid);z-index:4}
+.mtk-user-table .mtk-total-cell,.mtk-employees-table .mtk-total-cell{font-weight:800;color:var(--acc);min-width:80px}
+body.dark .mtk-user-table td,body.dark .mtk-employees-table td{border-color:rgba(148,163,184,.2)}
+body.dark .mtk-user-table th,body.dark .mtk-employees-table th{border-color:rgba(148,163,184,.3)}
 /* ============================================================
-   График сотрудников — улучшенный скролл и контраст
+   График сотрудников (P6)
    ============================================================ */
-.p6-scroll {
-  overflow-x: auto;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: var(--acc) var(--surface2);
-}
-
-.p6-scroll::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.p6-scroll::-webkit-scrollbar-track {
-  background: var(--surface2);
-  border-radius: 4px;
-}
-
-.p6-scroll::-webkit-scrollbar-thumb {
-  background: var(--acc);
-  border-radius: 4px;
-}
-
-.p6-table {
-  border-collapse: collapse;
-  table-layout: auto;
-}
-
-.p6-table td,
-.p6-table th {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 120px;
-  min-width: 80px;
-  padding: 6px 8px;
-  vertical-align: middle;
-  border: 1px solid var(--border-sub);
-}
-
-.p6-table td:hover {
-  overflow: visible;
-  white-space: normal;
-  position: relative;
-  z-index: 10;
-  background: var(--acc-soft);
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-}
-
-/* Тёмная тема — улучшенные границы */
-body.dark .p6-table td,
-body.dark .p6-table th {
-  border-color: rgba(148, 163, 184, 0.2);
-}
-
-/* Мобильная адаптация */
-@media (max-width: 768px) {
-  .p6-table td,
-  .p6-table th {
-    min-width: 60px;
-    max-width: 90px;
-    padding: 4px 6px;
-    font-size: 12px;
-  }
-  .p6-scroll {
-    max-height: 70vh;
-  }
-}   
-
- /* График сотрудников - улучшенный скролл и контраст */
-.p6-wrapper{
-  overflow-x:auto;
-  overflow-y:auto;
-  max-height:70vh;
-  border:1px solid var(--border);
-  border-radius:12px;
-  background:var(--surface);
-  -webkit-overflow-scrolling:touch;
-  scrollbar-width:thin;
-  scrollbar-color:var(--acc) var(--surface2);
-}
-
-.p6-wrapper::-webkit-scrollbar{
-  width:10px;
-  height:10px;
-}
-
-.p6-wrapper::-webkit-scrollbar-track{
-  background:var(--surface2);
-  border-radius:5px;
-}
-
-.p6-wrapper::-webkit-scrollbar-thumb{
-  background:var(--acc);
-  border-radius:5px;
-}
-
-.p6-table{
-  border-collapse:collapse;
-  width:auto;
-  min-width:1000px;
-  font-size:13px;
-}
-
-.p6-table th,.p6-table td{
-  padding:8px 10px;
-  border:1px solid var(--border-sub);
-  text-align:center;
-  vertical-align:middle;
-}
-
-.p6-table th{
-  position:sticky;
-  top:0;
-  z-index:10;
-  background:var(--surface2);
-  font-weight:700;
-  font-size:11px;
-  text-transform:uppercase;
-  color:var(--tx2);
-}
-
-.p6-sticky{
-  position:sticky;
-  left:0;
-  z-index:5;
-  background:var(--surface-solid);
-  text-align:left;
-  min-width:120px;
-  font-weight:600;
-}
-
-.p6-name{
-  white-space:nowrap;
-}
-
-.p6-phone{
-  position:sticky;
-  left:120px;
-  z-index:5;
-  background:var(--surface-solid);
-  min-width:110px;
-  font-size:12px;
-  color:var(--tx);
-  font-weight:500;
-}
-
-/* Тёмная тема - улучшенные границы */
-body.dark .p6-table th,
-body.dark .p6-table td{
-  border-color:rgba(148,163,184,0.2);
-}
-
-body.dark .p6-sticky,
-body.dark .p6-phone{
-  background:var(--surface-solid);
-}
-
-/* Мобильная адаптация */
+.p6-scroll{overflow-x:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--acc) var(--surface2)}
+.p6-scroll::-webkit-scrollbar{width:8px;height:8px}
+.p6-scroll::-webkit-scrollbar-track{background:var(--surface2);border-radius:4px}
+.p6-scroll::-webkit-scrollbar-thumb{background:var(--acc);border-radius:4px}
+.p6-wrapper{overflow-x:auto;overflow-y:auto;max-height:70vh;border:1px solid var(--border);border-radius:12px;background:var(--surface);-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--acc) var(--surface2)}
+.p6-wrapper::-webkit-scrollbar{width:10px;height:10px}
+.p6-wrapper::-webkit-scrollbar-track{background:var(--surface2);border-radius:5px}
+.p6-wrapper::-webkit-scrollbar-thumb{background:var(--acc);border-radius:5px}
+.p6-table{border-collapse:collapse;width:auto;min-width:1000px;font-size:13px}
+.p6-table th,.p6-table td{padding:8px 10px;border:1px solid var(--border-sub);text-align:center;vertical-align:middle;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.p6-table th{position:sticky;top:0;z-index:10;background:var(--surface2);font-weight:700;font-size:11px;text-transform:uppercase;color:var(--tx2)}
+.p6-sticky{position:sticky;left:0;z-index:5;background:var(--surface-solid);text-align:left;min-width:120px;font-weight:600}
+.p6-name{white-space:nowrap}
+.p6-phone{position:sticky;left:120px;z-index:5;background:var(--surface-solid);min-width:110px;font-size:12px;color:var(--tx);font-weight:500}
+.p6-table td:hover{overflow:visible;white-space:normal;position:relative;z-index:10;background:var(--acc-soft);box-shadow:0 2px 8px rgba(0,0,0,.15)}
+body.dark .p6-table th,body.dark .p6-table td{border-color:rgba(148,163,184,.2)}
+body.dark .p6-sticky,body.dark .p6-phone{background:var(--surface-solid)}
 @media (max-width:768px){
-  .p6-table{
-    font-size:12px;
-    min-width:800px;
-  }
-  .p6-table th,.p6-table td{
-    padding:6px 8px;
-  }
-  .p6-sticky{
-    min-width:100px;
-    font-size:12px;
-  }
-  .p6-phone{
-    left:100px;
-    min-width:90px;
-    font-size:11px;
-  }
-}  
+.p6-table{font-size:12px;min-width:800px}
+.p6-table th,.p6-table td{padding:6px 8px}
+.p6-sticky{min-width:100px;font-size:12px}
+.p6-phone{left:100px;min-width:90px;font-size:11px}
+.p6-wrapper{max-height:70vh}
+}
 </style>
 </head>
 <body class="auth">
@@ -1035,7 +550,7 @@ sched:{headers:null,days:{},dirty:{},day:null,loading:false},
 hist:{loaded:false,headers:[],blocks:[],employees:[],dates:[],sel:new Set(),view:'cards',scale:0.85,from:'',to:'',place:''},
 gf:{f:null,last:null},
 an:{start:null,end:null,sort:{field:'events',dir:'desc'},data:null,general:null},
-p6scale:1,inv:{orig:null,ch:{}},mtk:{orig:null,ch:{}},
+p6scale:1,inv:{orig:null,ch:{}},mtk:{orig:null,origNotes:null,ch:{}},
 notif:{seen:new Set(),timer:null},
 user:{avatar:'',bg:'',font:'default',palette:'indigo'},
 transferInfo:null};
@@ -1318,60 +833,21 @@ async function renderPart3(body){
     const emp=await api('getMTKEmployeesRange');
     const box=$('mtkEmpBox');if(!box)return;
     if(!emp||!emp.values||!emp.values.length){box.innerHTML='<div class="empty">Нет данных сотрудников</div>';}
-    else{
-      const vals=emp.values,bgs=emp.backgrounds||[],fcs=emp.fontColors||[],notes=emp.notes||[];
-      let t='<h4 style="margin-bottom:10px">👥 Данные сотрудников</h4>';
-      t+='<div class="mtk-employees-table"><table><thead><tr>';
-      t+='<th class="mtk-name-cell">Сотрудник</th>';
-      (vals[0]||[]).forEach((v,i)=>{if(i<12)t+='<th>'+esc(fmtCellDate(String(v??'')))+'</th>';});
-      t+='<th class="mtk-total-cell">Итого</th>';
-      t+='</tr></thead><tbody>';
-      for(let r=1;r<vals.length;r++){
-        const name=vals[r][0]||'';if(!name)continue;
-        t+='<tr>';
-        t+='<td class="mtk-name-cell"><b>'+esc(String(name))+'</b></td>';
-        for(let c=1;c<13&&c<vals[r].length;c++){
-          const v=vals[r][c];
-          const bg=(bgs[r]||[])[c]||'';
-          const fc=(fcs[r]||[])[c]||'';
-          const note=(notes[r]||[])[c]||'';
-          const isEmpty=(v===''||v===null||v===undefined);
-          t+='<td style="'+
-             (bg&&bg!=='#ffffff'?'background:'+bg+';':'')+
-             (fc&&fc!=='#000000'?'color:'+fc+';':'')+
-             '"'+(note?' title="'+esc(note)+'"':'')+'>'+
-             (isEmpty?'':esc(fmtCellDate(String(v))))+'</td>';
-        }
-        const totalVal=vals[r][12]||'';
-        const totalBg=(bgs[r]||[])[12]||'';
-        const totalFc=(fcs[r]||[])[12]||'';
-        t+='<td class="mtk-total-cell" style="'+
-           (totalBg&&totalBg!=='#ffffff'?'background:'+totalBg+';':'')+
-           (totalFc&&totalFc!=='#000000'?'color:'+totalFc+';':'')+
-           '"><b>'+esc(fmtCellDate(String(totalVal)))+'</b></td>';
-        t+='</tr>';
-      }
-      box.innerHTML=t+'</tbody></table></div>';
-    }
+    else box.innerHTML=renderMTKEmployeesTable(emp);
   }catch(e){const b=$('mtkEmpBox');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
   if(S.role==='Админ')appendMTKAdmin(body);
 }
-
 function renderMTKEmployeesTable(emp) {
   const vals = emp.values, bgs = emp.backgrounds || [], fcs = emp.fontColors || [], notes = emp.notes || [];
   let t = '<h4 style="margin-bottom:12px">👥 Данные сотрудников</h4>';
   t += '<div class="mtk-employees-table">';
   t += '<table class="mtk-table"><thead><tr>';
   t += '<th class="mtk-name-col">Сотрудник</th>';
-  (vals[0] || []).forEach((v, i) => {
-    if (i < 12) t += '<th>' + esc(fmtCellDate(String(v ?? ''))) + '</th>';
-  });
+  (vals[0] || []).forEach((v, i) => { if (i < 12) t += '<th>' + esc(fmtCellDate(String(v ?? ''))) + '</th>'; });
   t += '<th class="mtk-total-col">Итого</th>';
   t += '</tr></thead><tbody>';
-  
   for (let r = 1; r < vals.length; r++) {
-    const name = vals[r][0] || '';
-    if (!name) continue;
+    const name = vals[r][0] || ''; if (!name) continue;
     t += '<tr>';
     t += '<td class="mtk-name-cell"><b>' + esc(String(name)) + '</b></td>';
     for (let c = 1; c < 13 && c < vals[r].length; c++) {
@@ -1380,27 +856,17 @@ function renderMTKEmployeesTable(emp) {
       const fc = (fcs[r] || [])[c] || '';
       const note = (notes[r] || [])[c] || '';
       const isEmpty = (v === '' || v === null || v === undefined);
-      t += '<td class="mtk-cell" style="' + 
-           (bg && bg !== '#ffffff' ? 'background:' + bg + ';' : '') +
-           (fc && fc !== '#000000' ? 'color:' + fc + ';' : '') +
-           '"';
-      if (note) t += ' title="' + esc(note) + '"';
-      t += '>' + (isEmpty ? '' : esc(fmtCellDate(String(v)))) + '</td>';
+      t += '<td class="mtk-cell" style="' + (bg && bg !== '#ffffff' ? 'background:' + bg + ';' : '') + (fc && fc !== '#000000' ? 'color:' + fc + ';' : '') + '"' + (note ? ' title="' + esc(note) + '"' : '') + '>' + (isEmpty ? '' : esc(fmtCellDate(String(v)))) + '</td>';
     }
-    // Итого
     const totalVal = vals[r][12] || '';
     const totalBg = (bgs[r] || [])[12] || '';
     const totalFc = (fcs[r] || [])[12] || '';
-    t += '<td class="mtk-total-cell" style="' +
-         (totalBg && totalBg !== '#ffffff' ? 'background:' + totalBg + ';' : '') +
-         (totalFc && totalFc !== '#000000' ? 'color:' + totalFc + ';' : '') +
-         '"><b>' + esc(fmtCellDate(String(totalVal))) + '</b></td>';
+    t += '<td class="mtk-total-cell" style="' + (totalBg && totalBg !== '#ffffff' ? 'background:' + totalBg + ';' : '') + (totalFc && totalFc !== '#000000' ? 'color:' + totalFc + ';' : '') + '"><b>' + esc(fmtCellDate(String(totalVal))) + '</b></td>';
     t += '</tr>';
   }
   t += '</tbody></table></div>';
   return t;
 }
-
 function appendMTKAdmin(body) {
   const div = document.createElement('div');
   div.style.cssText = 'margin-top:32px;padding-top:20px;border-top:2px dashed var(--border)';
@@ -1414,14 +880,13 @@ function appendMTKAdmin(body) {
   body.appendChild(div);
   loadMTKAdmin();
 }
-
 async function loadMTKAdmin(){
-  const box=$('mtkTable');if(!box)return;S.mtk={orig:null,ch:{}};
+  const box=$('mtkTable');if(!box)return;S.mtk={orig:null,origNotes:null,ch:{}};
   try{
     const full=await api('getAllMTKFullData');
     if(!full||full.error||!full.values){box.innerHTML='<div class="err">'+esc(full&&full.error||'Нет данных')+'</div>';return;}
     S.mtk.orig=full.values.map(r=>r.slice());
-    S.mtk.origNotes=full.notes||[];
+    S.mtk.origNotes=(full.notes||[]).map(r=>r.slice());
     const vals=full.values,bgs=full.backgrounds||[],fcs=full.fontColors||[],fws=full.fontWeights||[];
     const notes=full.notes||[];
     const n=full.numCols;
@@ -1447,13 +912,9 @@ async function loadMTKAdmin(){
           if(note)h+=' title="'+esc(note)+'"';
           h+='>'+esc(fmtCellDate(v))+'</td>';
         } else {
-          const k=r+'_'+c;
-          const hasNote=note?'📝':'';
           h+='<td class="mtk-editable-cell" style="'+st+'padding:3px;min-width:70px;position:relative;">';
           h+='<input class="mtk-input" data-inp="mtk" data-r="'+r+'" data-c="'+c+'" data-orig="'+esc(v)+'" value="'+esc(v)+'" title="'+esc(note)+'">';
-          if(hasNote){
-            h+='<span class="mtk-note-btn" data-act="mtkNote" data-r="'+r+'" data-c="'+c+'" title="Примечание: '+esc(note)+'">📝</span>';
-          }
+          h+='<span class="mtk-note-btn'+(note?' has-note':'')+'" data-act="mtkNote" data-r="'+r+'" data-c="'+c+'" title="'+(note?'Примечание: '+esc(note):'Добавить примечание')+'">📝</span>';
           h+='</td>';
         }
       }
@@ -1463,13 +924,24 @@ async function loadMTKAdmin(){
     box.innerHTML=h;
   }catch(e){box.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
 }
-
+function _mtkMark(k,r,c,value,note){
+  const origStr=String(S.mtk.orig?.[r]?.[c]??'');
+  const origNote=(S.mtk.origNotes?.[r]?.[c])||'';
+  const valStr=String(value??'');
+  const noteStr=String(note??'');
+  if(valStr!==origStr || noteStr!==origNote){
+    S.mtk.ch[k]={row:r+1,col:c+1,value:valStr,note:noteStr};
+  } else {
+    delete S.mtk.ch[k];
+  }
+  const st=$('mtkStatus');
+  if(st)st.textContent=Object.keys(S.mtk.ch).length+' изменений';
+}
 async function mtkSave() {
   const ch = Object.values(S.mtk.ch);
   if (!ch.length) { info('Изменений нет'); return; }
   const btn = $('mtkSaveBtn');
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spin"></span>…'; }
-  
   try {
     const r = await api('saveMTKChanges', S.name, ch);
     if (r && r.success) {
@@ -1558,24 +1030,18 @@ function renderPart6(body){
   const rows=(S.parts.part6||{}).rows||[];
   const extra=$('vheadExtra');
   if(extra)extra.innerHTML='<button class="btn sm" data-act="p6scale" data-d="-0.1">−</button><span class="pill" id="p6pct">'+Math.round(S.p6scale*100)+'%</span><button class="btn sm" data-act="p6scale" data-d="0.1">+</button>';
-  
-  // Автоопределение цвета текста по яркости фона
   function getContrastColor(bg){
     if(!bg||bg==='#ffffff'||bg==='transparent')return '#000000';
     const hex=bg.replace('#','');
     if(hex.length!==6)return '#000000';
-    const r=parseInt(hex.substr(0,2),16);
-    const g=parseInt(hex.substr(2,2),16);
-    const b=parseInt(hex.substr(4,2),16);
+    const r=parseInt(hex.substr(0,2),16),g=parseInt(hex.substr(2,2),16),b=parseInt(hex.substr(4,2),16);
     const brightness=(r*299+g*587+b*114)/1000;
     return brightness<140?'#ffffff':'#000000';
   }
-  
-  let h='<div class="p6-wrapper"><table class="p6-table" style="zoom:'+S.p6scale+'"><thead><tr>';
+  let h='<div class="p6-wrapper"><table class="p6-table" id="p6table" style="zoom:'+S.p6scale+'"><thead><tr>';
   h+='<th class="p6-sticky">Сотрудник</th><th class="p6-phone">Телефон</th>';
   for(let c=2;c<16;c++)h+='<th>'+(c-1)+'</th>';
   h+='</tr>';
-  
   if(rows[0]){
     h+='<tr><td class="p6-sticky">'+esc(String(cellNorm(rows[0][0]).value))+'</td>';
     h+='<td class="p6-phone">'+esc(String(cellNorm(rows[0][1]).value))+'</td>';
@@ -1587,7 +1053,6 @@ function renderPart6(body){
     h+='</tr>';
   }
   h+='</thead><tbody>';
-  
   for(let r=1;r<rows.length;r++){
     h+='<tr><td class="p6-sticky p6-name">'+esc(String(cellNorm(rows[r][0]).value))+'</td>';
     h+='<td class="p6-phone">'+esc(String(cellNorm(rows[r][1]).value))+'</td>';
@@ -1866,7 +1331,15 @@ const bl=histFilteredBlocks(),H=S.hist;
 if(!bl.length){box.innerHTML='<div class="empty">Нет данных для выбранных фильтров</div>';return;}
 box.innerHTML='<div class="hcards">'+bl.map((b,i)=>{
 const nm=b[0][0].text.trim();
-let cnt=0;if(b[3])for(let c=2;c<b[3].length;c++)if(b[3][c]&&b[3][c].text.trim())cnt++;
+// Считаем смены: дни с любой активностью (ЛТ, Сюжет или Допы)
+let cnt=0;
+const maxC=Math.max((b[2]||[]).length,(b[3]||[]).length,(b[4]||[]).length);
+for(let c=2;c<maxC;c++){
+  const lt=b[2]&&b[2][c]?b[2][c].text.trim():'';
+  const st=b[3]&&b[3][c]?b[3][c].text.trim():'';
+  const ex=b[4]&&b[4][c]?b[4][c].text.trim():'';
+  if(lt||st||ex)cnt++;
+}
 const ds=H.headers.slice(2).map(x=>x.text).filter(Boolean);
 return'<div class="hcard" data-act="histCard" data-n="'+esc(nm)+'"><b>'+esc(nm)+'</b><div class="small mut">📅 '+esc(ds[0]||'—')+' — '+esc(ds[ds.length-1]||'—')+'</div>'+
 '<div class="st"><div><div class="small mut">СМЕН</div><div class="v">'+cnt+'</div></div><div><div class="small mut">ПОСЛЕДНЯЯ</div><div style="font-size:13px;font-weight:700;margin-top:3px">'+esc(ds[ds.length-1]||'—')+'</div></div></div></div>';
@@ -2491,7 +1964,7 @@ const nd=Object.assign({},r.pendingData);
 if(restore){nd.restoreConfirmed=true;nd.firedData=m;}else nd.createAnyway=true;
 submitCreateUser(nd);return;
 }
-if(r&&r.success){alert(r.message);closeAllModals();location.reload();}
+if(r&&r.success){ok(r.message);closeAllModals();setTimeout(()=>location.reload(),1200);}
 else if(err){err.textContent=r&&r.message||'Ошибка';err.style.display='block';}
 }catch(e){if(err){err.textContent=e.message;err.style.display='block';}}
 if(btn){btn.disabled=false;btn.textContent='➕ Создать сотрудника';}
@@ -2515,7 +1988,7 @@ if(!reason){err.textContent='Укажите причину увольнения'
 confirmDlg('Уволить '+names.length+' сотр.?\n'+names.join(', ')+'\nПричина: '+reason,async()=>{
 const btn=$('duBtn');if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span>…';}
 try{const r=await api('deleteUsers',names,S.name,reason);
-if(r&&r.success){alert(r.message);closeAllModals();location.reload();}
+if(r&&r.success){ok(r.message);closeAllModals();setTimeout(()=>location.reload(),1200);}
 else{err.textContent=r&&r.message||'Ошибка';err.style.display='block';}}
 catch(e){err.textContent=e.message;err.style.display='block';}
 if(btn){btn.disabled=false;btn.textContent='🗑️ Уволить выбранных';}
@@ -2708,11 +2181,8 @@ if(Math.abs(dx) < THRESHOLD || dy > VERTICAL_LIMIT) return;
 const currentDayIdx = DAYS.indexOf(S.sched.day);
 if(currentDayIdx === -1) return;
 let newDayIdx;
-if(dx < 0) {
-newDayIdx = (currentDayIdx + 1) % 7;
-} else {
-newDayIdx = (currentDayIdx - 1 + 7) % 7;
-}
+if(dx < 0) newDayIdx = (currentDayIdx + 1) % 7;
+else newDayIdx = (currentDayIdx - 1 + 7) % 7;
 const newDay = DAYS[newDayIdx];
 if(newDay !== S.sched.day && S.sched.days[newDay]) {
 const body = $('schedBody');
@@ -2720,12 +2190,8 @@ if(body) {
 body.style.transition = 'transform 0.2s, opacity 0.2s';
 body.style.transform = dx < 0 ? 'translateX(-30px)' : 'translateX(30px)';
 body.style.opacity = '0.5';
-setTimeout(() => {
-openSchedule(newDay);
-}, 150);
-} else {
-openSchedule(newDay);
-}
+setTimeout(() => openSchedule(newDay), 150);
+} else openSchedule(newDay);
 }
 }, {passive:true});
 }
@@ -2737,24 +2203,7 @@ function createIndicator(){
 if(indicator) return indicator;
 indicator = document.createElement('div');
 indicator.id = 'pullIndicator';
-indicator.style.cssText = `
-position: fixed;
-top: -60px;
-left: 50%;
-transform: translateX(-50%);
-width: 48px;
-height: 48px;
-border-radius: 50%;
-background: var(--surface-solid);
-border: 2px solid var(--border);
-box-shadow: var(--sh-md);
-display: flex;
-align-items: center;
-justify-content: center;
-z-index: 950;
-transition: top 0.3s cubic-bezier(.4,0,.2,1);
-font-size: 22px;
-`;
+indicator.style.cssText = `position:fixed;top:-60px;left:50%;transform:translateX(-50%);width:48px;height:48px;border-radius:50%;background:var(--surface-solid);border:2px solid var(--border);box-shadow:var(--sh-md);display:flex;align-items:center;justify-content:center;z-index:950;transition:top .3s cubic-bezier(.4,0,.2,1);font-size:22px;`;
 indicator.innerHTML = '⬇️';
 document.body.appendChild(indicator);
 return indicator;
@@ -2763,54 +2212,34 @@ document.addEventListener('touchstart', e => {
 if(S.view !== 'home') return;
 if(window.scrollY > 5) return;
 if(e.touches.length !== 1) return;
+if(document.body.classList.contains('modal-open')) return;
 startY = e.touches[0].clientY;
-pulling = true;
-pullDistance = 0;
+pulling = true; pullDistance = 0;
 createIndicator();
 }, {passive:true});
 document.addEventListener('touchmove', e => {
 if(!pulling) return;
 const currentY = e.touches[0].clientY;
 const dy = currentY - startY;
-if(dy <= 0) {
-if(indicator) indicator.style.top = '-60px';
-return;
-}
+if(dy <= 0) { if(indicator) indicator.style.top = '-60px'; return; }
 pullDistance = Math.min(dy * 0.5, 120);
 if(indicator) {
 indicator.style.transition = 'none';
 indicator.style.top = (pullDistance - 60) + 'px';
-if(pullDistance >= THRESHOLD) {
-indicator.innerHTML = '🔄';
-indicator.style.background = 'var(--acc-soft)';
-} else {
-indicator.innerHTML = '⬇️';
-indicator.style.background = 'var(--surface-solid)';
-}
+if(pullDistance >= THRESHOLD) { indicator.innerHTML = '🔄'; indicator.style.background = 'var(--acc-soft)'; }
+else { indicator.innerHTML = '⬇️'; indicator.style.background = 'var(--surface-solid)'; }
 }
 }, {passive:true});
 document.addEventListener('touchend', e => {
 if(!pulling) return;
 pulling = false;
 if(indicator) {
-indicator.style.transition = 'top 0.3s cubic-bezier(.4,0,.2,1)';
+indicator.style.transition = 'top .3s cubic-bezier(.4,0,.2,1)';
 if(pullDistance >= THRESHOLD) {
-indicator.style.top = '10px';
-indicator.innerHTML = '<span class="spin"></span>';
-manualRefresh().then(() => {
-indicator.innerHTML = '✅';
-setTimeout(() => {
-indicator.style.top = '-60px';
-}, 800);
-}).catch(() => {
-indicator.innerHTML = '❌';
-setTimeout(() => {
-indicator.style.top = '-60px';
-}, 800);
-});
-} else {
-indicator.style.top = '-60px';
-}
+indicator.style.top = '10px'; indicator.innerHTML = '<span class="spin"></span>';
+manualRefresh().then(() => { indicator.innerHTML = '✅'; setTimeout(() => indicator.style.top = '-60px', 800); })
+.catch(() => { indicator.innerHTML = '❌'; setTimeout(() => indicator.style.top = '-60px', 800); });
+} else { indicator.style.top = '-60px'; }
 }
 }, {passive:true});
 }
@@ -2818,41 +2247,7 @@ function optimizeMobileTables(){
 if(!document.getElementById('mobileTableStyles')){
 const style = document.createElement('style');
 style.id = 'mobileTableStyles';
-style.textContent = `
-@media (max-width: 768px) {
-.tscroll { position: relative; -webkit-overflow-scrolling: touch; }
-.tscroll::after { content: ''; position: sticky; right: 0; top: 0; bottom: 0; width: 20px; background: linear-gradient(to right, transparent, rgba(0,0,0,0.05)); pointer-events: none; z-index: 4; }
-table.dt td:first-child, table.dt th:first-child { position: sticky; left: 0; z-index: 3; background: var(--surface-solid); box-shadow: 2px 0 4px rgba(0,0,0,0.05); }
-table.dt td { padding: 6px 8px; font-size: 12.5px; min-width: 48px; }
-table.dt th { padding: 6px 8px; font-size: 10px; }
-.shift { min-width: 100%; margin-bottom: 10px; }
-.games { grid-template-columns: 1fr; }
-.game { padding: 10px 12px; }
-.sched-ta { font-size: 14px; min-height: 56px; }
-.sched-head { font-size: 13px; padding: 6px 10px; }
-.sched-tab { padding: 6px 10px; font-size: 13px; min-height: 36px; }
-.hcards { grid-template-columns: 1fr; }
-.pies { flex-direction: column; }
-.piebox { flex: 1 1 100%; }
-.kpis { gap: 8px; }
-.kpi { flex: 1 1 100%; padding: 10px 12px; }
-.kpi .vl { font-size: 20px; }
-.modal { max-width: 100%; max-height: 95vh; border-radius: 12px; }
-#bar { padding: 4px 8px calc(4px + env(safe-area-inset-bottom)); }
-.navi { min-width: 0; flex: 1; padding: 2px 3px; }
-.navi i { font-size: 20px; }
-.navi span { font-size: 10px; }
-#fab, #zoomBtn { width: 48px; height: 48px; }
-}
-@media (max-width: 380px) {
-body { font-size: 14px; padding: 8px 6px calc(var(--barH) + 8px); }
-.card { padding: 10px 8px; border-radius: 12px; }
-.vhead h3 { font-size: 16px; }
-.btn { padding: 7px 12px; font-size: 13px; }
-.inp, select.inp, textarea.inp { font-size: 15px; padding: 8px 10px; }
-}
-body.dark #pullIndicator { background: var(--surface-solid); border-color: var(--border); }
-`;
+style.textContent = `@media (max-width:768px){.tscroll{position:relative;-webkit-overflow-scrolling:touch}.tscroll::after{content:'';position:sticky;right:0;top:0;bottom:0;width:20px;background:linear-gradient(to right,transparent,rgba(0,0,0,.05));pointer-events:none;z-index:4}table.dt td:first-child,table.dt th:first-child{position:sticky;left:0;z-index:3;background:var(--surface-solid);box-shadow:2px 0 4px rgba(0,0,0,.05)}table.dt td{padding:6px 8px;font-size:12.5px;min-width:48px}table.dt th{padding:6px 8px;font-size:10px}.shift{min-width:100%;margin-bottom:10px}.games{grid-template-columns:1fr}.game{padding:10px 12px}.sched-ta{font-size:14px;min-height:56px}.sched-head{font-size:13px;padding:6px 10px}.sched-tab{padding:6px 10px;font-size:13px;min-height:36px}.hcards{grid-template-columns:1fr}.pies{flex-direction:column}.piebox{flex:1 1 100%}.kpis{gap:8px}.kpi{flex:1 1 100%;padding:10px 12px}.kpi .vl{font-size:20px}.modal{max-width:100%;max-height:95vh;border-radius:12px}#bar{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}.navi{min-width:0;flex:1;padding:2px 3px}.navi i{font-size:20px}.navi span{font-size:10px}#fab,#zoomBtn{width:48px;height:48px}}@media (max-width:380px){body{font-size:14px;padding:8px 6px calc(var(--barH) + 8px)}.card{padding:10px 8px;border-radius:12px}.vhead h3{font-size:16px}.btn{padding:7px 12px;font-size:13px}.inp,select.inp,textarea.inp{font-size:15px;padding:8px 10px}}body.dark #pullIndicator{background:var(--surface-solid);border-color:var(--border)}`;
 document.head.appendChild(style);
 }
 }
@@ -2891,14 +2286,7 @@ document.querySelectorAll('link[rel="manifest"]').forEach(l=>{
 if(l.href&&l.href.indexOf('blob:')===0){try{URL.revokeObjectURL(l.href);}catch(e){}}
 l.remove();
 });
-const man={
-id:BASE,name:'Метка — Личный кабинет',short_name:'Метка',
-description:'График, зарплата и смены команды лазертаг-арен «Метка»',
-lang:'ru',dir:'ltr',start_url:BASE,scope:BASE,
-display:'standalone',display_override:['standalone','minimal-ui'],
-orientation:'any',background_color:'#ffffff',theme_color:'#6366f1',
-categories:['business','productivity'],icons:icons
-};
+const man={id:BASE,name:'Метка — Личный кабинет',short_name:'Метка',description:'График, зарплата и смены команды лазертаг-арен «Метка»',lang:'ru',dir:'ltr',start_url:BASE,scope:BASE,display:'standalone',display_override:['standalone','minimal-ui'],orientation:'any',background_color:'#ffffff',theme_color:'#6366f1',categories:['business','productivity'],icons:icons};
 const l=document.createElement('link');l.rel='manifest';
 l.href=URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'}));
 document.head.appendChild(l);
@@ -2907,11 +2295,7 @@ setLink('apple-touch-icon',apple);
 }
 function fallback(){
 const a=drawIcon(192,false),b=drawIcon(512,false),m=drawIcon(512,true);
-install([
-{src:a,sizes:'192x192',type:'image/png',purpose:'any'},
-{src:b,sizes:'512x512',type:'image/png',purpose:'any'},
-{src:m,sizes:'512x512',type:'image/png',purpose:'maskable'}
-],a,m);
+install([{src:a,sizes:'192x192',type:'image/png',purpose:'any'},{src:b,sizes:'512x512',type:'image/png',purpose:'any'},{src:m,sizes:'512x512',type:'image/png',purpose:'maskable'}],a,m);
 }
 const probe=new Image();
 probe.onload=function(){
@@ -2921,11 +2305,7 @@ x.fillStyle='#ffffff';x.fillRect(0,0,512,512);
 const s=384,o=(512-s)/2;
 x.drawImage(probe,o,o,s,s);
 const mask=c.toDataURL('image/png');
-install([
-{src:file192,sizes:'192x192',type:'image/png',purpose:'any'},
-{src:file512,sizes:'512x512',type:'image/png',purpose:'any'},
-{src:mask,sizes:'512x512',type:'image/png',purpose:'maskable'}
-],file192,file512);
+install([{src:file192,sizes:'192x192',type:'image/png',purpose:'any'},{src:file512,sizes:'512x512',type:'image/png',purpose:'any'},{src:mask,sizes:'512x512',type:'image/png',purpose:'maskable'}],file192,file512);
 }catch(e){fallback();}
 };
 probe.onerror=fallback;
@@ -2944,25 +2324,31 @@ mclose:t=>closeModal(t.closest('.overlay')),
 salaryRefresh,graphicSave,
 mtkSave,
 mtkNote:async (t)=>{
-  const r=+t.dataset.r,c=+t.dataset.c;
+  const r=+t.dataset.r,c=+t.dataset.c,k=r+'_'+c;
   const origNote=(S.mtk.origNotes&&S.mtk.origNotes[r]&&S.mtk.origNotes[r][c])||'';
+  const ch=S.mtk.ch[k];
+  const curNote=ch&&ch.note!==undefined?ch.note:origNote;
   const ov=openModal('<h3>📝 Примечание</h3>'+
     '<label class="f"><span>Текст примечания</span>'+
-    '<textarea class="inp" id="mtkNoteText" rows="4" placeholder="Введите примечание...">'+esc(origNote)+'</textarea></label>'+
+    '<textarea class="inp" id="mtkNoteText" rows="4" placeholder="Введите примечание...">'+esc(curNote)+'</textarea></label>'+
     '<div class="mfoot"><button class="btn" data-act="mclose">Отмена</button>'+
     '<button class="btn ok" id="mtkNoteSave">💾 Сохранить</button></div>',{w:400});
   $('mtkNoteSave').onclick=async()=>{
     const newNote=$('mtkNoteText').value.trim();
-    const k=r+'_'+c;
-    if(!S.mtk.ch[k])S.mtk.ch[k]={row:r+1,col:c+1,value:S.mtk.orig[r][c]};
-    S.mtk.ch[k].note=newNote;
     const inp=document.querySelector('.mtk-input[data-r="'+r+'"][data-c="'+c+'"]');
-    if(inp){inp.title=newNote?'Примечание: '+newNote:'';inp.classList.add('dirty');}
-    const ind=document.querySelector('.mtk-note-indicator[data-r="'+r+'"][data-c="'+c+'"]');
-    if(ind)ind.textContent=newNote?'📝':'';
+    const curVal=inp?inp.value:String(S.mtk.orig?.[r]?.[c]??'');
+    _mtkMark(k,r,c,curVal,newNote);
+    if(inp){
+      inp.title=newNote?'Примечание: '+newNote:'';
+      const origStr=String(S.mtk.orig?.[r]?.[c]??'');
+      inp.classList.toggle('dirty',inp.value!==origStr);
+    }
+    const btn=document.querySelector('.mtk-note-btn[data-r="'+r+'"][data-c="'+c+'"]');
+    if(btn){
+      btn.title=newNote?'Примечание: '+newNote:'Добавить примечание';
+      btn.classList.toggle('has-note',!!newNote);
+    }
     closeModal(ov);
-    const st=$('mtkStatus');
-    if(st)st.textContent=Object.keys(S.mtk.ch).length+' изменений';
   };
 },
 mtkReload:loadMTKAdmin,catReload:loadCatAdmin,catToggle,
@@ -3015,21 +2401,16 @@ zoom:t=>{zoom=zoomClamp(+t.value);zoomApply();},
 graphic:t=>{const n=[...document.querySelectorAll('.gcell[data-inp="graphic"]')].filter(x=>x.value!==x.dataset.orig).length;const p=$('grCount');if(p){p.textContent=n+' изменений';p.className='pill'+(n?' warn':'');}t.style.background=t.value!==t.dataset.orig?'var(--acc-soft)':'';},
 mtk:t=>{
   const r=+t.dataset.r,c=+t.dataset.c,k=r+'_'+c;
-  if(t.value!==t.dataset.orig){
-    S.mtk.ch[k]={row:r+1,col:c+1,value:t.value};
-    t.classList.add('dirty');
-  } else {
-    delete S.mtk.ch[k];
-    t.classList.remove('dirty');
-  }
-  const st=$('mtkStatus');
-  if(st)st.textContent=Object.keys(S.mtk.ch).length+' изменений';
+  const origNote=(S.mtk.origNotes&&S.mtk.origNotes[r]&&S.mtk.origNotes[r][c])||'';
+  const existing=S.mtk.ch[k];
+  const curNote=existing&&existing.note!==undefined?existing.note:origNote;
+  _mtkMark(k,r,c,t.value,curNote);
+  t.classList.toggle('dirty',t.value!==t.dataset.orig);
 },
 inv:t=>{const r=+t.dataset.r,c=+t.dataset.c,k=r+'_'+c;
 if(t.value!==t.dataset.orig){S.inv.ch[k]={row:r+1,col:c+1,value:t.value};t.style.background='var(--acc-soft)';}
 else{delete S.inv.ch[k];t.style.background='';}
-const p=$('invCount');if(p){const n=Object.keys(S.inv.ch).length;p.textContent=n+' изменений';p.className='pill'+(n?' warn':'');}},
-schedDate:()=>{}
+const p=$('invCount');if(p){const n=Object.keys(S.inv.ch).length;p.textContent=n+' изменений';p.className='pill'+(n?' warn':'');}}
 };
 const CHG={
 zmonth:t=>{S.zMonth=t.value;},
@@ -3068,8 +2449,6 @@ window.addEventListener('resize',()=>{if(S.name)applyRole();});
   try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
   initZoom();
   initPWA();
-  
-  // ---- Вспомогательные функции ----
   function _clearSession() {
     localStorage.removeItem('userName');
     localStorage.removeItem('userToken');
@@ -3079,51 +2458,30 @@ window.addEventListener('resize',()=>{if(S.name)applyRole();});
     document.body.classList.add('auth');
     $('loginView').style.display = 'block';
   }
-  
-  // ---- Восстановление сессии ----
   const savedName  = localStorage.getItem('userName');
   const savedToken = localStorage.getItem('userToken');
   const savedRole  = localStorage.getItem('userRole');
-  
-  console.log('[init] savedName:', savedName, 'savedToken:', savedToken ? 'есть' : 'нет');
-  
   if (savedName && savedToken) {
     try {
       const validation = await api('validateToken', savedToken);
-      console.log('[init] validation:', validation);
-      
       if (validation && validation.valid) {
         S.name = validation.name  || savedName;
         S.role = validation.role  || savedRole || 'Сотрудник';
         if (validation.role && validation.role !== savedRole) {
           localStorage.setItem('userRole', validation.role);
         }
-        try {
-          await enterApp();
-        } catch (e) {
-          console.error('[init] Ошибка восстановления сессии:', e);
-          _clearSession();
-          _showLogin();
-        }
+        try { await enterApp(); }
+        catch (e) { _clearSession(); _showLogin(); }
       } else {
-        console.warn('[init] Токен невалиден, показываем логин');
-        _clearSession();
-        _showLogin();
+        _clearSession(); _showLogin();
       }
     } catch (e) {
-      console.error('[init] Ошибка проверки токена:', e);
-      // Сеть упала — пробуем войти по сохранённым данным
       S.name = savedName;
       S.role = savedRole || 'Сотрудник';
-      try {
-        await enterApp();
-      } catch (err) {
-        _clearSession();
-        _showLogin();
-      }
+      try { await enterApp(); }
+      catch (err) { _clearSession(); _showLogin(); }
     }
   } else {
-    console.log('[init] Нет сохранённой сессии, показываем логин');
     _showLogin();
   }
 })();
