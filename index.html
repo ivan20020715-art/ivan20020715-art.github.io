@@ -452,7 +452,6 @@ body.dark .p6-sticky,body.dark .p6-phone{background:var(--surface-solid)}
 const GAS_URL='https://script.google.com/macros/s/AKfycbwPdzRkNggOacXmxN0IaB-bwamKyHhspb5gUuIujUlGJKgJubw7tLXbw6RwTbQwsfOzow/exec';
 const FORM_URL='https://docs.google.com/forms/d/e/1FAIpQLSdo3UBSrCIRiYuuuFGDFeFzf-9I0poUsbYN85hcJIaMGa_V-Q/viewform';
 async function api(action,...args){
-if(action==='updateZarplataOnly') return api('runFromWebApp',...args);
 let r;
 try{
 r = await fetch(GAS_URL,{
@@ -465,9 +464,43 @@ catch(e){ throw new Error('Нет связи с сервером.'); }
 if(!r.ok) throw new Error('Сеть: HTTP '+r.status);
 const text = await r.text();
 let j; try{ j=JSON.parse(text); } catch(e){ throw new Error('Сервер вернул не JSON.'); }
-if(j&&j.success===false) throw new Error(j.error||'Ошибка сервера');
+if(j&&j.success===false){
+const message=j.error||'Ошибка сервера';
+if(/Сессия недействительна|сессия отозвана/i.test(message)){
+localStorage.removeItem('userName');localStorage.removeItem('userToken');localStorage.removeItem('userRole');
+setTimeout(()=>location.reload(),0);
+}
+throw new Error(message);
+}
 return j&&j.data!==undefined?j.data:j;
 }
+async function flushPendingTokenRevocations(){
+try{
+const pending=JSON.parse(localStorage.getItem('pendingTokenRevocations')||'[]');
+if(!Array.isArray(pending)||!pending.length)return;
+const keep=[];
+for(const token of pending){
+try{
+const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'logoutToken',args:[token],token:token})});
+const j=await r.json();
+if(!r.ok||!j||j.success===false)keep.push(token);
+}catch(e){keep.push(token);}
+}
+if(keep.length)localStorage.setItem('pendingTokenRevocations',JSON.stringify([...new Set(keep)]));
+else localStorage.removeItem('pendingTokenRevocations');
+}catch(e){}
+}
+function queueTokenRevocation(token){
+if(!token)return;
+try{const p=JSON.parse(localStorage.getItem('pendingTokenRevocations')||'[]');p.push(token);localStorage.setItem('pendingTokenRevocations',JSON.stringify([...new Set(p)]));}catch(e){localStorage.setItem('pendingTokenRevocations',JSON.stringify([token]));}
+}
+function safeDriveImageUrl(raw){
+try{const u=new URL(String(raw||''));if(u.protocol!=='https:'||u.hostname!=='drive.google.com'||u.pathname!=='/thumbnail')return'';const id=u.searchParams.get('id')||'';const sz=u.searchParams.get('sz')||'';if(!/^[A-Za-z0-9_-]{10,}$/.test(id)||!/^w[0-9]{2,4}$/.test(sz))return'';return u.toString();}catch(e){return'';}
+}
+// Синхронизируем явный выход между вкладками одного браузерного профиля.
+window.addEventListener('storage',e=>{
+if(e.key==='userToken'&&e.newValue!==e.oldValue)location.reload();
+});
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>Number(n||0).toLocaleString('ru-RU');
@@ -560,7 +593,7 @@ const PART_TITLES={1:'💰 Зарплата',2:'📅 График',3:'📊 Ме�
 function applyTheme(t){document.body.classList.toggle('dark',t==='dark');$('themeBtn').textContent=t==='dark'?'☀️':'🌙';localStorage.setItem('theme',t);}
 function applyPalette(k){k=String(k||'indigo').toLowerCase();PALETTES.forEach(p=>document.body.classList.remove('pal-'+p.k));if(k!=='indigo')document.body.classList.add('pal-'+k);S.user.palette=k;}
 function applyFont(k){['serif','mono','rounded','condensed'].forEach(x=>document.body.classList.remove('font-'+x));if(k&&k!=='default')document.body.classList.add('font-'+k);S.user.font=k||'default';}
-function applyBg(url){if(url){document.body.style.setProperty('--user-bg','url("'+url+'")');document.body.classList.add('has-bg');}else{document.body.style.removeProperty('--user-bg');document.body.classList.remove('has-bg');}S.user.bg=url||'';}
+function applyBg(url){const safe=safeDriveImageUrl(url);if(safe){document.body.style.setProperty('--user-bg','url("'+safe+'")');document.body.classList.add('has-bg');}else{document.body.style.removeProperty('--user-bg');document.body.classList.remove('has-bg');}S.user.bg=safe;}
 function setAvatar(el,name,url){if(!el)return;const init=(name||'?').trim().charAt(0).toUpperCase();
 if(url){el.innerHTML='';const img=document.createElement('img');img.alt='';img.src=url;img.onerror=()=>{el.textContent=init;};el.appendChild(img);}else el.textContent=init;}
 async function loadUserPrefs(){
@@ -638,19 +671,21 @@ $('fab').style.display=(mgr||window.innerWidth>768)?'none':'';
 function showUpd(t){const el=$('updInd');el.textContent=t;el.style.display='inline-flex';}
 function hideUpdSoon(t){const el=$('updInd');el.textContent=t;setTimeout(()=>el.style.display='none',3000);}
 async function doLogout(){
-const token = localStorage.getItem('userToken');
-try {
-if (token) {
-await api('logoutToken', token);
-}
-} catch(e) {
-console.warn('Ошибка удаления токена:', e);
-}
+const token=localStorage.getItem('userToken');
+// На этом устройстве вход закрываем немедленно; серверный отзыв повторяем при восстановлении сети.
 localStorage.removeItem('userName');
 localStorage.removeItem('userToken');
 localStorage.removeItem('userRole');
+if(token){
+try{
+const r=await fetch(GAS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'logoutToken',args:[token],token:token})});
+const j=await r.json();
+if(!r.ok||!j||j.success===false)queueTokenRevocation(token);
+}catch(e){queueTokenRevocation(token);}
+}
 location.reload();
 }
+
 async function loadAllData(){
 if(!S.name)return;
 try{const d=await api('getCurrentData',S.name);S.parts=d||{};S.tried={};}catch(e){S.parts={};}
@@ -1857,7 +1892,7 @@ let h='<div style="text-align:center;margin-bottom:14px"><div class="avatar" id=
 '<input type="file" id="avFile" accept="image/*" style="display:none"><input type="file" id="bgFile" accept="image/*" style="display:none">'+
 '<div class="row" style="justify-content:center"><button class="btn sm pri" data-act="avPick" id="avBtn">📷 Загрузить фото</button>'+
 (S.user.avatar?'<button class="btn sm" data-act="avRemove" id="avRm">Удалить</button>':'')+'</div><div class="small mut" style="margin-top:4px">JPG/PNG/WEBP/GIF, до 4 МБ</div></div>';
-h+='<div class="sect"><b class="tt">🖼️ Фон кабинета</b><div id="bgPrev" style="height:74px;border-radius:8px;border:1px solid var(--border);background:var(--surface2) center/cover;'+(S.user.bg?'background-image:url(\''+S.user.bg+'\')':'')+';margin-bottom:8px"></div>'+
+h+='<div class="sect"><b class="tt">🖼️ Фон кабинета</b><div id="bgPrev" style="height:74px;border-radius:8px;border:1px solid var(--border);background:var(--surface2) center/cover;margin-bottom:8px"></div>'+
 '<div class="row"><button class="btn sm" data-act="bgPick" id="bgBtn">🖼️ Загрузить фон</button>'+(S.user.bg?'<button class="btn sm" data-act="bgRemove" id="bgRm">Удалить</button>':'')+'<span class="small mut">до 8 МБ</span></div></div>';
 h+='<div class="sect"><b class="tt">🎨 Палитра</b><div class="pgrid">'+PALETTES.map(x=>'<button class="ptile'+(S.user.palette===x.k?' on':'')+'" data-act="palSet" data-k="'+x.k+'"><div class="pv" style="background:linear-gradient(135deg,'+x.a+' 50%,'+x.b+' 50%)"></div><div class="pn">'+x.n+'</div></button>').join('')+'</div></div>';
 h+='<div class="sect"><b class="tt">✍️ Стиль текста</b><div class="fgrid">'+FONTS.map(f=>'<button class="ftile'+(S.user.font===f.k?' on':'')+'" data-act="fontSet" data-k="'+f.k+'"><b>'+f.n+'</b><small>'+f.h+'</small></button>').join('')+'</div></div>';
@@ -1868,6 +1903,7 @@ h+='<form id="profForm"><label class="f"><span>Логин</span><input class="in
 '<label class="f"><span>Ближайшая площадка</span><select class="inp" id="pfPlace">'+PLACES.map(x=>'<option'+(p.place===x?' selected':'')+'>'+x+'</option>').join('')+'</select></label>'+
 '<div class="err" id="pfErr" style="display:none"></div><button type="submit" class="btn ok" style="width:100%" id="pfBtn">💾 Сохранить изменения</button></form>';
 $('profBody').innerHTML=h;
+const bgPreview=$('bgPrev');if(bgPreview){const safeBg=safeDriveImageUrl(S.user.bg);bgPreview.style.backgroundImage=safeBg?'url("'+safeBg+'")':'';}
 setAvatar($('profAv'),p.name||S.name,S.user.avatar);
 $('avFile').addEventListener('change',e=>uploadImage(e,'avatar'));
 $('bgFile').addEventListener('change',e=>uploadImage(e,'bg'));
@@ -1900,7 +1936,7 @@ if(r&&r.success){
 ok(kind==='avatar'?'Аватар обновлён':'Фон обновлён');
 if(kind==='avatar'){S.user.avatar=r.url;setAvatar($('profAv'),S.name,r.url);setAvatar($('barAvatar'),S.name,r.url);
 if(!$('avRm')){const b=document.createElement('button');b.className='btn sm';b.id='avRm';b.dataset.act='avRemove';b.textContent='Удалить';btn.parentNode.appendChild(b);}}
-else{S.user.bg=r.url;applyBg(r.url);const pv=$('bgPrev');if(pv)pv.style.backgroundImage='url("'+r.url+'")';
+else{S.user.bg=r.url;applyBg(r.url);const pv=$('bgPrev');if(pv){const safe=safeDriveImageUrl(r.url);pv.style.backgroundImage=safe?'url("'+safe+'")':'';}
 if(!$('bgRm')){const b=document.createElement('button');b.className='btn sm';b.id='bgRm';b.dataset.act='bgRemove';b.textContent='Удалить';btn.parentNode.appendChild(b);}}
 }else bad(r&&r.message||'Ошибка загрузки');
 }catch(ex){bad(ex.message);}
@@ -2449,41 +2485,43 @@ window.addEventListener('resize',()=>{if(S.name)applyRole();});
   try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
   initZoom();
   initPWA();
-  function _clearSession() {
-    localStorage.removeItem('userName');
-    localStorage.removeItem('userToken');
-    localStorage.removeItem('userRole');
+  function _clearSession(){localStorage.removeItem('userName');localStorage.removeItem('userToken');localStorage.removeItem('userRole');}
+  function _showLogin(){
+    document.body.classList.add('auth');$('loginView').style.display='block';
+    const inputs=[$('loginInput'),$('passwordInput')];inputs.forEach(x=>{if(x&&x.parentElement)x.parentElement.style.display='';});
+    $('loginBtn').style.display='';const rec=$('sessionRecovery');if(rec)rec.remove();
+    $('loginError').style.display='none';
   }
-  function _showLogin() {
-    document.body.classList.add('auth');
-    $('loginView').style.display = 'block';
+  function _showSessionUnavailable(message){
+    document.body.classList.add('auth');$('loginView').style.display='block';
+    [$('loginInput'),$('passwordInput')].forEach(x=>{if(x&&x.parentElement)x.parentElement.style.display='none';});
+    $('loginBtn').style.display='none';$('loginError').style.display='none';
+    let rec=$('sessionRecovery');if(!rec){rec=document.createElement('div');rec.id='sessionRecovery';rec.className='sect';$('loginView').appendChild(rec);}
+    rec.innerHTML='<div class="err" style="display:block">'+esc(message||'Не удалось проверить сохранённую сессию. Проверьте соединение.')+'</div><button class="btn pri" id="retrySessionBtn" style="width:100%;margin-top:8px">↻ Повторить проверку</button>';
+    $('retrySessionBtn').onclick=()=>_resumeSavedSession();
   }
-  const savedName  = localStorage.getItem('userName');
-  const savedToken = localStorage.getItem('userToken');
-  const savedRole  = localStorage.getItem('userRole');
-  if (savedName && savedToken) {
-    try {
-      const validation = await api('validateToken', savedToken);
-      if (validation && validation.valid) {
-        S.name = validation.name  || savedName;
-        S.role = validation.role  || savedRole || 'Сотрудник';
-        if (validation.role && validation.role !== savedRole) {
-          localStorage.setItem('userRole', validation.role);
-        }
-        try { await enterApp(); }
-        catch (e) { _clearSession(); _showLogin(); }
-      } else {
-        _clearSession(); _showLogin();
+  async function _resumeSavedSession(){
+    const token=localStorage.getItem('userToken'),savedName=localStorage.getItem('userName'),savedRole=localStorage.getItem('userRole');
+    if(!token||!savedName){_clearSession();_showLogin();return;}
+    const btn=$('retrySessionBtn');if(btn){btn.disabled=true;btn.textContent='Проверяем…';}
+    try{
+      const validation=await api('validateToken',token);
+      if(validation&&validation.valid){
+        S.name=validation.name||savedName;S.role=validation.role||savedRole||'Сотрудник';
+        localStorage.setItem('userName',S.name);localStorage.setItem('userRole',S.role);
+        const rec=$('sessionRecovery');if(rec)rec.remove();
+        await enterApp();
+      }else{
+        _clearSession();_showLogin();
+        $('loginError').textContent='Сессия завершена. Войдите снова.';$('loginError').style.display='block';
       }
-    } catch (e) {
-      S.name = savedName;
-      S.role = savedRole || 'Сотрудник';
-      try { await enterApp(); }
-      catch (err) { _clearSession(); _showLogin(); }
-    }
-  } else {
-    _showLogin();
+    }catch(e){_showSessionUnavailable('Сервер временно недоступен. Сохранённая сессия не удалена — повторите проверку, пароль вводить не нужно.');}
   }
+  // Отправляем отложенные отзывы после офлайн-выходов; ошибки не мешают восстановлению текущей сессии.
+  await flushPendingTokenRevocations();
+  const savedToken=localStorage.getItem('userToken');
+  if(savedToken){await _resumeSavedSession();}
+  else {_showLogin();}
 })();
 </script>
 </body>
