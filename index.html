@@ -559,30 +559,40 @@ function cellNorm(c){if(typeof c!=='object'||c===null)c={value:c};return{value:c
 // Выбирает читаемый цвет текста для фактического фона ячейки.
 // На любых цветных фонах используется чисто чёрный текст по запросу пользователя.
 function readableCellText(bg,preferred){
-  // Белый/пустой фон из Google Sheets не должен считаться реальным
-  // фоном в тёмной теме: сайт рисует здесь собственную поверхность.
-  // Поэтому для таких ячеек используем цвет текущей темы.
-  if(!bg||String(bg).trim().toLowerCase()==='transparent')return 'var(--tx)';
+  // Цвет шрифта из Google Sheets не является источником истины:
+  // при пустом/белом фоне видимая поверхность задаётся темой сайта.
+  const darkTheme=document.body.classList.contains('dark');
+  const themeText=darkTheme?'#ffffff':'#111827';
+  if(!bg)return themeText;
   const value=String(bg).trim().toLowerCase();
-  if(value==='#ffffff'||value==='#fff'||value==='white'||value==='rgb(255, 255, 255)')return 'var(--tx)';
+  if(!value||value==='transparent'||value==='white'||value==='#fff'||value==='#ffffff'||value==='rgb(255, 255, 255)'||value==='rgba(255, 255, 255, 1)')return themeText;
   let rgb=null;
   let m=value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
   if(m){
     let h=m[1];
     if(h.length===3)h=h.split('').map(x=>x+x).join('');
     rgb=[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];
-  } else {
+  }else{
     m=value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
     if(m)rgb=[+m[1],+m[2],+m[3]];
   }
-  if(!rgb)return preferred||'var(--tx)';
-  // WCAG relative luminance: dark backgrounds get white text,
-  // light/bright colored backgrounds get pure black text.
+  if(!rgb)return themeText;
   const linear=rgb.map(v=>{v=Math.max(0,Math.min(255,v))/255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
   const luminance=0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
   return luminance>0.179?'#000000':'#ffffff';
 }
-function cellStyle(c,extra){const x=cellNorm(c);let s='';if(x.bg&&x.bg!=='#ffffff'&&x.bg!=='#fff')s+='background:'+x.bg+';';const neutralBg=!x.bg||['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(x.bg).trim().toLowerCase());const textColor=neutralBg?'var(--tx)':readableCellText(x.bg,x.fc);if(textColor)s+='color:'+textColor+';';if(x.fw&&x.fw!=='normal')s+='font-weight:'+x.fw+';';if(x.fs&&x.fs!=='normal')s+='font-style:'+x.fs+';';s+='text-align:'+x.ha+';vertical-align:'+x.va+';';return s+(extra||'');}
+function cellStyle(c,extra){
+  const x=cellNorm(c),bg=String(x.bg||'').trim().toLowerCase();
+  const neutralBg=!bg||bg==='transparent'||bg==='#ffffff'||bg==='#fff'||bg==='white'||bg==='rgb(255, 255, 255)'||bg==='rgba(255, 255, 255, 1)';
+  let s='';
+  if(!neutralBg)s+='background:'+x.bg+';';
+  // !important гарантирует, что inline fontColor и CSS таблицы не перебьют контраст.
+  s+='color:'+readableCellText(neutralBg?'':x.bg)+' !important;';
+  if(x.fw&&x.fw!=='normal')s+='font-weight:'+x.fw+';';
+  if(x.fs&&x.fs!=='normal')s+='font-style:'+x.fs+';';
+  s+='text-align:'+x.ha+';vertical-align:'+x.va+';';
+  return s+(extra||'');
+}
 function renderCellsTable(rows,opts={}){
 if(!rows||!rows.length)return'<div class="empty">Нет данных</div>';
 let h='<div class="tscroll"><table class="dt">';
@@ -917,12 +927,12 @@ function renderMTKEmployeesTable(emp) {
       const fc = (fcs[r] || [])[c] || '';
       const note = (notes[r] || [])[c] || '';
       const isEmpty = (v === '' || v === null || v === undefined);
-      t += '<td class="mtk-cell" style="' + (bg && bg !== '#ffffff' ? 'background:' + bg + ';' : '') + (bg ? 'color:' + readableCellText(bg,fc) + '!important;' : (fc ? 'color:' + fc + ';' : '')) + '"' + (note ? ' title="' + esc(note) + '"' : '') + '>' + (isEmpty ? '' : esc(fmtCellDate(String(v)))) + '</td>';
+      t += '<td class="mtk-cell" style="' + (bg && !['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(bg).trim().toLowerCase()) ? 'background:' + bg + ';' : '') + 'color:' + readableCellText(bg) + '!important;' + '"' + (note ? ' title="' + esc(note) + '"' : '') + '>' + (isEmpty ? '' : esc(fmtCellDate(String(v)))) + '</td>';
     }
     const totalVal = vals[r][12] || '';
     const totalBg = (bgs[r] || [])[12] || '';
     const totalFc = (fcs[r] || [])[12] || '';
-    t += '<td class="mtk-total-cell" style="' + (totalBg && totalBg !== '#ffffff' ? 'background:' + totalBg + ';' : '') + (totalBg ? 'color:' + readableCellText(totalBg,totalFc) + '!important;' : (totalFc ? 'color:' + totalFc + ';' : '')) + '"><b>' + esc(fmtCellDate(String(totalVal))) + '</b></td>';
+    t += '<td class="mtk-total-cell" style="' + (totalBg && !['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(totalBg).trim().toLowerCase()) ? 'background:' + totalBg + ';' : '') + 'color:' + readableCellText(totalBg) + '!important;' + '"><b>' + esc(fmtCellDate(String(totalVal))) + '</b></td>';
     t += '</tr>';
   }
   t += '</tbody></table></div>';
@@ -963,8 +973,8 @@ async function loadMTKAdmin(){
         const isHeader=r<2;
         const isNameCol=c===0;
         const ro=isHeader||(isNameCol&&r>=2);
-        const st=(bg&&bg!=='#ffffff'?'background:'+bg+';':'')+
-                 (bg?'color:'+readableCellText(bg,fc)+';':(fc&&fc!=='#000000'?'color:'+fc+';':''))+
+        const st=(bg&&!['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(bg).trim().toLowerCase())?'background:'+bg+';':'')+
+                 'color:'+readableCellText(bg)+' !important;'+
                  (fw&&fw!=='normal'?'font-weight:'+fw+';':'')+
                  (isNameCol?'text-align:left;min-width:120px;':'text-align:center;')+
                  (r===0?'font-size:14px;':'');
@@ -1102,7 +1112,7 @@ function renderPart6(body){
     for(let c=2;c<16;c++){
       const cell=cellNorm(rows[0][c]);
       const textColor=getContrastColor(cell.bg);
-      h+='<td style="background:'+cell.bg+';color:'+textColor+'">'+esc(String(cell.value))+'</td>';
+      h+='<td style="'+(cell.bg&&!['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(cell.bg).trim().toLowerCase())?'background:'+cell.bg+';':'')+'color:'+textColor+' !important;">'+esc(String(cell.value))+'</td>';
     }
     h+='</tr>';
   }
@@ -1113,7 +1123,7 @@ function renderPart6(body){
     for(let c=2;c<16;c++){
       const cell=cellNorm(rows[r][c]);
       const textColor=getContrastColor(cell.bg);
-      h+='<td style="background:'+cell.bg+';color:'+textColor+';white-space:nowrap;min-width:70px">'+esc(String(cell.value))+'</td>';
+      h+='<td style="'+(cell.bg&&!['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(cell.bg).trim().toLowerCase())?'background:'+cell.bg+';':'')+'color:'+textColor+' !important;white-space:nowrap;min-width:70px">'+esc(String(cell.value))+'</td>';
     }
     h+='</tr>';
   }
@@ -1405,7 +1415,7 @@ let h='<h3>👤 '+esc(name)+'</h3><div class="tscroll" style="max-height:70vh"><
 H.headers.map((x,i)=>'<th'+(i<2?' style="position:sticky;left:'+(i===0?0:110)+'px;z-index:8;background:var(--surface2)"':'')+'>'+esc(x.text)+'</th>').join('')+'</tr></thead><tbody>';
 b.forEach(r=>{h+='<tr>'+H.headers.map((_,i)=>{
 const c=r[i]||{text:'',bg:'',color:''};
-let st=(c.bg&&c.bg!=='#ffffff'?'background:'+c.bg+';':'')+(c.bg?'color:'+readableCellText(c.bg,c.color)+';':(c.color&&c.color!=='#000000'?'color:'+c.color+';':''))+'white-space:pre-wrap;';
+let st=(c.bg&&c.bg!=='#ffffff'?'background:'+c.bg+';':'')+'color:'+readableCellText(c.bg)+' !important;'+'white-space:pre-wrap;';
 if(i===0)st+='position:sticky;left:0;background:var(--surface-solid);font-weight:700;min-width:110px;';
 if(i===1)st+='position:sticky;left:110px;background:var(--surface-solid);min-width:80px;';
 return'<td style="'+st+'">'+esc(c.text)+'</td>';}).join('')+'</tr>';});
@@ -1434,7 +1444,7 @@ else{
 const pl=(b.places[ci-2]||'').toLowerCase();
 if(!H.place||pl===H.place.toLowerCase())c=b[r][ci]||c;
 }
-let st=(c.bg&&c.bg!=='#ffffff'?'background:'+c.bg+';':'')+(c.bg?'color:'+readableCellText(c.bg,c.color)+';':(c.color&&c.color!=='#000000'?'color:'+c.color+';':''))+'white-space:pre-wrap;min-width:56px;';
+let st=(c.bg&&c.bg!=='#ffffff'?'background:'+c.bg+';':'')+'color:'+readableCellText(c.bg)+' !important;'+'white-space:pre-wrap;min-width:56px;';
 if(ci===0)st+='position:sticky;left:0;background:var(--surface-solid);font-weight:700;min-width:110px;max-width:130px;z-index:6;';
 if(ci===1)st+='position:sticky;left:110px;background:var(--surface-solid);min-width:80px;z-index:6;border-right:2px solid var(--border);';
 if(r===b.length-1)st+='border-bottom:2px solid var(--border);';
@@ -1855,7 +1865,7 @@ const k=r+'_'+c;if(skip[k])continue;
 const ow=owner[k];const cs=ow&&ow.cs>1?' colspan="'+ow.cs+'"':'';const rs=ow&&ow.rs>1?' rowspan="'+ow.rs+'"':'';
 const v=String(vals[r][c]??'');const bg=(bgs[r]||[])[c]||'';const fc=(fcs[r]||[])[c]||'';const fw=(fws[r]||[])[c]||'';
 const label=c===0||c===5||c===10;
-const st=(bg&&bg!=='#ffffff'?'background:'+bg+';':'')+(bg?'color:'+readableCellText(bg,fc)+';':(fc&&fc!=='#000000'?'color:'+fc+';':''))+(fw&&fw!=='normal'?'font-weight:'+fw+';':'')+(label?'text-align:left;min-width:130px;':'min-width:56px;');
+const st=(bg&&!['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(bg).trim().toLowerCase())?'background:'+bg+';':'')+'color:'+readableCellText(bg)+' !important;'+(fw&&fw!=='normal'?'font-weight:'+fw+';':'')+(label?'text-align:left;min-width:130px;':'min-width:56px;');
 if(hdr[r])h+='<td'+cs+rs+' style="'+st+'white-space:nowrap;font-weight:700;">'+esc(fmtCellDate(v))+'</td>';
 else h+='<td'+cs+rs+' style="'+st+'padding:2px"><input class="gcell" style="text-align:'+(label?'left':'center')+'" data-inp="inv" data-r="'+r+'" data-c="'+c+'" data-orig="'+esc(v)+'" value="'+esc(v)+'"></td>';
 }
