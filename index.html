@@ -557,8 +557,7 @@ $('cfYes').onclick=()=>{closeModal();onYes();};
 }
 function cellNorm(c){if(typeof c!=='object'||c===null)c={value:c};return{value:c.value??'',bg:c.bg||'',fc:c.fontColor||'',fw:c.fontWeight||'',fs:c.fontStyle||'',fz:c.fontSize||'',ha:c.hAlign||'center',va:c.vAlign||'middle'};}
 // Выбирает читаемый цвет текста для фактического фона ячейки.
-// Для светлых фонов (например, жёлтого) используется тёмный текст,
-// для тёмных (зелёного, синего, красного) — белый.
+// На любых цветных фонах используется чисто чёрный текст по запросу пользователя.
 function readableCellText(bg,preferred){
   if(!bg||String(bg).toLowerCase()==='transparent')return preferred||'var(--tx)';
   const value=String(bg).trim().toLowerCase();
@@ -566,10 +565,7 @@ function readableCellText(bg,preferred){
   let m=value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
   if(m){let h=m[1];if(h.length===3)h=h.split('').map(x=>x+x).join('');rgb=[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
   else if((m=value.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/)))rgb=[+m[1],+m[2],+m[3]];
-  if(!rgb)return preferred||'#111827';
-  const linear=rgb.map(v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);});
-  const luminance=.2126*linear[0]+.7152*linear[1]+.0722*linear[2];
-  return luminance>0.179?'#111827':'#ffffff';
+  return '#000000';
 }
 function cellStyle(c,extra){const x=cellNorm(c);let s='';if(x.bg&&x.bg!=='#ffffff'&&x.bg!=='#fff')s+='background:'+x.bg+';';const textColor=x.bg?readableCellText(x.bg,x.fc):x.fc;if(textColor)s+='color:'+textColor+';';if(x.fw&&x.fw!=='normal')s+='font-weight:'+x.fw+';';if(x.fs&&x.fs!=='normal')s+='font-style:'+x.fs+';';s+='text-align:'+x.ha+';vertical-align:'+x.va+';';return s+(extra||'');}
 function renderCellsTable(rows,opts={}){
@@ -906,12 +902,12 @@ function renderMTKEmployeesTable(emp) {
       const fc = (fcs[r] || [])[c] || '';
       const note = (notes[r] || [])[c] || '';
       const isEmpty = (v === '' || v === null || v === undefined);
-      t += '<td class="mtk-cell" style="' + (bg && bg !== '#ffffff' ? 'background:' + bg + ';' : '') + (fc && fc !== '#000000' ? 'color:' + fc + ';' : '') + '"' + (note ? ' title="' + esc(note) + '"' : '') + '>' + (isEmpty ? '' : esc(fmtCellDate(String(v)))) + '</td>';
+      t += '<td class="mtk-cell" style="' + (bg && bg !== '#ffffff' ? 'background:' + bg + ';' : '') + (bg ? 'color:#000000!important;' : (fc ? 'color:' + fc + ';' : '')) + '"' + (note ? ' title="' + esc(note) + '"' : '') + '>' + (isEmpty ? '' : esc(fmtCellDate(String(v)))) + '</td>';
     }
     const totalVal = vals[r][12] || '';
     const totalBg = (bgs[r] || [])[12] || '';
     const totalFc = (fcs[r] || [])[12] || '';
-    t += '<td class="mtk-total-cell" style="' + (totalBg && totalBg !== '#ffffff' ? 'background:' + totalBg + ';' : '') + (totalFc && totalFc !== '#000000' ? 'color:' + totalFc + ';' : '') + '"><b>' + esc(fmtCellDate(String(totalVal))) + '</b></td>';
+    t += '<td class="mtk-total-cell" style="' + (totalBg && totalBg !== '#ffffff' ? 'background:' + totalBg + ';' : '') + (totalBg ? 'color:#000000!important;' : (totalFc ? 'color:' + totalFc + ';' : '')) + '"><b>' + esc(fmtCellDate(String(totalVal))) + '</b></td>';
     t += '</tr>';
   }
   t += '</tbody></table></div>';
