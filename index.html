@@ -559,8 +559,12 @@ function cellNorm(c){if(typeof c!=='object'||c===null)c={value:c};return{value:c
 // Выбирает читаемый цвет текста для фактического фона ячейки.
 // На любых цветных фонах используется чисто чёрный текст по запросу пользователя.
 function readableCellText(bg,preferred){
-  if(!bg||String(bg).toLowerCase()==='transparent')return preferred||'var(--tx)';
+  // Белый/пустой фон из Google Sheets не должен считаться реальным
+  // фоном в тёмной теме: сайт рисует здесь собственную поверхность.
+  // Поэтому для таких ячеек используем цвет текущей темы.
+  if(!bg||String(bg).trim().toLowerCase()==='transparent')return 'var(--tx)';
   const value=String(bg).trim().toLowerCase();
+  if(value==='#ffffff'||value==='#fff'||value==='white'||value==='rgb(255, 255, 255)')return 'var(--tx)';
   let rgb=null;
   let m=value.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
   if(m){
@@ -578,7 +582,7 @@ function readableCellText(bg,preferred){
   const luminance=0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
   return luminance>0.179?'#000000':'#ffffff';
 }
-function cellStyle(c,extra){const x=cellNorm(c);let s='';if(x.bg&&x.bg!=='#ffffff'&&x.bg!=='#fff')s+='background:'+x.bg+';';const textColor=x.bg?readableCellText(x.bg,x.fc):x.fc;if(textColor)s+='color:'+textColor+';';if(x.fw&&x.fw!=='normal')s+='font-weight:'+x.fw+';';if(x.fs&&x.fs!=='normal')s+='font-style:'+x.fs+';';s+='text-align:'+x.ha+';vertical-align:'+x.va+';';return s+(extra||'');}
+function cellStyle(c,extra){const x=cellNorm(c);let s='';if(x.bg&&x.bg!=='#ffffff'&&x.bg!=='#fff')s+='background:'+x.bg+';';const neutralBg=!x.bg||['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(x.bg).trim().toLowerCase());const textColor=neutralBg?'var(--tx)':readableCellText(x.bg,x.fc);if(textColor)s+='color:'+textColor+';';if(x.fw&&x.fw!=='normal')s+='font-weight:'+x.fw+';';if(x.fs&&x.fs!=='normal')s+='font-style:'+x.fs+';';s+='text-align:'+x.ha+';vertical-align:'+x.va+';';return s+(extra||'');}
 function renderCellsTable(rows,opts={}){
 if(!rows||!rows.length)return'<div class="empty">Нет данных</div>';
 let h='<div class="tscroll"><table class="dt">';
