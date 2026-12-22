@@ -369,16 +369,20 @@ body.dark .mtk-readonly{background:#1e293b;color:#e2e8f0}
 .mtk-user-table .mtk-total-cell,.mtk-employees-table .mtk-total-cell{font-weight:800;color:var(--acc);min-width:80px}
 body.dark .mtk-user-table td,body.dark .mtk-employees-table td{border-color:rgba(148,163,184,.2)}
 body.dark .mtk-user-table th,body.dark .mtk-employees-table th{border-color:rgba(148,163,184,.3)}
-/* Google Calendar-подобный календарь предпочтений */
+/* Google Calendar-подобный календарь предпочтений: цвета площадок и временная сетка */
 .game-pref-section{margin-top:24px;padding-top:20px;border-top:1px solid var(--border-sub)}
-.game-pref-topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.game-pref-topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}
 .game-pref-topbar h4{margin:0;font-size:19px;font-weight:750;letter-spacing:-.3px}
-.game-pref-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.game-pref-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
 .game-pref-toolbar .btn{min-height:36px}
-.game-pref-month-title{min-width:190px;text-align:center;font-size:19px;font-weight:700;text-transform:capitalize}
-.game-pref-balance{margin:0 0 14px;display:inline-flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.game-pref-month-title{min-width:190px;text-align:center;font-size:18px;font-weight:750;text-transform:capitalize}
+.game-pref-toolbar .btn.pri{box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.game-pref-balance{margin:0 0 10px;display:inline-flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.game-pref-legend{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:0 0 12px;color:var(--mut);font-size:11px}
+.game-pref-legend-item{display:inline-flex;gap:5px;align-items:center}
+.game-pref-legend-dot{width:9px;height:9px;border-radius:3px;display:inline-block;background:var(--gp-place-color)}
 .game-pref-shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
-.game-pref-sidebar{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px;position:sticky;top:12px}
+.game-pref-sidebar{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:13px;position:sticky;top:12px}
 .game-pref-mini-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:6px}
 .game-pref-mini-title{font-size:14px;font-weight:750;text-transform:capitalize}
 .game-pref-mini-nav{display:flex;gap:3px}
@@ -393,31 +397,57 @@ body.dark .mtk-user-table th,body.dark .mtk-employees-table th{border-color:rgba
 .game-pref-mini-day.has-events:after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--ok)}
 .game-pref-mini-day.selected.has-events:after{background:white}
 .game-pref-mini-hint{margin-top:12px;padding-top:10px;border-top:1px solid var(--border-sub);font-size:11px;line-height:1.55;color:var(--mut)}
-.game-pref-main{min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.game-pref-main{min-width:0;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
+.game-pref-month-view{display:block}
 .game-pref-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--border)}
 .game-pref-weekday{text-align:center;padding:10px 4px;color:var(--mut);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.3px}
 .game-pref-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
 .game-pref-day-cell{min-width:0;min-height:125px;border-right:1px solid var(--border-sub);border-bottom:1px solid var(--border-sub);padding:5px;background:var(--surface);transition:background .15s}
 .game-pref-day-cell:nth-child(7n){border-right:0}
-.game-pref-day-cell.other-month{background:var(--surface2);opacity:.68}
+.game-pref-day-cell.other-month{background:var(--surface2);opacity:.72}
 .game-pref-day-cell.selected-day{background:var(--acc-soft)}
 .game-pref-day-num{width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:12px;font-weight:650;cursor:pointer;margin-bottom:4px}
 .game-pref-day-num:hover{background:var(--surface2)}
 .game-pref-day-num.today{background:var(--acc);color:#fff}
-.game-pref-day-events{display:flex;flex-direction:column;gap:5px}
-.game-pref-event{border:1px solid var(--border-sub);border-left:3px solid var(--acc);background:var(--surface2);border-radius:7px;padding:5px 5px 4px;min-width:0}
-.game-pref-event.locked{border-left-color:#9ca3af;background:rgba(148,163,184,.10)}
+.game-pref-day-events{display:flex;flex-direction:column;gap:4px}
+.game-pref-event{border:1px solid var(--border-sub);border-left:3px solid var(--gp-place-color,var(--acc));background:var(--gp-place-bg,var(--surface2));border-radius:6px;padding:5px 5px 4px;min-width:0}
+.game-pref-event.locked{opacity:.68}
 .game-pref-event-main{display:block;width:100%;border:0;background:transparent;color:var(--tx);text-align:left;padding:0;cursor:pointer;font:inherit;min-width:0}
-.game-pref-event-title{font-size:11px;font-weight:750;line-height:1.3;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.game-pref-event-meta{font-size:10px;color:var(--mut);line-height:1.3;margin-top:2px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-pref-event-title{font-size:11px;font-weight:750;line-height:1.3;display:block;overflow-wrap:anywhere}
+.game-pref-event-meta{font-size:10px;color:var(--mut);line-height:1.3;margin-top:2px;display:block;overflow-wrap:anywhere}
 .game-pref-event-status{font-size:9px;color:var(--mut);font-weight:700;margin-top:3px;display:block}
 .game-pref-event-actions{display:flex;gap:3px;margin-top:5px}
 .game-pref-event-actions .btn{min-width:0;flex:1;padding:3px 4px;min-height:23px;border-radius:5px;font-size:10px;line-height:1}
-.game-pref-event-actions .btn:disabled,.game-pref-event-actions .btn[disabled]{background:rgba(148,163,184,.13)!important;color:#9ca3af!important;border-color:rgba(148,163,184,.25)!important;opacity:.62;cursor:not-allowed;box-shadow:none}
+.game-pref-event-actions .btn:disabled,.game-pref-event-actions .btn[disabled]{background:rgba(148,163,184,.13)!important;color:#9ca3af!important;border-color:rgba(148,163,184,.25)!important;opacity:.72;cursor:not-allowed;box-shadow:none}
 .game-pref-event-actions .btn.on-like{background:rgba(16,185,129,.15);border-color:var(--ok);color:var(--ok)}
 .game-pref-event-actions .btn.on-dislike{background:rgba(239,68,68,.12);border-color:var(--bad);color:var(--bad)}
 .gp-full-label{display:none}
 .game-pref-detail .gp-full-label{display:inline}.game-pref-detail .gp-short-label{display:none}
+.game-pref-timeline-view{display:none}
+.gp-time-scroll{overflow:auto;max-height:760px;overscroll-behavior:contain}
+.gp-time-container{min-width:100%;background:var(--surface)}
+.gp-time-header,.gp-time-body{display:grid;grid-template-columns:56px minmax(0,1fr)}
+.gp-time-header{position:sticky;top:0;z-index:4;background:var(--surface-solid);border-bottom:1px solid var(--border)}
+.gp-time-header-days{display:grid;gap:0}
+.gp-time-header-day{border-left:1px solid var(--border-sub);padding:8px 5px;text-align:center;min-height:55px;color:var(--tx2);font-size:11px;font-weight:750}
+.gp-time-header-day button{border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;border-radius:7px;padding:3px 7px}
+.gp-time-header-day button:hover{background:var(--acc-soft)}
+.gp-time-header-day.today button{background:var(--acc);color:white}
+.gp-time-header-day .gp-time-count{display:block;color:var(--mut);font-size:9px;font-weight:500;margin-top:2px}
+.gp-time-gutter{background:var(--surface-solid);border-right:1px solid var(--border-sub)}
+.gp-time-axis{position:relative;background:var(--surface-solid);border-right:1px solid var(--border-sub)}
+.gp-time-axis-label{position:absolute;right:7px;transform:translateY(-7px);font-size:10px;color:var(--mut);white-space:nowrap}
+.gp-time-day-columns{display:grid;min-width:0}
+.gp-time-day-col{position:relative;min-width:0;border-right:1px solid var(--border-sub);background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 63px,var(--border-sub) 63px,var(--border-sub) 64px)}
+.gp-time-day-col:last-child{border-right:0}
+.gp-timeline-event{position:absolute;display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden;text-align:left;border:1px solid color-mix(in srgb,var(--gp-place-color) 72%,transparent);border-left:4px solid var(--gp-place-color);border-radius:6px;background:var(--gp-place-bg);color:var(--tx);padding:4px 5px;cursor:pointer;z-index:1;box-shadow:0 1px 2px rgba(15,23,42,.08)}
+.gp-timeline-event:hover{filter:brightness(.97);z-index:2}
+.gp-timeline-event.locked{opacity:.68;cursor:default}
+.gp-timeline-event .gp-event-time{font-size:9px;font-weight:800;line-height:1.1;white-space:nowrap}
+.gp-timeline-event .gp-event-title{font-size:10px;font-weight:750;line-height:1.2;overflow-wrap:anywhere}
+.gp-timeline-event .gp-event-place{font-size:9px;line-height:1.15;color:var(--mut);overflow-wrap:anywhere}
+.gp-time-untimed{display:flex;gap:4px;flex-wrap:wrap;padding:5px;border-bottom:1px dashed var(--border-sub)}
+.gp-time-untimed .game-pref-event{flex:1 1 190px}
 .game-pref-mobile-agenda{display:none}
 .game-pref-mobile-toggle{display:none}
 .game-pref-mobile-day{padding:10px 12px;border-bottom:1px solid var(--border-sub)}
@@ -425,11 +455,12 @@ body.dark .mtk-user-table th,body.dark .mtk-employees-table th{border-color:rgba
 .game-pref-mobile-dayhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:800}
 .game-pref-mobile-dayhead .mut{font-size:11px;font-weight:500}
 .game-pref-mobile-empty{color:var(--mut);font-size:12px;padding:5px 0}
-.game-pref-mobile-event{border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:10px;padding:10px;margin:7px 0;background:var(--surface2)}
-.game-pref-mobile-event.locked{border-left-color:#9ca3af;opacity:.82}
-.game-pref-mobile-event .title{font-weight:800;font-size:13px}
+.game-pref-mobile-event{border:1px solid var(--border);border-left:4px solid var(--gp-place-color,var(--acc));border-radius:9px;padding:10px;margin:7px 0;background:var(--gp-place-bg,var(--surface2))}
+.game-pref-mobile-event.locked{opacity:.7}
+.game-pref-mobile-event .title{font-weight:800;font-size:13px;color:var(--tx)}
 .game-pref-mobile-event .meta{font-size:11px;color:var(--mut);margin:4px 0 8px}
 .game-pref-mobile-event .game-pref-event-actions .btn{min-height:34px;font-size:11px}
+.game-pref-mobile-event .event-open{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;font:inherit;color:inherit;cursor:pointer}
 .game-pref-detail{padding:4px 0}
 .game-pref-detail-title{font-size:17px;font-weight:800;margin-bottom:5px}
 .game-pref-detail-meta{font-size:12px;color:var(--mut);line-height:1.6;margin-bottom:12px}
@@ -441,12 +472,14 @@ body.dark .mtk-user-table th,body.dark .mtk-employees-table th{border-color:rgba
  .game-pref-toolbar .btn{min-width:0;padding:7px 5px;font-size:11px;justify-content:center}
  .game-pref-month-title{grid-column:1/-1;grid-row:1;text-align:left;min-width:0;font-size:18px;padding:4px 0}
  .game-pref-balance{width:100%;box-sizing:border-box;justify-content:center;border-radius:10px;white-space:normal;text-align:center}
+ .game-pref-legend{gap:8px;font-size:10px}
  .game-pref-shell{display:block}
  .game-pref-mobile-toggle{display:flex;width:100%;margin-bottom:8px;justify-content:space-between;align-items:center}
- .game-pref-sidebar{display:none;position:static;margin-bottom:10px}
- .game-pref-sidebar.mobile-open{display:block}
- .game-pref-mini-day{height:34px;font-size:12px}
+ .game-pref-sidebar{display:none;position:static;margin-bottom:10px}.game-pref-sidebar.mobile-open{display:block}
+ .game-pref-mini-day{height:36px;font-size:12px}
  .game-pref-main{display:none}
+ .game-pref-section.gp-mobile-day-timeline .game-pref-main{display:block}
+ .game-pref-section.gp-mobile-day-timeline .game-pref-mobile-agenda{display:none!important}
  .game-pref-mobile-agenda{display:block;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
  .game-pref-mobile-event .game-pref-event-actions{display:grid;grid-template-columns:1fr 1fr 1.15fr}
  .game-pref-mobile-event .game-pref-event-actions .btn{min-width:0;padding:7px 4px}
@@ -973,22 +1006,32 @@ showPart(2);loadUserPrefs();ok(msg||'График сохранён');
 }
 function appendGamePreferenceCalendar(body){
   const section=document.createElement('section');
-  section.className='game-pref-section';
+  section.className='game-pref-section';section.id='gamePrefCalendar';
   section.innerHTML='<div class="game-pref-topbar"><h4>🗓️ Календарь игр</h4>'+ 
     '<div class="game-pref-toolbar">'+
       '<button class="btn sm" data-act="gamePrefToday">Сегодня</button>'+ 
       '<button class="btn sm" data-act="gamePrefPrev" aria-label="Назад">‹</button>'+ 
+      '<span id="gamePrefMonthTitle" class="game-pref-month-title">Загрузка…</span>'+ 
       '<button class="btn sm" data-act="gamePrefNext" aria-label="Вперёд">›</button>'+ 
+      '<button class="btn sm" data-act="gamePrefView" data-view="day">День</button>'+ 
       '<button class="btn sm" data-act="gamePrefView" data-view="week">Неделя</button>'+ 
       '<button class="btn sm" data-act="gamePrefView" data-view="month">Месяц</button>'+ 
       '<button class="btn sm" data-act="gamePrefReload">↻ Обновить</button>'+ 
-      '<span id="gamePrefMonthTitle" class="game-pref-month-title">Загрузка…</span>'+ 
     '</div></div>'+ 
     '<div id="gamePrefBalance" class="game-pref-balance">Баланс меткариков: …</div>'+ 
+    '<div class="game-pref-legend">'+
+      '<span class="game-pref-legend-item"><i class="game-pref-legend-dot" style="--gp-place-color:#94a3b8"></i>Подземка</span>'+ 
+      '<span class="game-pref-legend-item"><i class="game-pref-legend-dot" style="--gp-place-color:#d4c77a"></i>Вышка</span>'+ 
+      '<span class="game-pref-legend-item"><i class="game-pref-legend-dot" style="--gp-place-color:#5da84e"></i>Парк</span>'+ 
+      '<span class="game-pref-legend-item"><i class="game-pref-legend-dot" style="--gp-place-color:#c94f7c"></i>Выезд</span>'+ 
+    '</div>'+ 
     '<button class="btn sm game-pref-mobile-toggle" data-act="gamePrefMiniToggle">📅 Выбрать дату <span>⌄</span></button>'+ 
     '<div class="game-pref-shell">'+
-      '<aside id="gamePrefSidebar" class="game-pref-sidebar"><div id="gamePrefMiniCalendar"></div><div class="game-pref-mini-hint">Выберите день, чтобы перейти к нему. Точки отмечают даты с мероприятиями.</div></aside>'+ 
-      '<div class="game-pref-main"><div class="game-pref-weekdays"><span class="game-pref-weekday">Пн</span><span class="game-pref-weekday">Вт</span><span class="game-pref-weekday">Ср</span><span class="game-pref-weekday">Чт</span><span class="game-pref-weekday">Пт</span><span class="game-pref-weekday">Сб</span><span class="game-pref-weekday">Вс</span></div><div id="gamePrefMonthGrid" class="game-pref-month-grid"><div class="empty">Загрузка календаря…</div></div></div>'+ 
+      '<aside id="gamePrefSidebar" class="game-pref-sidebar"><div id="gamePrefMiniCalendar"></div><div class="game-pref-mini-hint">Выберите дату в мини-календаре. Нажмите на число в основной сетке, чтобы открыть конкретный день.</div></aside>'+ 
+      '<div class="game-pref-main">'+
+        '<div id="gamePrefMonthView" class="game-pref-month-view"><div class="game-pref-weekdays"><span class="game-pref-weekday">Пн</span><span class="game-pref-weekday">Вт</span><span class="game-pref-weekday">Ср</span><span class="game-pref-weekday">Чт</span><span class="game-pref-weekday">Пт</span><span class="game-pref-weekday">Сб</span><span class="game-pref-weekday">Вс</span></div><div id="gamePrefMonthGrid" class="game-pref-month-grid"><div class="empty">Загрузка календаря…</div></div></div>'+ 
+        '<div id="gamePrefTimelineView" class="game-pref-timeline-view"></div>'+ 
+      '</div>'+ 
       '<div id="gamePrefMobileAgenda" class="game-pref-mobile-agenda"><div class="empty">Загрузка календаря…</div></div>'+ 
     '</div>';
   body.appendChild(section);
@@ -1009,11 +1052,17 @@ function gpFormatMonth(date){return date.toLocaleDateString('ru-RU',{month:'long
 function gpFormatDate(date,opts){return date.toLocaleDateString('ru-RU',opts||{day:'numeric',month:'long'});}
 function gpGetRange(){
   const st=S.eventPrefs, selected=gpParseDate(st.selectedDate)||gpParseDate(st.todayKey)||new Date();
-  // Six weeks give the mini-calendar event dots even while the main view is in week mode.
   const gridStart=gpWeekStart(gpMonthStart(selected));
   return {start:gpDateKey(gridStart),end:gpDateKey(gpAddDays(gridStart,42))};
 }
 function gpFindEvent(id,dateKey){return (S.eventPrefs.events||[]).find(x=>String(x.id)===String(id)&&String(x.dateKey)===String(dateKey));}
+function gpEventColorStyle(ev){
+  const color=placeColor(ev.place||ev.location||'');
+  const m=String(color).match(/^#([0-9a-f]{6})$/i);
+  if(!m)return '--gp-place-color:'+color+';--gp-place-bg:rgba(148,163,184,.16)';
+  const n=parseInt(m[1],16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  return '--gp-place-color:'+color+';--gp-place-bg:rgba('+r+','+g+','+b+',.17)';
+}
 function gpEventActions(ev,compact){
   const vote=Number(ev.votePriority)||0;
   const locked=!!ev.scheduleLocked;
@@ -1036,7 +1085,7 @@ function gpRenderEvent(ev, mobile){
   const locked=!!ev.scheduleLocked;
   const past=!!(S.eventPrefs.todayKey&&ev.dateKey<S.eventPrefs.todayKey);
   const checkError=ev.scheduleStatus==='check-error';
-  const reason=ev.scheduleLockReason||(past?'Мероприятие уже прошло':'');
+  const reason=ev.scheduleLockReason||(past?'Мероприятие уже прошло':checkError?'Проверка расписания недоступна':'');
   const title=esc(ev.displayTitle||ev.title||'Мероприятие');
   const time=esc(ev.time||'Время не указано');
   const place=esc(ev.place||ev.location||'Площадка не определена');
@@ -1044,19 +1093,100 @@ function gpRenderEvent(ev, mobile){
   const total=(Number(ev.votePriority)||0)+(Number(ev.purchasedPriority)||0);
   const totalText=(total>0?'+':'')+total;
   const lockedLabel=locked?'Расписание составлено':past?'Мероприятие прошло':checkError?'Проверка расписания недоступна':'';
-  return '<article class="'+(mobile?'game-pref-mobile-event':'game-pref-event')+(locked||past||checkError?' locked':'')+'">'+
-    (mobile?'<div class="title">'+title+'</div>':'<button class="game-pref-event-main" data-act="gamePrefEventOpen" data-id="'+esc(ev.id)+'" data-date="'+esc(ev.dateKey)+'"><span class="game-pref-event-title">'+time+' · '+title+'</span><span class="game-pref-event-meta">'+place+people+'</span></button>')+
+  const titleButton='<button class="event-open" data-act="gamePrefEventOpen" data-id="'+esc(ev.id)+'" data-date="'+esc(ev.dateKey)+'">'+time+' · '+title+'</button>';
+  return '<article style="'+gpEventColorStyle(ev)+'" class="'+(mobile?'game-pref-mobile-event':'game-pref-event')+(locked||past||checkError?' locked':'')+'">'+
+    (mobile?'<div class="title">'+titleButton+'</div>':'<button class="game-pref-event-main" data-act="gamePrefEventOpen" data-id="'+esc(ev.id)+'" data-date="'+esc(ev.dateKey)+'"><span class="game-pref-event-title">'+time+' · '+title+'</span><span class="game-pref-event-meta">'+place+people+'</span></button>')+
     (mobile?'<div class="meta">'+time+' · '+place+people+'</div>':'')+
     (lockedLabel?'<span class="game-pref-event-status">🔒 '+esc(lockedLabel)+'</span>':'<span class="game-pref-event-status">Ваш приоритет: '+esc(totalText)+'</span>')+
     gpEventActions(ev,true)+
     (reason?'<span class="game-pref-event-status">'+esc(reason)+'</span>':'')+
     '</article>';
 }
+function gpParseClockRange(value){
+  const m=String(value||'').match(/(?:^|\D)(\d{1,2}):(\d{2})\s*[–—-]\s*(\d{1,2}):(\d{2})(?:$|\D)/);
+  if(!m)return null;
+  const sh=Number(m[1]),sm=Number(m[2]),eh=Number(m[3]),em=Number(m[4]);
+  if(sh>23||eh>23||sm>59||em>59)return null;
+  const start=sh*60+sm;let end=eh*60+em;
+  if(end<=start)end+=1440;
+  return {start:start,end:end};
+}
+function gpLayoutOverlappingEvents(events){
+  const items=(events||[]).map(ev=>{const range=gpParseClockRange(ev.time);return range?{event:ev,startMinutes:range.start,endMinutes:range.end,column:0,columns:1}:null;}).filter(Boolean).sort((a,b)=>a.startMinutes-b.startMinutes||b.endMinutes-a.endMinutes);
+  const output=[];let cluster=[],clusterEnd=-1;
+  function flush(){
+    if(!cluster.length)return;
+    const columnEnds=[];
+    cluster.forEach(item=>{
+      let column=columnEnds.findIndex(end=>end<=item.startMinutes);
+      if(column<0)column=columnEnds.length;
+      columnEnds[column]=item.endMinutes;item.column=column;
+    });
+    const count=Math.max(1,columnEnds.length);
+    cluster.forEach(item=>{item.columns=count;output.push(item);});
+    cluster=[];clusterEnd=-1;
+  }
+  items.forEach(item=>{
+    if(cluster.length&&item.startMinutes>=clusterEnd)flush();
+    cluster.push(item);clusterEnd=Math.max(clusterEnd,item.endMinutes);
+  });
+  flush();
+  return output;
+}
+function gpVisibleDays(){
+  const st=S.eventPrefs,selected=gpParseDate(st.selectedDate)||new Date();
+  if(st.viewMode==='day')return [selected];
+  const start=gpWeekStart(selected);
+  if(st.viewMode==='week')return Array.from({length:7},(_,i)=>gpAddDays(start,i));
+  return [];
+}
+function gpRenderTimeline(){
+  const box=$('gamePrefTimelineView');if(!box)return;
+  const st=S.eventPrefs,days=gpVisibleDays(),keys=new Set(days.map(gpDateKey));
+  const visible=(st.events||[]).filter(ev=>keys.has(ev.dateKey));
+  const intervals=visible.map(ev=>gpParseClockRange(ev.time)).filter(Boolean);
+  let minStart=intervals.length?Math.min.apply(null,intervals.map(x=>x.start)):480;
+  let maxEnd=intervals.length?Math.max.apply(null,intervals.map(x=>x.end)):1320;
+  const startHour=Math.max(0,Math.min(8,Math.floor(minStart/60)));
+  const endHour=Math.min(36,Math.max(22,Math.ceil(maxEnd/60),startHour+12));
+  const pxPerHour=64,totalHeight=(endHour-startHour)*pxPerHour;
+  const dayMinWidth=(days.length===1&&window.matchMedia('(max-width:720px)').matches)?260:145;
+  const minWidth=56+days.length*dayMinWidth;
+  const gridCols='56px repeat('+days.length+', minmax('+dayMinWidth+'px, 1fr))';
+  let header='<div class="gp-time-header" style="grid-template-columns:'+gridCols+';min-width:'+minWidth+'px"><div class="gp-time-gutter"></div><div class="gp-time-header-days" style="grid-template-columns:repeat('+days.length+',minmax('+dayMinWidth+'px,1fr))">';
+  const byDate={};visible.forEach(ev=>{(byDate[ev.dateKey]||(byDate[ev.dateKey]=[])).push(ev);});
+  days.forEach(d=>{
+    const key=gpDateKey(d),evs=byDate[key]||[];
+    header+='<div class="gp-time-header-day'+(key===st.todayKey?' today':'')+'"><button data-act="gamePrefOpenDay" data-date="'+key+'">'+esc(gpFormatDate(d,{weekday:'short',day:'numeric',month:'short'}))+'</button><span class="gp-time-count">'+(evs.length?evs.length+' игр':'')+'</span></div>';
+  });
+  header+='</div></div>';
+  let axis='<div class="gp-time-axis" style="height:'+totalHeight+'px">';
+  for(let hr=startHour;hr<=endHour;hr++){
+    const label=String(hr%24).padStart(2,'0')+':00';
+    axis+='<span class="gp-time-axis-label" style="top:'+((hr-startHour)*pxPerHour)+'px">'+label+'</span>';
+  }
+  axis+='</div>';
+  let columns='<div class="gp-time-day-columns" style="grid-template-columns:repeat('+days.length+',minmax('+dayMinWidth+'px,1fr));height:'+totalHeight+'px">';
+  days.forEach(d=>{
+    const key=gpDateKey(d),evs=byDate[key]||[],timed=evs.filter(ev=>gpParseClockRange(ev.time)),untimed=evs.filter(ev=>!gpParseClockRange(ev.time));
+    const layout=gpLayoutOverlappingEvents(timed);
+    columns+='<div class="gp-time-day-col" style="height:'+totalHeight+'px">';
+    untimed.forEach(ev=>columns+='<div class="gp-time-untimed">'+gpRenderEvent(ev,false)+'</div>');
+    layout.forEach(item=>{
+      const ev=item.event,top=Math.max(0,(item.startMinutes-startHour*60)/60*pxPerHour),height=Math.max(34,(item.endMinutes-item.startMinutes)/60*pxPerHour-2);
+      const left=item.column*100/item.columns,width=100/item.columns;
+      const locked=!!ev.scheduleLocked||(st.todayKey&&ev.dateKey<st.todayKey)||ev.scheduleStatus==='check-error';
+      const time=esc(ev.time||''),title=esc(ev.displayTitle||ev.title||'Мероприятие'),place=esc(ev.place||ev.location||'');
+      columns+='<button class="gp-timeline-event'+(locked?' locked':'')+'" style="top:'+top+'px;height:'+height+'px;left:calc('+left+'% + 2px);width:calc('+width+'% - 4px);'+gpEventColorStyle(ev)+'" data-act="gamePrefEventOpen" data-id="'+esc(ev.id)+'" data-date="'+esc(ev.dateKey)+'" title="'+time+' · '+title+' · '+place+'"><span class="gp-event-time">'+time+'</span><span class="gp-event-title">'+title+'</span><span class="gp-event-place">'+place+'</span></button>';
+    });
+    columns+='</div>';
+  });
+  columns+='</div>';
+  box.innerHTML='<div class="gp-time-scroll"><div class="gp-time-container" style="min-width:'+minWidth+'px">'+header+'<div class="gp-time-body" style="grid-template-columns:56px minmax(0,1fr);min-width:'+minWidth+'px">'+axis+columns+'</div></div></div>';
+}
 function gpSetMiniMonth(delta){
   const d=gpParseDate(S.eventPrefs.selectedDate)||gpParseDate(S.eventPrefs.todayKey)||new Date();
-  S.eventPrefs.selectedDate=gpDateKey(gpShiftMonth(d,delta));
-  S.eventPrefs.miniOpen=true;
-  loadGamePreferenceCalendar();
+  S.eventPrefs.selectedDate=gpDateKey(gpShiftMonth(d,delta));S.eventPrefs.miniOpen=true;loadGamePreferenceCalendar();
 }
 function renderGamePreferenceMini(){
   const box=$('gamePrefMiniCalendar');if(!box)return;
@@ -1066,44 +1196,36 @@ function renderGamePreferenceMini(){
   ['П','В','С','Ч','П','С','В'].forEach(x=>h+='<span class="game-pref-mini-weekday">'+x+'</span>');
   for(let i=0;i<42;i++){
     const d=gpAddDays(start,i),key=gpDateKey(d),cls=[];
-    if(d.getMonth()!==month.getMonth())cls.push('other');
-    if(key===st.todayKey)cls.push('today');
-    if(key===st.selectedDate)cls.push('selected');
-    if(eventDates.has(key))cls.push('has-events');
+    if(d.getMonth()!==month.getMonth())cls.push('other');if(key===st.todayKey)cls.push('today');if(key===st.selectedDate)cls.push('selected');if(eventDates.has(key))cls.push('has-events');
     h+='<button class="game-pref-mini-day '+cls.join(' ')+'" data-act="gamePrefSelectDate" data-date="'+key+'">'+d.getDate()+'</button>';
   }
-  h+='</div>';
-  box.innerHTML=h;
+  h+='</div>';box.innerHTML=h;
 }
 function gpRenderMonthGrid(){
   const box=$('gamePrefMonthGrid');if(!box)return;
   const st=S.eventPrefs,selected=gpParseDate(st.selectedDate)||new Date(),month=gpMonthStart(selected),start=gpWeekStart(month);
   const byDate={};(st.events||[]).forEach(ev=>{(byDate[ev.dateKey]||(byDate[ev.dateKey]=[])).push(ev);});
-  const gridStart=st.viewMode==='week'?gpWeekStart(selected):start;
-  const dayCount=st.viewMode==='week'?7:42;
   let h='';
-  for(let i=0;i<dayCount;i++){
-    const d=gpAddDays(gridStart,i),key=gpDateKey(d),events=byDate[key]||[];
+  for(let i=0;i<42;i++){
+    const d=gpAddDays(start,i),key=gpDateKey(d),events=byDate[key]||[];
     const cls=['game-pref-day-cell'];if(d.getMonth()!==month.getMonth())cls.push('other-month');if(key===st.selectedDate)cls.push('selected-day');
-    h+='<div class="'+cls.join(' ')+'"><button class="game-pref-day-num'+(key===st.todayKey?' today':'')+'" data-act="gamePrefSelectDate" data-date="'+key+'">'+d.getDate()+'</button><div class="game-pref-day-events">';
-    events.slice(0,3).forEach(ev=>h+=gpRenderEvent(ev,false));
-    if(events.length>3)h+='<button class="btn sm" style="width:100%;justify-content:center" data-act="gamePrefSelectDate" data-date="'+key+'">Ещё '+(events.length-3)+'…</button>';
+    h+='<div class="'+cls.join(' ')+'"><button class="game-pref-day-num'+(key===st.todayKey?' today':'')+'" data-act="gamePrefOpenDay" data-date="'+key+'" title="Открыть день">'+d.getDate()+'</button><div class="game-pref-day-events">';
+    events.forEach(ev=>h+=gpRenderEvent(ev,false));
     h+='</div></div>';
   }
   box.innerHTML=h;
 }
 function gpRenderMobileAgenda(){
   const box=$('gamePrefMobileAgenda');if(!box)return;
-  const st=S.eventPrefs,selected=gpParseDate(st.selectedDate)||new Date();
-  const range=gpGetRange();
-  const start=st.viewMode==='week'?gpWeekStart(selected):gpParseDate(range.start);
-  const end=st.viewMode==='week'?gpAddDays(start,7):gpParseDate(range.end);
+  const st=S.eventPrefs,selected=gpParseDate(st.selectedDate)||new Date(),range=gpGetRange();
+  const start=st.viewMode==='day'?selected:st.viewMode==='week'?gpWeekStart(selected):gpParseDate(range.start);
+  const end=st.viewMode==='day'?gpAddDays(selected,1):st.viewMode==='week'?gpAddDays(start,7):gpParseDate(range.end);
   const byDate={};(st.events||[]).forEach(ev=>{(byDate[ev.dateKey]||(byDate[ev.dateKey]=[])).push(ev);});
   let h='';
   for(let d=new Date(start);d<end;d=gpAddDays(d,1)){
     const key=gpDateKey(d),events=byDate[key]||[];
-    if(st.viewMode==='week'||d.getMonth()===selected.getMonth()){
-      h+='<section class="game-pref-mobile-day"><div class="game-pref-mobile-dayhead"><span>'+esc(gpFormatDate(d,{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="mut">'+(key===st.todayKey?'Сегодня':events.length?events.length+' игр':'')+'</span></div>';
+    if(st.viewMode!=='month'||d.getMonth()===selected.getMonth()){
+      h+='<section class="game-pref-mobile-day"><div class="game-pref-mobile-dayhead"><button class="event-open" data-act="gamePrefOpenDay" data-date="'+key+'">'+esc(gpFormatDate(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))+'</button><span class="mut">'+(key===st.todayKey?'Сегодня':events.length?events.length+' игр':'')+'</span></div>';
       if(!events.length)h+='<div class="game-pref-mobile-empty">Нет мероприятий</div>';
       events.forEach(ev=>h+=gpRenderEvent(ev,true));
       h+='</section>';
@@ -1113,21 +1235,28 @@ function gpRenderMobileAgenda(){
 }
 function gpUpdateCalendarTitle(){
   const node=$('gamePrefMonthTitle');if(!node)return;
-  const selected=gpParseDate(S.eventPrefs.selectedDate)||new Date();
-  node.textContent=S.eventPrefs.viewMode==='week'?gpFormatDate(gpWeekStart(selected),{day:'numeric',month:'short'})+' — '+gpFormatDate(gpAddDays(gpWeekStart(selected),6),{day:'numeric',month:'short',year:'numeric'}):gpFormatMonth(selected);
-  document.querySelectorAll('[data-act="gamePrefView"]').forEach(b=>b.classList.toggle('pri',b.dataset.view===S.eventPrefs.viewMode));
+  const st=S.eventPrefs,selected=gpParseDate(st.selectedDate)||new Date();
+  if(st.viewMode==='day')node.textContent=gpFormatDate(selected,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  else if(st.viewMode==='week')node.textContent=gpFormatDate(gpWeekStart(selected),{day:'numeric',month:'short'})+' — '+gpFormatDate(gpAddDays(gpWeekStart(selected),6),{day:'numeric',month:'short',year:'numeric'});
+  else node.textContent=gpFormatMonth(selected);
+  document.querySelectorAll('[data-act="gamePrefView"]').forEach(b=>b.classList.toggle('pri',b.dataset.view===st.viewMode));
 }
 function renderGamePreferenceCalendar(){
-  if(!$('gamePrefCalendar')&&!$('gamePrefMonthGrid'))return;
-  gpUpdateCalendarTitle();renderGamePreferenceMini();gpRenderMonthGrid();gpRenderMobileAgenda();
+  if(!$('gamePrefMonthGrid')&&!$('gamePrefTimelineView'))return;
+  const st=S.eventPrefs,monthView=$('gamePrefMonthView'),timelineView=$('gamePrefTimelineView'),section=$('gamePrefCalendar');
+  if(section)section.classList.toggle('gp-mobile-day-timeline',window.matchMedia('(max-width:720px)').matches&&st.viewMode==='day');
+  gpUpdateCalendarTitle();renderGamePreferenceMini();
+  if(monthView)monthView.style.display=st.viewMode==='month'?'block':'none';
+  if(timelineView){timelineView.style.display=st.viewMode==='month'?'none':'block';if(st.viewMode!=='month')gpRenderTimeline();}
+  if(st.viewMode==='month')gpRenderMonthGrid();
+  gpRenderMobileAgenda();
 }
 async function loadGamePreferenceCalendar(){
-  const grid=$('gamePrefMonthGrid'),mobile=$('gamePrefMobileAgenda');
+  const grid=$('gamePrefMonthGrid'),timeline=$('gamePrefTimelineView'),mobile=$('gamePrefMobileAgenda');
   if(grid)grid.innerHTML='<div class="empty"><span class="spin"></span> Загрузка календаря…</div>';
+  if(timeline)timeline.innerHTML='<div class="empty"><span class="spin"></span> Загрузка календаря…</div>';
   try{
-    const st=S.eventPrefs;
-    const range=st.selectedDate?gpGetRange():null;
-    const args=range?[S.name,range.start,range.end]:[S.name];
+    const st=S.eventPrefs,range=st.selectedDate?gpGetRange():null,args=range?[S.name,range.start,range.end]:[S.name];
     const data=await api.apply(null,['getGamePreferenceCalendar'].concat(args));
     if(!data||data.error)throw new Error(data&&data.error||'Не удалось загрузить календарь');
     st.events=Array.isArray(data.events)?data.events:[];st.balance=data.balance;st.pricePerPoint=Number(data.pricePerPoint)||10;st.todayKey=data.todayKey||st.todayKey;st.rangeStart=data.rangeStart||'';st.rangeEnd=data.rangeEnd||'';st.loaded=true;st.loading=false;
@@ -1138,16 +1267,17 @@ async function loadGamePreferenceCalendar(){
   }catch(e){
     S.eventPrefs.loaded=false;
     if(grid)grid.innerHTML='<div class="err" style="margin:12px">'+esc(e.message)+'</div>';
+    if(timeline)timeline.innerHTML='<div class="err" style="margin:12px">'+esc(e.message)+'</div>';
     if(mobile)mobile.innerHTML='<div class="err" style="margin:12px">'+esc(e.message)+'</div>';
   }
 }
 function gamePrefNavigate(delta){
-  const d=gpParseDate(S.eventPrefs.selectedDate)||gpParseDate(S.eventPrefs.todayKey)||new Date();
-  S.eventPrefs.selectedDate=gpDateKey(S.eventPrefs.viewMode==='week'?gpAddDays(d,delta*7):gpShiftMonth(d,delta));
-  loadGamePreferenceCalendar();
+  const st=S.eventPrefs,d=gpParseDate(st.selectedDate)||gpParseDate(st.todayKey)||new Date();
+  const next=st.viewMode==='day'?gpAddDays(d,delta):st.viewMode==='week'?gpAddDays(d,delta*7):gpShiftMonth(d,delta);
+  st.selectedDate=gpDateKey(next);loadGamePreferenceCalendar();
 }
 function gamePrefSetView(button){
-  const view=button.dataset.view==='week'?'week':'month';
+  const view=['day','week','month'].includes(button.dataset.view)?button.dataset.view:'month';
   if(S.eventPrefs.viewMode===view)return;
   S.eventPrefs.viewMode=view;loadGamePreferenceCalendar();
 }
@@ -1159,6 +1289,12 @@ function gamePrefSelectDate(button){
   else renderGamePreferenceCalendar();
   const sidebar=$('gamePrefSidebar');if(window.matchMedia('(max-width:720px)').matches&&sidebar)sidebar.classList.remove('mobile-open');
 }
+function gamePrefOpenDay(button){
+  const date=button.dataset.date;if(!date)return;
+  S.eventPrefs.selectedDate=date;S.eventPrefs.viewMode='day';loadGamePreferenceCalendar();
+  const sidebar=$('gamePrefSidebar');if(window.matchMedia('(max-width:720px)').matches&&sidebar)sidebar.classList.remove('mobile-open');
+}
+
 function gamePrefEventOpen(button){
   const ev=gpFindEvent(button.dataset.id,button.dataset.date);if(!ev)return;
   const vote=Number(ev.votePriority)||0,bought=Number(ev.purchasedPriority)||0,total=vote+bought;
@@ -3048,7 +3184,7 @@ salaryRefresh,graphicSave,
 mtkSave,gamePrefReload:loadGamePreferenceCalendar,gamePrefVote:gamePreferenceVote,gamePrefBuyOpen:openGamePriorityPurchase,gamePrefBuyDo:buyGamePriority,
 gamePrefToday:()=>{S.eventPrefs.selectedDate=S.eventPrefs.todayKey||gpDateKey(new Date());loadGamePreferenceCalendar();},
 gamePrefPrev:()=>gamePrefNavigate(-1),gamePrefNext:()=>gamePrefNavigate(1),gamePrefView:gamePrefSetView,
-gamePrefMiniPrev:()=>gpSetMiniMonth(-1),gamePrefMiniNext:()=>gpSetMiniMonth(1),gamePrefSelectDate:gamePrefSelectDate,
+gamePrefMiniPrev:()=>gpSetMiniMonth(-1),gamePrefMiniNext:()=>gpSetMiniMonth(1),gamePrefSelectDate:gamePrefSelectDate,gamePrefOpenDay:gamePrefOpenDay,
 gamePrefMiniToggle:()=>{const b=$('gamePrefSidebar');if(b)b.classList.toggle('mobile-open');},gamePrefEventOpen:gamePrefEventOpen,
 mtkTransferOpen:openMtkTransferConfirm,mtkTransferConfirm:confirmMtkTransfer,
 mtkNote:async (t)=>{
