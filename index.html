@@ -541,7 +541,15 @@ body.dark .p6-sticky,body.dark .p6-phone{background:var(--surface-solid)}
 .p6-wrapper{max-height:70vh}
 }
 
-.permanent-graphic-card{margin-top:14px}
+.permanent-graphic-card{margin-top:14px;padding:12px 14px}
+.permanent-graphic-details{width:100%}
+.permanent-graphic-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:28px;cursor:pointer;list-style:none;color:var(--tx);font-size:14px;font-weight:700;user-select:none;outline:none}
+.permanent-graphic-summary::-webkit-details-marker{display:none}
+.permanent-graphic-summary::marker{content:""}
+.permanent-graphic-summary:focus-visible{border-radius:8px;box-shadow:0 0 0 2px var(--acc)}
+.permanent-graphic-chevron{flex:0 0 auto;color:var(--mut);font-size:18px;line-height:1;transition:transform .18s ease}
+.permanent-graphic-details[open] .permanent-graphic-chevron{transform:rotate(180deg)}
+.permanent-graphic-content{padding-top:12px}
 .permanent-graphic-grid{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
 .permanent-graphic-field{display:flex;flex-direction:column;gap:5px;min-width:110px;font-size:11px;font-weight:700;color:var(--mut)}
 .permanent-graphic-field .inp{width:100%;min-width:0;font-size:13px;font-weight:500}
@@ -1025,10 +1033,13 @@ function appendPermanentGraphicEditor(body){
   section.className='card permanent-graphic-card';
   section.id='permanentGraphicEditor';
   const labels=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
-  section.innerHTML='<div class="row" style="align-items:center;margin-bottom:8px"><h4 style="margin:0">🔁 Постоянный график</h4><span class="sp"></span><span class="pill" id="perGraphicStatus">Загрузка…</span></div>'+ 
+  // Native details/summary provides an accessible accordion that is collapsed on every page load.
+  // Keep the title as the only visible content until the employee expands it.
+  section.innerHTML='<details class="permanent-graphic-details"><summary class="permanent-graphic-summary"><span>Постоянный график</span><span class="permanent-graphic-chevron" aria-hidden="true">⌄</span></summary>'+ 
+    '<div class="permanent-graphic-content"><div class="row" style="align-items:center;margin-bottom:8px"><span class="pill" id="perGraphicStatus">Загрузка…</span></div>'+ 
     '<div class="small mut" style="margin-bottom:10px">Укажите повторяющуюся доступность по дням недели. В субботу шаблон автоматически публикуется на следующую неделю: Пн → Пн, Вт → Вт и так далее. Ручные значения в графике не перезаписываются.</div>'+ 
     '<div class="permanent-graphic-grid">'+labels.map((day,i)=>'<label class="permanent-graphic-field"><span>'+day+'</span><input class="inp" id="perGraphic'+i+'" maxlength="120" placeholder="Например: +, -, 12:00–20:00"></label>').join('')+'</div>'+ 
-    '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn ok" data-act="permanentGraphicSave" id="perGraphicSaveBtn">💾 Сохранить постоянный график</button><button class="btn pri" data-act="permanentGraphicFill" id="perGraphicFillBtn">📅 Заполнить следующую неделю</button></div>';
+    '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn ok" data-act="permanentGraphicSave" id="perGraphicSaveBtn">💾 Сохранить постоянный график</button><button class="btn pri" data-act="permanentGraphicFill" id="perGraphicFillBtn">📅 Заполнить следующую неделю</button></div></div></details>';
   body.appendChild(section);
   loadPermanentGraphicData();
 }
