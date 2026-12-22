@@ -1463,7 +1463,7 @@ function assignmentDateLabel(key){
   return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:String(key||'');
 }
 async function startAssignmentWorkflow(cycle){
-  S.assign={workflowActive:false,cycle:cycle,label:'',dayNames:[],preview:null,questionIndex:0,questionQueue:[],activeQuestion:null};
+  S.assign={workflowActive:false,mode:'create',cycle:cycle,label:'',dayNames:[],preview:null,questionIndex:0,questionQueue:[],activeQuestion:null,reconciliationReviewed:false};
   assignmentLoadingModal('Загружаю игры из расписания и календаря, анализирую доступность и распределяю сотрудников…');
   try{
     const preview=await api('createAssignmentPreview',cycle);
@@ -1477,6 +1477,21 @@ async function startAssignmentWorkflow(cycle){
     if(S.assign.questionQueue.length){showAssignmentQuestionnaire();return;}
     await continueAssignmentAfterQuestions();
   }catch(e){closeAllModals();bad('Ошибка авторасстановки: '+e.message);}
+}
+async function startCurrentScheduleEditWorkflow(){
+  S.assign={workflowActive:false,mode:'reconcile',cycle:'current',label:'',dayNames:[],preview:null,questionIndex:0,questionQueue:[],activeQuestion:null,reconciliationReviewed:false};
+  assignmentLoadingModal('Читаю даты текущего расписания и сверяю каждое мероприятие с календарём…');
+  try{
+    const preview=await api('createCurrentScheduleEditPreview');
+    if(!preview||!preview.days)throw new Error('Сервер не вернул результат сверки текущего расписания.');
+    S.assign.preview=preview;S.assign.label=preview.label||'Текущее расписание';S.assign.dayNames=preview.dayNames||[];
+    if(preview.errors&&preview.errors.length){
+      closeAllModals();openModal('<h3>❌ Не удалось проверить текущее расписание</h3><div class="err" style="display:block">'+preview.errors.map(esc).join('<br>')+'</div><p class="mut">Сохранённое расписание не изменено. Исправьте даты блоков или используйте создание нового периода.</p><div class="mfoot"><button class="btn" data-act="mclose">Закрыть</button></div>',{w:650});return;
+    }
+    S.assign.questionQueue=preview.questionnaireQueue||[];S.assign.questionIndex=0;
+    if(S.assign.questionQueue.length){showAssignmentQuestionnaire();return;}
+    continueAssignmentAfterQuestions();
+  }catch(e){closeAllModals();bad('Ошибка сверки расписания: '+e.message);}
 }
 function assignmentQuestionRowsHtml(variants){
   variants=(variants&&variants.length?variants:['']);
@@ -1578,8 +1593,10 @@ async function saveCurrentAssignmentQuestion(){
     if(!result||result.error||result.ok===false)throw new Error(result&&result.message||result&&result.error||'Не удалось сохранить правило.');
     S.assign.questionIndex++;
     if(S.assign.questionIndex<S.assign.questionQueue.length){showAssignmentQuestionnaire();return;}
-    assignmentLoadingModal('Правила сохранены. Повторно рассчитываю все дни цикла…');
-    const preview=await api('createAssignmentPreview',S.assign.cycle);
+    assignmentLoadingModal('Правила сохранены. Повторно проверяю все дни…');
+    const preview=S.assign.mode==='reconcile'
+      ? await api('createCurrentScheduleEditPreview')
+      : await api('createAssignmentPreview',S.assign.cycle);
     if(!preview||!preview.days)throw new Error('Не удалось пересчитать расписание после опроса.');
     if(preview.errors&&preview.errors.length)throw new Error(preview.errors.join('; '));
     if(preview.questionnaireQueue&&preview.questionnaireQueue.length){
@@ -1587,19 +1604,40 @@ async function saveCurrentAssignmentQuestion(){
       closeAllModals();openModal('<h3>⚠️ Остались нераспознанные мероприятия</h3><p>После сохранения правил часть названий всё ещё не распознаётся. Проверьте алиасы и event_id в листе «Типы мероприятий».</p><div class="small">'+preview.questionnaireQueue.map(q=>'• '+esc(q.eventTitleAsInSchedule)).join('<br>')+'</div><div class="mfoot"><button class="btn" data-act="assignQuit">Закрыть</button><button class="btn pri" data-act="assignRestart">Повторить расчёт</button></div>',{w:600});return;
     }
     S.assign.preview=preview;S.assign.label=preview.label||S.assign.label;S.assign.dayNames=preview.dayNames||S.assign.dayNames;
+    S.assign.reconciliationReviewed=false;
     await continueAssignmentAfterQuestions();
   }catch(e){btn.disabled=false;btn.textContent='💾 Сохранить правило и продолжить';bad(e.message);}
 }
 async function continueAssignmentAfterQuestions(){
   const preview=S.assign.preview;if(!preview)return;
+  if(S.assign.mode==='reconcile'&&!S.assign.reconciliationReviewed){showAssignmentReconciliation();return;}
   const shortages=[];let hasOtherAttention=false;
   (S.assign.dayNames||[]).forEach(day=>{
     const data=preview.days&&preview.days[day];if(!data)return;
     (data.staffShortage||[]).forEach(x=>shortages.push({day:day,dateKey:data.dateKey, ...x}));
-    if((data.unfilledPositions||[]).length||(data.staffingReviewGames||[]).length||(data.untimedGames||[]).length||(data.calendarStaffingReview||[]).length)hasOtherAttention=true;
+    const calendarProblems=(data.calendarStaffingReview||[]).some(x=>['unknown','ambiguous','no_place','error'].indexOf(String(x.status||''))!==-1);
+    if((data.unfilledPositions||[]).length||(data.staffingReviewGames||[]).length||(data.untimedGames||[]).length||calendarProblems)hasOtherAttention=true;
   });
   if(shortages.length||hasOtherAttention){showAssignmentShortage(shortages);return;}
   showAssignmentDiagnostics();
+}
+function showAssignmentReconciliation(){
+  const rows=[];const counts={added:0,removed:0,changed:0,unchanged:0,warning:0};
+  (S.assign.dayNames||[]).forEach(day=>{
+    const d=S.assign.preview.days&&S.assign.preview.days[day];if(!d)return;
+    (d.calendarReconciliation||[]).forEach(x=>{rows.push({day:day,dateKey:d.dateKey,...x});if(counts[x.status]!==undefined)counts[x.status]++;});
+  });
+  const statusLabel={added:'Добавлено',removed:'Удалено',changed:'Изменено',unchanged:'Без изменений',warning:'Предупреждение'};
+  const statusColor={added:'var(--ok)',removed:'var(--bad)',changed:'var(--warn)',unchanged:'var(--mut)',warning:'var(--warn)'};
+  let content='';let lastDay='';
+  rows.forEach(x=>{
+    if(x.day!==lastDay){lastDay=x.day;content+='<h4 style="margin:12px 0 6px">'+esc(x.day+' · '+assignmentDateLabel(x.dateKey))+'</h4>';}
+    const label=statusLabel[x.status]||x.status||'Изменение';
+    content+='<div class="card" style="padding:9px;margin:6px 0"><div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><b>'+esc(x.eventTitle||x.oldTitle||'Мероприятие')+'</b><span style="font-weight:700;color:'+statusColor[x.status]+'">'+esc(label)+'</span></div><div class="small mut">'+esc((x.place||'')+(x.time?' · '+x.time:''))+'</div>'+(x.details&&x.details.length?'<div class="small" style="margin-top:5px">'+x.details.map(esc).join('<br>')+'</div>':'')+'</div>';
+  });
+  const summary=['added','removed','changed','unchanged'].map(k=>'<span class="pill">'+statusLabel[k]+': <b>'+counts[k]+'</b></span>').join(' ');
+  const body=rows.length?content:'<div class="empty">Изменений не обнаружено.</div>';
+  openModal('<h3>🔄 Сверка текущего расписания с календарём</h3><p class="small mut">Период: '+esc(S.assign.label||'')+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">'+summary+'</div><div style="max-height:48vh;overflow:auto">'+body+'</div><div class="card" style="padding:10px;margin-top:10px"><b>Что будет сохранено</b><div class="small">Черновик полностью сформирован по актуальным событиям календаря. Старые записи, которых в календаре больше нет, в черновик не переносятся. Новые, изменённые варианты, типы и число участников учитываются при повторном распределении. Сама таблица пока не меняется.</div></div><div class="mfoot"><button class="btn" data-act="assignQuit">Отмена</button><button class="btn ok" data-act="assignReconcileContinue">Продолжить</button></div>',{w:920});
 }
 function showAssignmentShortage(shortages){
   const items=shortages.map(x=>{
@@ -1614,7 +1652,10 @@ function showAssignmentShortage(shortages){
     const d=S.assign.preview.days[day]||{};
     const staffing=(d.staffingReviewGames||[]).map(x=>day+' · '+(x.place||'')+' · '+x.title+' — '+x.reason);
     const untimed=(d.untimedGames||[]).map(x=>day+' · '+(x.place||'')+' · '+x.title+' — не распознано время');
-    const calendar=(d.calendarStaffingReview||[]).map(x=>day+' · '+(x.place||'')+' · '+(x.game||'Событие календаря')+' — '+(x.message||x.status||'требуется проверка'));
+    const calendar=(d.calendarStaffingReview||[]).filter(x=>['unknown','ambiguous','no_place','error'].indexOf(String(x.status||''))!==-1).map(x=>{
+      const raw=[x.calendarTitle&&('Заголовок: '+x.calendarTitle),x.calendarDescription&&('Описание: '+x.calendarDescription),x.calendarLocation&&('Площадка в календаре: '+x.calendarLocation)].filter(Boolean).join(' · ');
+      return day+' · '+(x.place||'')+' · '+(x.game||'Событие календаря')+' — '+(x.message||x.status||'требуется проверка')+(raw?' ['+raw+']':'');
+    });
     return staffing.concat(untimed,calendar);
   });
   const hasShortage=shortages.length>0;
@@ -1663,9 +1704,10 @@ function openAssignmentEditor(){
   openSchedule(S.assign.dayNames[0]);
 }
 function openDayModal(){
-  openModal('<h3>🤖 Составление расписания</h3><p class="mut">Выберите цикл предварительной расстановки. Сначала будут загружены мероприятия и рассчитаны назначения; до финального сохранения лист не меняется.</p><div style="display:flex;flex-direction:column;gap:10px">'+
-    '<button class="btn pri" data-act="assignStart" data-cycle="sunday" style="text-align:left;padding:14px"><b>Воскресенье · ПН–ЧТ</b><div class="small">Составить расписание на понедельник–четверг</div></button>'+
-    '<button class="btn pri" data-act="assignStart" data-cycle="wednesday" style="text-align:left;padding:14px"><b>Среда · ПТ–ВС</b><div class="small">Составить расписание на пятницу–воскресенье</div></button></div>',{w:520});
+  openModal('<h3>🗓️ Выберите период расписания</h3><p class="mut">Выбирается не отдельный день, а весь рабочий интервал. Скрипт рассчитает все дни интервала одним запуском; до финального подтверждения лист расписания не изменяется.</p><div style="display:flex;flex-direction:column;gap:10px">'+
+    '<button class="btn pri" data-act="assignStart" data-cycle="sunday" style="text-align:left;padding:16px"><b style="font-size:15px">ПОНЕДЕЛЬНИК — ЧЕТВЕРГ</b><div class="small" style="margin-top:5px">Период из 4 дней · запуск цикла в воскресенье</div></button>'+
+    '<button class="btn pri" data-act="assignStart" data-cycle="wednesday" style="text-align:left;padding:16px"><b style="font-size:15px">ПЯТНИЦА — ВОСКРЕСЕНЬЕ</b><div class="small" style="margin-top:5px">Период из 3 дней · запуск цикла в среду</div></button>'+
+    '<button class="btn" data-act="assignEditCurrent" style="text-align:left;padding:16px;border:1px solid var(--ok)"><b style="font-size:15px">🔄 РЕДАКТИРОВАТЬ ТЕКУЩЕЕ РАСПИСАНИЕ</b><div class="small" style="margin-top:5px">Сверить все 7 дней с календарём и исправить добавленные, удалённые и изменённые мероприятия</div></button></div>',{w:560});
 }
 
 async function openSchedule(day){
@@ -2654,8 +2696,10 @@ hScale:t=>{S.hist.scale=Math.max(.4,Math.min(1.6,S.hist.scale+ +t.dataset.d));lo
 hView:t=>{S.hist.view=t.dataset.v;drawHistory($('partBody'));},
 histCard:t=>histCard(t.dataset.n),
 assignStart:t=>startAssignmentWorkflow(t.dataset.cycle),
+assignEditCurrent:()=>startCurrentScheduleEditWorkflow(),
+assignReconcileContinue:()=>{closeAllModals();S.assign.reconciliationReviewed=true;continueAssignmentAfterQuestions();},
 assignQuit:()=>{closeAllModals();S.assign.workflowActive=false;S.assign.preview=null;S.assign.questionQueue=[];S.sched.days={};S.sched.dirty={};S.sched.loading=false;showDashboard();},
-assignRestart:()=>startAssignmentWorkflow(S.assign.cycle),
+assignRestart:()=>S.assign.mode==='reconcile'?startCurrentScheduleEditWorkflow():startAssignmentWorkflow(S.assign.cycle),
 assignDiagnostics:()=>showAssignmentDiagnostics(),
 assignEdit:()=>openAssignmentEditor(),
 assignBackToEditing:()=>openSchedule(S.sched.day||(S.assign.dayNames||[])[0]),
