@@ -454,6 +454,27 @@ body.dark .mtk-user-table th,body.dark .mtk-employees-table th{border-color:rgba
 .game-pref-mobile-day:last-child{border-bottom:0}
 .game-pref-mobile-dayhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:800}
 .game-pref-mobile-dayhead .mut{font-size:11px;font-weight:500}
+
+/* v5.2.15: mobile agenda date buttons must inherit theme colors, not browser defaults. */
+.game-pref-mobile-dayhead .event-open{
+ display:inline-flex;align-items:center;min-height:28px;max-width:100%;
+ padding:3px 6px;margin:-3px 0;border:0;border-radius:7px;
+ background:transparent!important;background-image:none!important;
+ color:var(--tx)!important;-webkit-text-fill-color:var(--tx);
+ -webkit-appearance:none;appearance:none;box-shadow:none!important;
+ text-align:left;text-decoration:none;font:inherit;font-size:13px;font-weight:800;
+ line-height:1.35;white-space:normal;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.game-pref-mobile-dayhead .event-open:hover,
+.game-pref-mobile-dayhead .event-open:active{
+ background:var(--acc-soft)!important;color:var(--tx)!important;
+}
+.game-pref-mobile-dayhead .event-open:focus-visible{
+ outline:2px solid var(--acc);outline-offset:2px;background:var(--acc-soft)!important;
+}
+body.dark .game-pref-mobile-dayhead .event-open{
+ background:transparent!important;color:var(--tx)!important;-webkit-text-fill-color:var(--tx);
+}
 .game-pref-mobile-empty{color:var(--mut);font-size:12px;padding:5px 0}
 .game-pref-mobile-event{border:1px solid var(--border);border-left:4px solid var(--gp-place-color,var(--acc));border-radius:9px;padding:10px;margin:7px 0;background:var(--gp-place-bg,var(--surface2))}
 .game-pref-mobile-event.locked{opacity:.7}
