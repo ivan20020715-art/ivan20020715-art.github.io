@@ -1173,6 +1173,8 @@ function gpRenderEvent(ev, mobile){
   const time=esc(ev.time||'Время не указано');
   const place=esc(ev.place||ev.location||'Площадка не определена');
   const people=ev.participantCount?' · '+esc(ev.participantCount)+' чел.':'';
+  const assigned=(ev.assignedEmployees||[]).filter(Boolean);
+  const staffLine=assigned.length?'<div class="small" style="margin-top:4px"><b>Сотрудники:</b> '+esc(assigned.join(', '))+'</div>':'';
   const total=(Number(ev.votePriority)||0)+(Number(ev.purchasedPriority)||0);
   const totalText=(total>0?'+':'')+total;
   const lockedLabel=locked?'Расписание составлено':past?'Мероприятие прошло':checkError?'Проверка расписания недоступна':'';
@@ -1180,6 +1182,7 @@ function gpRenderEvent(ev, mobile){
   return '<article style="'+gpEventColorStyle(ev)+'" class="'+(mobile?'game-pref-mobile-event':'game-pref-event')+(locked||past||checkError?' locked':'')+'">'+
     (mobile?'<div class="title">'+titleButton+'</div>':'<button class="game-pref-event-main" data-act="gamePrefEventOpen" data-id="'+esc(ev.id)+'" data-date="'+esc(ev.dateKey)+'"><span class="game-pref-event-title">'+time+' · '+title+'</span><span class="game-pref-event-meta">'+place+people+'</span></button>')+
     (mobile?'<div class="meta">'+time+' · '+place+people+'</div>':'')+
+    staffLine+
     (lockedLabel?'<span class="game-pref-event-status">🔒 '+esc(lockedLabel)+'</span>':'<span class="game-pref-event-status">Ваш приоритет: '+esc(totalText)+'</span>')+
     gpEventActions(ev,true)+
     (reason?'<span class="game-pref-event-status">'+esc(reason)+'</span>':'')+
@@ -1384,7 +1387,8 @@ function gamePrefEventOpen(button){
   const locked=!!ev.scheduleLocked||ev.scheduleStatus==='check-error'||(S.eventPrefs.todayKey&&ev.dateKey<S.eventPrefs.todayKey);
   const balance=S.eventPrefs.balance;
   const lockText=ev.scheduleLockReason||(S.eventPrefs.todayKey&&ev.dateKey<S.eventPrefs.todayKey?'Мероприятие уже прошло':'');
-  openModal('<div class="game-pref-detail"><div class="game-pref-detail-title">'+esc(ev.displayTitle||ev.title||'Мероприятие')+'</div><div class="game-pref-detail-meta">'+esc(ev.dateDisplay||ev.dateKey)+' · '+esc(ev.time||'')+'<br>'+esc(ev.place||ev.location||'Площадка не определена')+(ev.participantCount?' · '+esc(ev.participantCount)+' чел.':'')+'</div><div class="sect"><div class="inforow"><span>Ваш приоритет</span><b>'+(total>0?'+':'')+total+'</b></div><div class="inforow"><span>Отметка</span><b>'+(vote>0?'+10':vote<0?'−10':'нет')+'</b></div><div class="inforow"><span>Куплено</span><b>'+(bought>0?'+':'')+bought+'</b></div><div class="inforow"><span>Баланс МТК</span><b>'+(balance==null?'не найден':money(balance)+' МТК')+'</b></div></div>'+(locked?'<div class="game-pref-mobile-empty">🔒 '+esc(lockText||'Расписание уже составлено. Приоритеты заблокированы.')+'</div>':'')+gpEventActions(ev,false)+'</div>',{w:520});
+  const assignedText=(ev.assignedEmployees||[]).length?(ev.assignedEmployees||[]).join(', '):'Не указаны';
+  openModal('<div class="game-pref-detail"><div class="game-pref-detail-title">'+esc(ev.displayTitle||ev.title||'Мероприятие')+'</div><div class="game-pref-detail-meta">'+esc(ev.dateDisplay||ev.dateKey)+' · '+esc(ev.time||'')+'<br>'+esc(ev.place||ev.location||'Площадка не определена')+(ev.participantCount?' · '+esc(ev.participantCount)+' чел.':'')+'</div><div class="sect"><div class="inforow"><span>Сотрудники</span><b>'+esc(assignedText)+'</b></div><div class="inforow"><span>Ваш приоритет</span><b>'+(total>0?'+':'')+total+'</b></div><div class="inforow"><span>Отметка</span><b>'+(vote>0?'+10':vote<0?'−10':'нет')+'</b></div><div class="inforow"><span>Куплено</span><b>'+(bought>0?'+':'')+bought+'</b></div><div class="inforow"><span>Баланс МТК</span><b>'+(balance==null?'не найден':money(balance)+' МТК')+'</b></div></div>'+(locked?'<div class="game-pref-mobile-empty">🔒 '+esc(lockText||'Расписание уже составлено. Приоритеты заблокированы.')+'</div>':'')+gpEventActions(ev,false)+'</div>',{w:520});
 }
 async function gamePreferenceVote(button){
   const id=String(button.dataset.id||''),dateKey=String(button.dataset.date||'');
@@ -2223,7 +2227,9 @@ async function saveCurrentAssignmentQuestion(){
 }
 async function continueAssignmentAfterQuestions(){
   const preview=S.assign.preview;if(!preview)return;
-  if(S.assign.mode==='reconcile'&&!S.assign.reconciliationReviewed){showAssignmentReconciliation();return;}
+  // Текущие расписания не пересобираем и не запускаем авторасстановку.
+  // После опроса неизвестных названий показываем только список различий и выбор области ручной проверки.
+  if(S.assign.mode==='reconcile') { showAssignmentReconciliation(); return; }
   const shortages=[];let hasOtherAttention=false;
   (S.assign.dayNames||[]).forEach(day=>{
     const data=preview.days&&preview.days[day];if(!data)return;
@@ -2236,21 +2242,49 @@ async function continueAssignmentAfterQuestions(){
 }
 function showAssignmentReconciliation(){
   const rows=[];const counts={added:0,removed:0,changed:0,unchanged:0,warning:0};
+  const dayMeta={};
   (S.assign.dayNames||[]).forEach(day=>{
     const d=S.assign.preview.days&&S.assign.preview.days[day];if(!d)return;
+    dayMeta[day]={dateKey:d.dateKey,affectedCount:Number(d.affectedCount)||0,broadImpact:!!d.broadImpact,scope:d.suggestedReviewScope||'event',fullDayProposal:d.fullDayProposal||null,fullDayProposalError:d.fullDayProposalError||''};
     (d.calendarReconciliation||[]).forEach(x=>{rows.push({day:day,dateKey:d.dateKey,...x});if(counts[x.status]!==undefined)counts[x.status]++;});
   });
   const statusLabel={added:'Добавлено',removed:'Удалено',changed:'Изменено',unchanged:'Без изменений',warning:'Предупреждение'};
   const statusColor={added:'var(--ok)',removed:'var(--bad)',changed:'var(--warn)',unchanged:'var(--mut)',warning:'var(--warn)'};
   let content='';let lastDay='';
   rows.forEach(x=>{
-    if(x.day!==lastDay){lastDay=x.day;content+='<h4 style="margin:12px 0 6px">'+esc(x.day+' · '+assignmentDateLabel(x.dateKey))+'</h4>';}
+    if(x.day!==lastDay){
+      lastDay=x.day;
+      const meta=dayMeta[x.day]||{};
+      const affected=meta.affectedCount||0;
+      const recommended=meta.scope==='day'?'day':'event';
+      let dayProposalHtml='';
+      if(meta.fullDayProposal&&Array.isArray(meta.fullDayProposal.games)){
+        const gamesHtml=meta.fullDayProposal.games.map(g=>'<div class="small" style="margin:4px 0"><b>'+esc(g.time||'')+' · '+esc(g.place||'')+'</b> — '+esc(g.eventTitle||'Мероприятие')+'<br><span class="mut">Предлагается: '+esc((g.employees||[]).join(', ')||'нет кандидатов')+(g.requiredStaff?' · требуется '+g.requiredStaff:'')+'</span></div>').join('');
+        const unfilledHtml=(meta.fullDayProposal.unfilledPositions||[]).length?'<div class="small" style="color:var(--bad);margin-top:6px"><b>Незакрытые позиции:</b> '+(meta.fullDayProposal.unfilledPositions||[]).map(u=>esc([u.place,u.eventTitle,u.time,u.reason].filter(Boolean).join(' · '))).join('<br>')+'</div>':'';
+        dayProposalHtml='<details class="card" style="padding:9px;margin-top:8px"><summary style="cursor:pointer;font-weight:700">Посмотреть вариант полного перераспределения · не применён</summary><div class="small mut" style="margin-top:6px">Это отдельная симуляция по календарю, доступности и правилам авторасстановки. Она не меняет сохранённые назначения, пока вы явно не выберете этот вариант.</div>'+gamesHtml+unfilledHtml+'</details>';
+      } else if(meta.fullDayProposalError){
+        dayProposalHtml='<div class="small mut" style="margin-top:6px">Вариант полного дня не рассчитан: '+esc(meta.fullDayProposalError)+'. Можно проверить день вручную.</div>';
+      }
+      content+='<div class="card" style="padding:10px;margin:12px 0 7px"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><h4 style="margin:0">'+esc(x.day+' · '+assignmentDateLabel(x.dateKey))+'</h4><span class="pill">Изменений: '+affected+'</span></div>'+
+        (affected?'<label class="f" style="margin:8px 0 0"><span>Как обработать этот день</span><select class="inp" data-reconcile-scope="'+esc(x.day)+'">'+
+          '<option value="event" '+(recommended==='event'?'selected':'')+'>Точечно — изменить только затронутые игры</option>'+
+          '<option value="day" '+(recommended==='day'?'selected':'')+'>Весь день — открыть текущий состав для ручной проверки</option>'+
+          (meta.fullDayProposal?'<option value="proposal">Вставить предложенный вариант полного дня в редактор</option>':'')+
+          '<option value="skip">Пропустить изменения этого дня</option></select></label>':'')+
+        (meta.broadImpact?'<div class="small mut" style="margin-top:6px">Изменение времени, площадки, типа или количества сотрудников может повлиять на другие игры дня. Ни один сотрудник не будет переставлен автоматически.</div>':'')+dayProposalHtml+
+        '</div>';
+    }
     const label=statusLabel[x.status]||x.status||'Изменение';
-    content+='<div class="card" style="padding:9px;margin:6px 0"><div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><b>'+esc(x.eventTitle||x.oldTitle||'Мероприятие')+'</b><span style="font-weight:700;color:'+statusColor[x.status]+'">'+esc(label)+'</span></div><div class="small mut">'+esc((x.place||'')+(x.time?' · '+x.time:''))+'</div>'+(x.details&&x.details.length?'<div class="small" style="margin-top:5px">'+x.details.map(esc).join('<br>')+'</div>':'')+'</div>';
+    const current=(x.assignedEmployees||[]).length?x.assignedEmployees.join(', '):'Сотрудники не определены';
+    const candidates=(x.candidateSuggestions||[]).slice(0,5);
+    const candidateHtml=candidates.length?'<div class="small" style="margin-top:7px"><b>Возможные кандидаты (подсказка, никого не назначаем):</b><div style="margin-top:3px">'+candidates.map((c,i)=>'<div>• '+esc(c.employee)+' · score '+Number(c.score||0).toFixed(1)+' · УВ '+Number(c.totalUv||0).toFixed(2)+' · '+esc(c.availability||'')+'</div>').join('')+'</div></div>':((x.status==='added'||x.status==='changed')?'<div class="small mut" style="margin-top:6px">Кандидаты не рассчитаны: проверьте доступность и ограничения вручную.</div>':'');
+    content+='<div class="card" style="padding:9px;margin:6px 0"><div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><b>'+esc(x.eventTitle||x.oldTitle||'Мероприятие')+'</b><span style="font-weight:700;color:'+statusColor[x.status]+'">'+esc(label)+'</span></div><div class="small mut">'+esc((x.place||'')+(x.time?' · '+x.time:''))+'</div>'+
+      '<div class="small" style="margin-top:5px"><b>Сейчас назначены:</b> '+esc(current)+'</div>'+
+      (x.details&&x.details.length?'<div class="small" style="margin-top:5px">'+x.details.map(esc).join('<br>')+'</div>':'')+candidateHtml+'</div>';
   });
   const summary=['added','removed','changed','unchanged'].map(k=>'<span class="pill">'+statusLabel[k]+': <b>'+counts[k]+'</b></span>').join(' ');
-  const body=rows.length?content:'<div class="empty">Изменений не обнаружено.</div>';
-  openModal('<h3>🔄 Сверка текущего расписания с календарём</h3><p class="small mut">Период: '+esc(S.assign.label||'')+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">'+summary+'</div><div style="max-height:48vh;overflow:auto">'+body+'</div><div class="card" style="padding:10px;margin-top:10px"><b>Что будет сохранено</b><div class="small">Черновик полностью сформирован по актуальным событиям календаря. Старые записи, которых в календаре больше нет, в черновик не переносятся. Новые, изменённые варианты, типы и число участников учитываются при повторном распределении. Сама таблица пока не меняется.</div></div><div class="mfoot"><button class="btn" data-act="assignQuit">Отмена</button><button class="btn ok" data-act="assignReconcileContinue">Продолжить</button></div>',{w:920});
+  const body=rows.length?content:'<div class="empty">Изменений не обнаружено. Текущие назначения сохранены.</div>';
+  openModal('<h3>🔄 Сверка текущего расписания с календарём</h3><p class="small mut">Период: '+esc(S.assign.label||'')+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">'+summary+'</div><div style="max-height:58vh;overflow:auto">'+body+'</div><div class="card" style="padding:10px;margin-top:10px"><b>Важно: автоматической перерасстановки нет</b><div class="small">Назначенные сотрудники не меняются сами. Прошедшие даты не загружались и не затрагиваются. Новые, изменённые и удалённые мероприятия показаны отдельно; кандидаты — только рекомендации. Выбранные изменения можно внести вручную в редакторе и сохранить только нужные дни. Пропущенные дни и дни без ручных правок останутся нетронутыми.</div></div><div class="mfoot"><button class="btn" data-act="assignQuit">Отмена</button><button class="btn ok" data-act="assignReconcileContinue">Открыть редактор без авторасстановки</button></div>',{w:960});
 }
 function showAssignmentShortage(shortages){
   const items=shortages.map(x=>{
@@ -2311,7 +2345,14 @@ function openAssignmentEditor(){
   S.sched.days={};S.sched.dirty={};S.sched.loading=false;
   (S.assign.dayNames||[]).forEach(day=>{
     const data=preview.days&&preview.days[day];
-    if(data&&!data.error){S.sched.days[day]={values:data.values};S.sched.dirty[day]=true;}
+    if(data&&!data.error){
+      const useFullDayProposal=S.assign.mode==='reconcile'&&S.assign.reviewScopes&&S.assign.reviewScopes[day]==='proposal'&&data.fullDayProposal&&Array.isArray(data.fullDayProposal.values);
+      S.sched.days[day]={values:useFullDayProposal?data.fullDayProposal.values:data.values};
+      // Сверка открывает исходные назначения без изменений. Единственное исключение —
+      // администратор явно выбрал сгенерированный вариант полного дня: он становится
+      // черновиком редактора, но всё равно требует визуальной проверки и сохранения.
+      S.sched.dirty[day]=S.assign.mode==='reconcile'?!!useFullDayProposal:true;
+    }
   });
   S.assign.workflowActive=true;
   openSchedule(S.assign.dayNames[0]);
@@ -2320,7 +2361,7 @@ function openDayModal(){
   openModal('<h3>🗓️ Выберите период расписания</h3><p class="mut">Выбирается не отдельный день, а весь рабочий интервал. Скрипт рассчитает все дни интервала одним запуском; до финального подтверждения лист расписания не изменяется.</p><div style="display:flex;flex-direction:column;gap:10px">'+
     '<button class="btn pri" data-act="assignStart" data-cycle="sunday" style="text-align:left;padding:16px"><b style="font-size:15px">ПОНЕДЕЛЬНИК — ЧЕТВЕРГ</b><div class="small" style="margin-top:5px">Период из 4 дней · запуск цикла в воскресенье</div></button>'+
     '<button class="btn pri" data-act="assignStart" data-cycle="wednesday" style="text-align:left;padding:16px"><b style="font-size:15px">ПЯТНИЦА — ВОСКРЕСЕНЬЕ</b><div class="small" style="margin-top:5px">Период из 3 дней · запуск цикла в среду</div></button>'+
-    '<button class="btn" data-act="assignEditCurrent" style="text-align:left;padding:16px;border:1px solid var(--ok)"><b style="font-size:15px">🔄 РЕДАКТИРОВАТЬ ТЕКУЩЕЕ РАСПИСАНИЕ</b><div class="small" style="margin-top:5px">Сверить все 7 дней с календарём и исправить добавленные, удалённые и изменённые мероприятия</div></button></div>',{w:560});
+    '<button class="btn" data-act="assignEditCurrent" style="text-align:left;padding:16px;border:1px solid var(--ok)"><b style="font-size:15px">🔄 РЕДАКТИРОВАТЬ ТЕКУЩЕЕ РАСПИСАНИЕ</b><div class="small" style="margin-top:5px">Сверить календарь с сегодняшними и будущими днями. Прошедшие дни не затрагиваются</div></button></div>',{w:560});
 }
 
 async function openSchedule(day){
@@ -2339,7 +2380,7 @@ if(!S.sched.headers)S.sched.headers=await api('getScheduleHeaders');
 let loaded=0;
 for(const d of DAYS){
 if(!S.sched.days[d]){
-try{const data=await api('getScheduleDataWithCalendar',d);
+try{const data=await api('getScheduleDataForDay',d);
 if(data&&!data.error){S.sched.days[d]=data;S.sched.dirty[d]=false;normalizeDay(d,data);}}catch(e){console.warn(d,e.message);}
 }
 loaded++;const el=$('schedLoad');if(el)el.innerHTML='<span class="spin"></span> Загружено '+loaded+' из 7 дней…';
@@ -2377,7 +2418,9 @@ const target=new Date(monday);target.setDate(monday.getDate()+di);
 const targetISO=iso(target);
 const blocks=[{s:0,c:'#b5b5b5',n:'Подземка'},{s:6,c:'#dad291',n:'Вышка'},{s:12,c:'#69c144',n:'Парк'},{s:18,c:'#d54488',n:'Выезд'}];
 const tabDays=(S.assign&&S.assign.workflowActive)?S.assign.dayNames:DAYS;
-let h=(S.assign&&S.assign.workflowActive?'<div class="small mut" style="margin-bottom:8px">🤖 '+esc(S.assign.label)+' · предварительная версия · до сохранения лист не изменяется</div>':'')+'<div class="sched-tabs" id="schedTabs">'+tabDays.map(d=>'<button class="sched-tab'+(d===day?' on':'')+'" data-act="schedDay" data-d="'+d+'">'+d.slice(0,2)+(S.sched.dirty[d]?'<span class="dot"></span>':'')+'</button>').join('')+'</div>';
+let reviewScope=S.assign&&S.assign.reviewScopes?S.assign.reviewScopes[day]:'';
+let reviewScopeText=reviewScope==='day'?'Полный ручной пересмотр дня: проверьте все мероприятия и при необходимости измените назначения.':reviewScope==='proposal'?'Выбран предложенный вариант полного дня. Он загружен как черновик; проверьте все строки перед сохранением.':reviewScope==='event'?'Точечная проверка: меняйте только затронутые мероприятия. Остальные назначения оставьте без изменений.':'Автоматических назначений нет. Изменения дня сохраняются только после правки полей.';
+let h=(S.assign&&S.assign.workflowActive?(S.assign.mode==='reconcile'?'<div class="card" style="padding:9px;margin-bottom:8px"><b>🔎 Ручная сверка · '+esc(S.assign.label)+'</b><div class="small mut">'+esc(reviewScopeText)+' Прошедшие дни исключены.</div></div>':'<div class="small mut" style="margin-bottom:8px">🤖 '+esc(S.assign.label)+' · предварительная версия · до сохранения лист не изменяется</div>'):'')+'<div class="sched-tabs" id="schedTabs">'+tabDays.map(d=>'<button class="sched-tab'+(d===day?' on':'')+'" data-act="schedDay" data-d="'+d+'">'+d.slice(0,2)+(S.sched.dirty[d]?'<span class="dot"></span>':'')+'</button>').join('')+'</div>';
 blocks.forEach((b,bi)=>{
 const dateStr=String(data.values[0][b.s]||'');
 const p=dateStr.split('.');
@@ -2396,7 +2439,7 @@ h+='<td style="min-width:'+(c===3?150:110)+'px"><textarea class="sched-ta" rows=
 }
 h+='</tr></tbody></table></div></div>';
 });
-h+='<div class="sched-actions">'+(S.assign&&S.assign.workflowActive?'<button class="btn" data-act="assignDiagnostics">🔎 Логика назначений</button>':'')+'<button class="btn ok" data-act="schedSave" id="schedSaveBtn">💾 '+(S.assign&&S.assign.workflowActive?'Сохранить расписание':'Сохранить ВСЕ дни')+'</button>'+
+h+='<div class="sched-actions">'+(S.assign&&S.assign.workflowActive&&S.assign.mode!=='reconcile'?'<button class="btn" data-act="assignDiagnostics">🔎 Логика назначений</button>':'')+'<button class="btn ok" data-act="schedSave" id="schedSaveBtn">💾 '+(S.assign&&S.assign.workflowActive?'Сохранить расписание':'Сохранить ВСЕ дни')+'</button>'+
 '<button class="btn pri" data-act="schedSend" id="schedSendBtn">📨 Отправить расписание</button>'+
 '<button class="btn" data-act="schedSummary">📋 Сводка</button></div>';
 root.innerHTML=h;
@@ -3315,7 +3358,7 @@ hView:t=>{S.hist.view=t.dataset.v;drawHistory($('partBody'));},
 histCard:t=>histCard(t.dataset.n),
 assignStart:t=>startAssignmentWorkflow(t.dataset.cycle),
 assignEditCurrent:()=>startCurrentScheduleEditWorkflow(),
-assignReconcileContinue:()=>{closeAllModals();S.assign.reconciliationReviewed=true;continueAssignmentAfterQuestions();},
+assignReconcileContinue:()=>{S.assign.reviewScopes={};document.querySelectorAll('[data-reconcile-scope]').forEach(x=>{S.assign.reviewScopes[x.dataset.reconcileScope]=x.value;});S.assign.dayNames=(S.assign.dayNames||[]).filter(d=>S.assign.reviewScopes[d]!=='skip');if(!S.assign.dayNames.length){closeAllModals();S.assign.workflowActive=false;S.assign.preview=null;S.assign.questionQueue=[];S.sched.days={};S.sched.dirty={};S.sched.loading=false;info('Изменения всех дней пропущены. Сохранённое расписание не менялось.');return;}const invalidProposal=S.assign.dayNames.filter(d=>S.assign.reviewScopes[d]==='proposal'&&!(S.assign.preview.days[d]&&S.assign.preview.days[d].fullDayProposal&&Array.isArray(S.assign.preview.days[d].fullDayProposal.values)));if(invalidProposal.length){bad('Для выбранных дней нет готового варианта полного распределения: '+invalidProposal.join(', '));return;}S.assign.reconciliationReviewed=true;openAssignmentEditor();},
 assignQuit:()=>{closeAllModals();S.assign.workflowActive=false;S.assign.preview=null;S.assign.questionQueue=[];S.sched.days={};S.sched.dirty={};S.sched.loading=false;showDashboard();},
 assignRestart:()=>S.assign.mode==='reconcile'?startCurrentScheduleEditWorkflow():startAssignmentWorkflow(S.assign.cycle),
 assignDiagnostics:()=>showAssignmentDiagnostics(),
