@@ -616,6 +616,7 @@ return h+'</span></span>';
 const S={name:'',role:'',month:'',zMonth:'',parts:{},tried:{},totals:null,category:null,view:'home',
 empList:[],graphicAll:{},
 sched:{headers:null,days:{},dirty:{},day:null,loading:false},
+assign:{workflowActive:false,cycle:null,label:'',dayNames:[],preview:null,questionIndex:0,questionQueue:[],activeQuestion:null},
 hist:{loaded:false,headers:[],blocks:[],employees:[],dates:[],sel:new Set(),view:'cards',scale:0.85,from:'',to:'',place:''},
 gf:{f:null,last:null},
 an:{start:null,end:null,sort:{field:'events',dir:'desc'},data:null,general:null},
@@ -1453,13 +1454,230 @@ return'<td style="'+st+'">'+esc(c.text)+'</td>';}).join('')+'</tr>';
 });
 box.innerHTML=h+'</tbody></table></div>';
 }
-function openDayModal(){
-openModal('<h3>Выберите день недели</h3><div style="display:flex;flex-direction:column;gap:8px">'+
-DAYS.map(d=>'<button class="btn pri" data-act="schedDay" data-d="'+d+'">'+d+'</button>').join('')+'</div>');
+function assignmentLoadingModal(text){
+  closeAllModals();
+  openModal('<h3>🤖 Составление расписания</h3><div class="empty"><span class="spin"></span> '+esc(text||'Выполняется расчёт…')+'</div>',{w:460});
 }
+function assignmentDateLabel(key){
+  const p=String(key||'').split('-');
+  return p.length===3?p[2]+'.'+p[1]+'.'+p[0]:String(key||'');
+}
+async function startAssignmentWorkflow(cycle){
+  S.assign={workflowActive:false,cycle:cycle,label:'',dayNames:[],preview:null,questionIndex:0,questionQueue:[],activeQuestion:null};
+  assignmentLoadingModal('Загружаю игры из расписания и календаря, анализирую доступность и распределяю сотрудников…');
+  try{
+    const preview=await api('createAssignmentPreview',cycle);
+    if(!preview||!preview.days)throw new Error('Сервер не вернул результат предварительной расстановки.');
+    S.assign.preview=preview;S.assign.label=preview.label||'';S.assign.dayNames=preview.dayNames||[];
+    if(preview.errors&&preview.errors.length){
+      closeAllModals();openModal('<h3>❌ Не удалось составить расписание полностью</h3><div class="err" style="display:block">'+preview.errors.map(esc).join('<br>')+'</div><p class="mut">Данные таблицы не изменены.</p><div class="mfoot"><button class="btn" data-act="mclose">Закрыть</button></div>',{w:600});return;
+    }
+    S.assign.questionQueue=preview.questionnaireQueue||[];
+    S.assign.questionIndex=0;
+    if(S.assign.questionQueue.length){showAssignmentQuestionnaire();return;}
+    await continueAssignmentAfterQuestions();
+  }catch(e){closeAllModals();bad('Ошибка авторасстановки: '+e.message);}
+}
+function assignmentQuestionRowsHtml(variants){
+  variants=(variants&&variants.length?variants:['']);
+  return variants.map(v=>assignmentQuestionRowHtml(v)).join('');
+}
+function assignmentQuestionRowHtml(variant){
+  const row=variant&&typeof variant==='object'?variant:{variant:variant};
+  const value=(x)=>x===null||x===undefined?'':String(x);
+  return '<tr class="assign-q-row">'+
+    '<td><input class="inp qv-variant" type="number" min="1" max="3" step="1" value="'+esc(value(row.variant))+'" placeholder="—"></td>'+
+    '<td><input class="inp qv-staff" type="number" min="1" step="1" value="'+esc(value(row.staff))+'" placeholder="по правилу"></td>'+
+    '<td><input class="inp qv-duration" type="number" min="0" step="1" value="'+esc(value(row.durationMin))+'" placeholder="мин"></td>'+
+    '<td><input class="inp qv-main" type="number" min="0" step="1" value="'+esc(value(row.mainPhaseMin))+'" placeholder="мин"></td>'+
+    '<td><input class="inp qv-rest" type="number" min="0" step="1" value="'+esc(value(row.guestBreakMin))+'" placeholder="мин"></td>'+
+    '<td><input class="inp qv-interactive" type="number" min="0" step="1" value="'+esc(value(row.interactiveMin))+'" placeholder="мин"></td>'+
+    '<td><input class="inp qv-extras" type="text" value="'+esc(value(row.extras))+'" placeholder="Например: 30 мин интерактивов"></td>'+
+    '<td><button type="button" class="btn sm bad" data-act="assignQRemoveRow" title="Удалить вариант">✕</button></td></tr>';
+}
+function showAssignmentQuestionnaire(){
+  closeAllModals();
+  const q=S.assign.questionQueue[S.assign.questionIndex];
+  if(!q){continueAssignmentAfterQuestions();return;}
+  S.assign.activeQuestion=q;
+  const ctx=q.context||{};
+  const existing=ctx.existingRule||null;
+  const variants=(ctx.existingRows&&ctx.existingRows.length)?ctx.existingRows:((ctx.detectedVariants||[]).length?ctx.detectedVariants:['']);
+  const title=q.eventTitleAsInSchedule||q.eventId||'Новое мероприятие';
+  const canonical=q.canonicalName||title;
+  const aliasValues=[...(existing&&existing.aliases||[]),title,...(q.occurrences||[]).map(x=>x.title||'')].filter(Boolean);
+  const samples=(ctx.rawSamples||[]).concat((q.occurrences||[]).flatMap(x=>x.rawSamples||[]));
+  const occurrences=(q.occurrences||[]).map(x=>esc(x.day+' '+assignmentDateLabel(x.dateKey)+' · '+(x.place||'')+' · '+(x.time?(x.time.from+'–'+x.time.to):''))).join('<br>');
+  const ov=openModal('<h3>❓ Новое или требующее уточнения мероприятие</h3>'+ 
+    '<div class="pill warn">Опрос '+(S.assign.questionIndex+1)+' из '+S.assign.questionQueue.length+'</div>'+ 
+    '<p style="margin:8px 0"><b>'+esc(title)+'</b></p>'+ 
+    '<div class="small mut" style="margin-bottom:8px">'+(occurrences||'Мероприятие найдено в расписании.')+'</div>'+ 
+    (samples.length?'<div class="small" style="background:var(--surface-2);padding:8px;border-radius:8px;margin-bottom:10px">Исходные строки: '+esc([...new Set(samples)].join(' · '))+'</div>':'')+
+    '<div class="grid2">'+
+      '<label class="f"><span>Каноническое название</span><input class="inp" id="aqName" value="'+esc(canonical)+'" required></label>'+ 
+      '<label class="f"><span>event_id (латиница, цифры, _)</span><input class="inp" id="aqId" value="'+esc(q.eventId||('auto_'+Date.now().toString(36)+'_'+(S.assign.questionIndex+1)))+'" required></label>'+ 
+    '</div>'+ 
+    '<label class="f"><span>Алиасы и сокращения через ;</span><input class="inp" id="aqAliases" value="'+esc([...new Set(aliasValues)].join('; '))+'"></label>'+ 
+    '<div class="grid2">'+
+      '<label class="f"><span>Тип мероприятия</span><select class="inp" id="aqType"><option value="обычная">Обычная</option><option value="сюжетная">Сюжетная</option><option value="комбинированная">Комбинированная</option><option value="архив">Архив</option></select></label>'+ 
+      '<label class="f"><span>Колонка расписания</span><select class="inp" id="aqTarget"><option value="ЛТ">ЛТ</option><option value="Сюжет">Сюжет / Персонаж</option><option value="Сюжет / Персонаж">Сюжет / Персонаж (полная метка)</option></select></label>'+ 
+    '</div>'+ 
+    '<div class="grid2">'+
+      '<label class="f"><span>Правило количества сотрудников</span><select class="inp" id="aqStaffRule"><option value="fixed">Фиксированное</option><option value="dk_players">ДК: по количеству игроков</option><option value="birthday_players">ДР: по количеству игроков</option><option value="participants_over_20">2 сотрудника при более 20 игроках</option><option value="manual">Требует ручного определения</option></select></label>'+ 
+      '<label class="f"><span>По умолчанию, если число игроков неизвестно</span><input class="inp" id="aqDefaultStaff" type="number" min="1" step="1" value="'+esc((existing&&existing.defaultStaff)||q.existingStaff||'')+'" placeholder="Кол-во сотрудников"></label>'+ 
+    '</div>'+ 
+    '<div class="grid2">'+
+      '<label class="f"><span>Игроков от</span><input class="inp" id="aqPlayersMin" type="number" min="0" value="'+esc(existing&&existing.playersMin||'')+'" placeholder="не задано"></label>'+ 
+      '<label class="f"><span>Игроков до</span><input class="inp" id="aqPlayersMax" type="number" min="0" value="'+esc(existing&&existing.playersMax||'')+'" placeholder="не задано"></label>'+ 
+    '</div>'+ 
+    '<div style="display:flex;gap:14px;flex-wrap:wrap;margin:8px 0">'+
+      '<label><input id="aqRequiresMale" type="checkbox" '+(existing&&existing.requiresMale?'checked':'')+'> Обязательно нужен мужчина</label>'+ 
+      '<label><input id="aqMalePreferred" type="checkbox" '+(existing&&existing.malePreferred?'checked':'')+'> Мужчина предпочтителен</label>'+ 
+    '</div>'+ 
+    '<h4 style="margin:12px 0 6px">Варианты и параметры</h4>'+ 
+    '<div class="small mut" style="margin-bottom:6px">Номер варианта можно оставить пустым, если он один. Для каждого варианта укажите число сотрудников и длительность.</div>'+ 
+    '<div class="tscroll" style="max-height:28vh"><table class="dt" style="min-width:780px"><thead><tr><th>Вариант</th><th>Сотрудники</th><th>Всего, мин</th><th>Основа, мин</th><th>Отдых, мин</th><th>Интерактивы, мин</th><th>Допы</th><th></th></tr></thead><tbody id="assignQuestionRows">'+assignmentQuestionRowsHtml(variants)+'</tbody></table></div>'+ 
+    '<button type="button" class="btn sm" data-act="assignQAddRow" style="margin-top:7px">＋ Добавить вариант</button>'+ 
+    '<label class="f"><span>Особенности и ограничения</span><textarea class="inp" id="aqSpecial" rows="2" placeholder="Возраст, роли, условия, мужчина и т. п."></textarea></label>'+ 
+    '<label class="f"><span>Примечания</span><textarea class="inp" id="aqNotes" rows="2"></textarea></label>'+ 
+    '<div class="mfoot"><button class="btn" data-act="assignQuit">Остановить</button><button class="btn ok" id="assignQuestionSave">💾 Сохранить правило и продолжить</button></div>',{w:980});
+  if(!ov)return;
+  $('aqType').value=(existing&&existing.type)||(/сюжет/i.test(q.eventType||'')?'сюжетная':(/комбинир/i.test(q.eventType||'')?'комбинированная':'обычная'));
+  $('aqTarget').value=/сюжет/i.test(q.targetColumn||'')?'Сюжет':'ЛТ';
+  $('aqStaffRule').value=(existing&&existing.staffRule)||'fixed';
+  $('aqSpecial').value=(existing&&existing.specialRequirements)||'';
+  $('aqNotes').value=(existing&&existing.notes)||'';
+  $('assignQuestionSave').onclick=saveCurrentAssignmentQuestion;
+}
+function collectAssignmentQuestionPayload(){
+  const val=id=>{const el=$(id);return el?el.value.trim():'';};
+  const num=id=>{const v=val(id);return v===''?'':Number(v);};
+  const id=val('aqId').toLowerCase();
+  if(!/^[a-z0-9_]+$/.test(id))throw new Error('event_id должен содержать только латинские буквы, цифры и _.');
+  const name=val('aqName');if(!name)throw new Error('Укажите название мероприятия.');
+  const rows=[...document.querySelectorAll('#assignQuestionRows .assign-q-row')].map(tr=>{
+    const read=sel=>tr.querySelector(sel)?.value.trim()||'';
+    return {variant:read('.qv-variant'),staff:read('.qv-staff'),durationMin:read('.qv-duration'),mainPhaseMin:read('.qv-main'),guestBreakMin:read('.qv-rest'),interactiveMin:read('.qv-interactive'),extras:read('.qv-extras')};
+  });
+  if(!rows.length)throw new Error('Добавьте хотя бы один вариант мероприятия.');
+  const staffRule=val('aqStaffRule');
+  if((staffRule==='fixed'||staffRule==='manual'||staffRule==='participants_over_20')&&(!rows.length||rows.some(r=>!(Number(r.staff)>0))))throw new Error('Для выбранного правила укажите базовое число сотрудников для каждого варианта.');
+  if((staffRule==='dk_players'||staffRule==='birthday_players')&&!(Number(val('aqDefaultStaff'))>0))throw new Error('Для расчёта по игрокам укажите число сотрудников по умолчанию, если количество участников неизвестно.');
+  const variants=rows.map(r=>r.variant).filter(Boolean);
+  if(new Set(variants).size!==variants.length)throw new Error('Номер варианта не должен повторяться.');
+  return {id:id,name:name,canonicalName:name,aliases:val('aqAliases'),type:val('aqType'),targetColumn:val('aqTarget'),staffRule:staffRule,
+    defaultStaff:num('aqDefaultStaff'),playersMin:num('aqPlayersMin'),playersMax:num('aqPlayersMax'),requiresMale:!!$('aqRequiresMale')?.checked,
+    malePreferred:!!$('aqMalePreferred')?.checked,specialRequirements:val('aqSpecial'),notes:val('aqNotes'),rows:rows};
+}
+async function saveCurrentAssignmentQuestion(){
+  const btn=$('assignQuestionSave');if(!btn)return;
+  let payload;try{payload=collectAssignmentQuestionPayload();}catch(e){bad(e.message);return;}
+  btn.disabled=true;btn.innerHTML='<span class="spin"></span> Сохранение правила…';
+  try{
+    const result=await api('saveAssignmentEventRule',payload);
+    if(!result||result.error||result.ok===false)throw new Error(result&&result.message||result&&result.error||'Не удалось сохранить правило.');
+    S.assign.questionIndex++;
+    if(S.assign.questionIndex<S.assign.questionQueue.length){showAssignmentQuestionnaire();return;}
+    assignmentLoadingModal('Правила сохранены. Повторно рассчитываю все дни цикла…');
+    const preview=await api('createAssignmentPreview',S.assign.cycle);
+    if(!preview||!preview.days)throw new Error('Не удалось пересчитать расписание после опроса.');
+    if(preview.errors&&preview.errors.length)throw new Error(preview.errors.join('; '));
+    if(preview.questionnaireQueue&&preview.questionnaireQueue.length){
+      S.assign.preview=preview;
+      closeAllModals();openModal('<h3>⚠️ Остались нераспознанные мероприятия</h3><p>После сохранения правил часть названий всё ещё не распознаётся. Проверьте алиасы и event_id в листе «Типы мероприятий».</p><div class="small">'+preview.questionnaireQueue.map(q=>'• '+esc(q.eventTitleAsInSchedule)).join('<br>')+'</div><div class="mfoot"><button class="btn" data-act="assignQuit">Закрыть</button><button class="btn pri" data-act="assignRestart">Повторить расчёт</button></div>',{w:600});return;
+    }
+    S.assign.preview=preview;S.assign.label=preview.label||S.assign.label;S.assign.dayNames=preview.dayNames||S.assign.dayNames;
+    await continueAssignmentAfterQuestions();
+  }catch(e){btn.disabled=false;btn.textContent='💾 Сохранить правило и продолжить';bad(e.message);}
+}
+async function continueAssignmentAfterQuestions(){
+  const preview=S.assign.preview;if(!preview)return;
+  const shortages=[];let hasOtherAttention=false;
+  (S.assign.dayNames||[]).forEach(day=>{
+    const data=preview.days&&preview.days[day];if(!data)return;
+    (data.staffShortage||[]).forEach(x=>shortages.push({day:day,dateKey:data.dateKey, ...x}));
+    if((data.unfilledPositions||[]).length||(data.staffingReviewGames||[]).length||(data.untimedGames||[]).length||(data.calendarStaffingReview||[]).length)hasOtherAttention=true;
+  });
+  if(shortages.length||hasOtherAttention){showAssignmentShortage(shortages);return;}
+  showAssignmentDiagnostics();
+}
+function showAssignmentShortage(shortages){
+  const items=shortages.map(x=>{
+    const suggestions=x.candidateSuggestions||[];
+    const near=suggestions.filter(v=>v.kind==='near');
+    const unknown=suggestions.filter(v=>v.kind==='unknown');
+    const suggestHtml=(arr,label)=>arr.length?'<div class="small" style="margin-top:4px"><b>'+label+':</b> '+arr.map(v=>esc(v.employee+(v.range?' ('+v.range+')':'')+(v.distanceMin!=null?' · '+v.distanceMin+' мин':''))).join(', ')+'</div>':'';
+    return '<div class="card" style="padding:10px;margin:8px 0"><b>'+esc(x.eventTitle)+'</b><div class="small mut">'+esc(x.day+' · '+assignmentDateLabel(x.dateKey)+' · '+x.place+' · '+x.time)+'</div><div style="margin-top:4px">Назначено '+x.assigned+' из '+x.required+' · не хватает <b>'+x.missing+'</b></div>'+suggestHtml(near,'Близкие диапазоны')+suggestHtml(unknown,'График не заполнен')+'</div>';
+  }).join('');
+  const unfilled=(S.assign.dayNames||[]).flatMap(day=>(S.assign.preview.days[day]?.unfilledPositions||[]).map(x=>({day,...x})));
+  const other=(S.assign.dayNames||[]).flatMap(day=>{
+    const d=S.assign.preview.days[day]||{};
+    const staffing=(d.staffingReviewGames||[]).map(x=>day+' · '+(x.place||'')+' · '+x.title+' — '+x.reason);
+    const untimed=(d.untimedGames||[]).map(x=>day+' · '+(x.place||'')+' · '+x.title+' — не распознано время');
+    const calendar=(d.calendarStaffingReview||[]).map(x=>day+' · '+(x.place||'')+' · '+(x.game||'Событие календаря')+' — '+(x.message||x.status||'требуется проверка'));
+    return staffing.concat(untimed,calendar);
+  });
+  const hasShortage=shortages.length>0;
+  const title=hasShortage?'⚠️ Нехватка сотрудников':'⚠️ Требуют внимания перед ручной корректировкой';
+  const intro=hasShortage
+    ?'Некоторые позиции не удалось закрыть автоматически. Ниже показаны сотрудники с близким диапазоном доступности или незаполненным графиком. Ваня и Овчинников Николай намеренно исключены из списка.'
+    :'Незакрытые позиции, события с неуточнёнными параметрами или проблемы сопоставления календаря. До ручной корректировки проверьте перечисленные пункты.';
+  openModal('<h3>'+title+'</h3><p>'+intro+'</p><div style="max-height:48vh;overflow:auto">'+(items||'')+(unfilled.length?'<h4>Незакрытые позиции</h4>'+unfilled.map(x=>'<div class="small">• '+esc(x.day+' · '+x.place+' · '+x.eventTitle+' · место '+x.slot)+(x.rejectionReasons&&x.rejectionReasons.length?'<div class="mut">'+esc(x.rejectionReasons.join(' | '))+'</div>':'')+'</div>').join(''):'')+(other.length?'<h4>Требуют проверки отдельно</h4>'+other.map(x=>'<div class="small">• '+esc(x)+'</div>').join(''):'')+'</div><div class="mfoot"><button class="btn" data-act="assignQuit">Отмена</button><button class="btn pri" data-act="assignDiagnostics">Далее: логика назначений</button></div>',{w:820});
+}
+function showAssignmentDiagnostics(){
+  const rows=[];
+  (S.assign.dayNames||[]).forEach(day=>{
+    const d=S.assign.preview.days[day];if(!d)return;
+    (d.assignmentDetails||[]).forEach(x=>rows.push({day,dateKey:d.dateKey,...x}));
+  });
+  const grouped={};
+  rows.forEach(x=>{const k=x.day+'|'+x.place;if(!grouped[k])grouped[k]=[];grouped[k].push(x);});
+  let content='';
+  Object.keys(grouped).forEach(key=>{
+    const group=grouped[key];
+    content+='<h4 style="margin:12px 0 6px">'+esc(group[0].day+' · '+assignmentDateLabel(group[0].dateKey)+' · '+group[0].place)+'</h4>';
+    group.forEach(x=>{
+      const alts=(x.alternatives||[]).map(a=>'<div class="small">#'+a.rank+' '+esc(a.employee)+' · score '+Number(a.priorityScore||0).toFixed(2)+' · УВ '+Number(a.totalUvBefore||0).toFixed(2)+' · '+esc(a.priorityBreakdown||'')+'</div>').join('');
+      content+='<div class="card" style="padding:10px;margin:7px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(x.eventTitle)+' · '+esc(x.time)+' · место '+esc(x.slot)+'</b><span class="pill">'+esc(x.employee)+'</span></div><div class="small mut">Оценка: <b>'+Number(x.priorityScore||0).toFixed(2)+'</b> · УВ: '+Number(x.uvBefore||0).toFixed(2)+' + '+Number(x.eventUv||0).toFixed(2)+' = '+Number(x.uvAfter||0).toFixed(2)+'</div><div class="small" style="margin-top:5px">'+esc(x.priorityBreakdown||'')+'</div>'+(x.reasons&&x.reasons.length?'<ul class="small" style="margin:6px 0 0;padding-left:20px">'+x.reasons.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'')+(alts?'<details style="margin-top:7px"><summary class="small">Другие кандидаты</summary>'+alts+'</details>':'')+'</div>';
+    });
+  });
+  (S.assign.dayNames||[]).forEach(day=>{
+    const d=S.assign.preview.days[day];if(!d)return;
+    if((d.assignmentDetails||[]).length===0)content+='<div class="small">'+esc(day)+': автоматических назначений нет.</div>';
+  });
+  const inEditor=!!(S.assign&&S.assign.workflowActive);
+  const closeAction=inEditor?'assignBackToEditing':'assignQuit';
+  const closeLabel=inEditor?'Вернуться к расписанию':'Отмена';
+  const nextButton=inEditor?'':'<button class="btn ok" data-act="assignEdit">Перейти к ручной корректировке →</button>';
+  openModal('<h3>🔎 Почему сотрудники назначены именно так</h3><p class="small mut">Контрольный отчёт авторасстановки. Score — итоговый приоритет для конкретного места, а не постоянный рейтинг сотрудника. УВ показан до и после назначения. Альтернативы раскрываются отдельно.</p><div style="max-height:62vh;overflow:auto">'+(content||'<div class="empty">Назначений нет.</div>')+'</div><div class="mfoot"><button class="btn" data-act="'+closeAction+'">'+closeLabel+'</button>'+nextButton+'</div>',{w:980});
+}
+function openAssignmentEditor(){
+  const preview=S.assign.preview;if(!preview) return;
+  closeAllModals();
+  S.sched.days={};S.sched.dirty={};S.sched.loading=false;
+  (S.assign.dayNames||[]).forEach(day=>{
+    const data=preview.days&&preview.days[day];
+    if(data&&!data.error){S.sched.days[day]={values:data.values};S.sched.dirty[day]=true;}
+  });
+  S.assign.workflowActive=true;
+  openSchedule(S.assign.dayNames[0]);
+}
+function openDayModal(){
+  openModal('<h3>🤖 Составление расписания</h3><p class="mut">Выберите цикл предварительной расстановки. Сначала будут загружены мероприятия и рассчитаны назначения; до финального сохранения лист не меняется.</p><div style="display:flex;flex-direction:column;gap:10px">'+
+    '<button class="btn pri" data-act="assignStart" data-cycle="sunday" style="text-align:left;padding:14px"><b>Воскресенье · ПН–ЧТ</b><div class="small">Составить расписание на понедельник–четверг</div></button>'+
+    '<button class="btn pri" data-act="assignStart" data-cycle="wednesday" style="text-align:left;padding:14px"><b>Среда · ПТ–ВС</b><div class="small">Составить расписание на пятницу–воскресенье</div></button></div>',{w:520});
+}
+
 async function openSchedule(day){
 closeAllModals();S.view='p9';setNav('more');S.sched.day=day;
-$('view').innerHTML='<div class="card"><div class="vhead"><h3>📝 Редактирование расписания</h3><button class="btn sm" data-act="nav" data-nav="home">← Назад</button></div><div id="schedLoad" class="small mut" style="margin-bottom:8px"><span class="spin"></span> Загрузка дней…</div><div id="schedBody"></div></div>';
+$('view').innerHTML='<div class="card"><div class="vhead"><h3>📝 Редактирование расписания</h3><button class="btn sm" data-act="'+(S.assign&&S.assign.workflowActive?'assignQuit':'nav')+'" '+(S.assign&&S.assign.workflowActive?'':'data-nav="home"')+'>← Назад</button></div><div id="schedLoad" class="small mut" style="margin-bottom:8px"><span class="spin"></span> Загрузка дней…</div><div id="schedBody"></div></div>';
+if(S.assign&&S.assign.workflowActive){
+  const allowed=S.assign.dayNames||[];
+  if(allowed.indexOf(day)<0)day=allowed[0];
+  S.sched.day=day;
+  const msg=$('schedLoad');if(msg)msg.textContent='Предварительная расстановка · '+S.assign.label+' · изменения ещё не сохранены';
+  renderScheduleDay(day);return;
+}
 if(S.sched.loading)return;S.sched.loading=true;
 try{
 if(!S.sched.headers)S.sched.headers=await api('getScheduleHeaders');
@@ -1478,6 +1696,7 @@ if(S.sched.days[day])renderScheduleDay(day);
 else $('schedBody').innerHTML='<div class="err">Не удалось загрузить данные дня «'+esc(day)+'».</div>';
 }catch(e){S.sched.loading=false;const b=$('schedBody');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
 }
+
 function normalizeDay(day,data){
 const now=new Date();now.setHours(0,0,0,0);
 const dow=now.getDay();const monday=new Date(now);monday.setDate(now.getDate()-((dow===0)?6:dow-1));
@@ -1502,7 +1721,8 @@ const di=DAYS.indexOf(day);
 const target=new Date(monday);target.setDate(monday.getDate()+di);
 const targetISO=iso(target);
 const blocks=[{s:0,c:'#b5b5b5',n:'Подземка'},{s:6,c:'#dad291',n:'Вышка'},{s:12,c:'#69c144',n:'Парк'},{s:18,c:'#d54488',n:'Выезд'}];
-let h='<div class="sched-tabs" id="schedTabs">'+DAYS.map(d=>'<button class="sched-tab'+(d===day?' on':'')+'" data-act="schedDay" data-d="'+d+'">'+d.slice(0,2)+(S.sched.dirty[d]?'<span class="dot"></span>':'')+'</button>').join('')+'</div>';
+const tabDays=(S.assign&&S.assign.workflowActive)?S.assign.dayNames:DAYS;
+let h=(S.assign&&S.assign.workflowActive?'<div class="small mut" style="margin-bottom:8px">🤖 '+esc(S.assign.label)+' · предварительная версия · до сохранения лист не изменяется</div>':'')+'<div class="sched-tabs" id="schedTabs">'+tabDays.map(d=>'<button class="sched-tab'+(d===day?' on':'')+'" data-act="schedDay" data-d="'+d+'">'+d.slice(0,2)+(S.sched.dirty[d]?'<span class="dot"></span>':'')+'</button>').join('')+'</div>';
 blocks.forEach((b,bi)=>{
 const dateStr=String(data.values[0][b.s]||'');
 const p=dateStr.split('.');
@@ -1521,7 +1741,7 @@ h+='<td style="min-width:'+(c===3?150:110)+'px"><textarea class="sched-ta" rows=
 }
 h+='</tr></tbody></table></div></div>';
 });
-h+='<div class="sched-actions"><button class="btn ok" data-act="schedSave" id="schedSaveBtn">💾 Сохранить ВСЕ дни</button>'+
+h+='<div class="sched-actions">'+(S.assign&&S.assign.workflowActive?'<button class="btn" data-act="assignDiagnostics">🔎 Логика назначений</button>':'')+'<button class="btn ok" data-act="schedSave" id="schedSaveBtn">💾 '+(S.assign&&S.assign.workflowActive?'Сохранить расписание':'Сохранить ВСЕ дни')+'</button>'+
 '<button class="btn pri" data-act="schedSend" id="schedSendBtn">📨 Отправить расписание</button>'+
 '<button class="btn" data-act="schedSummary">📋 Сводка</button></div>';
 root.innerHTML=h;
@@ -1555,17 +1775,19 @@ if(!S.sched.dirty[d]&&dot)dot.remove();
 }
 async function schedSave(){
 const days={};const names=[];
-DAYS.forEach(d=>{if(S.sched.dirty[d]&&S.sched.days[d]){days[d]=S.sched.days[d].values;names.push(d);}});
+const saveDays=(S.assign&&S.assign.workflowActive)?S.assign.dayNames:DAYS;
+saveDays.forEach(d=>{if(S.sched.dirty[d]&&S.sched.days[d]){days[d]=S.sched.days[d].values;names.push(d);}});
 if(!names.length){info('Нет изменений для сохранения');return;}
 const btn=$('schedSaveBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Сохранение…';
 try{
 const r=await api('saveAllScheduleDays',days);
-if(r&&r.error)bad(r.error);
-else{names.forEach(d=>S.sched.dirty[d]=false);renderTabsDirty();ok('Сохранены дни: '+names.join(', ')+'. Цвета графика обновлены.');}
+if(!r||r.error||r.success!==true)bad(r&&r.error||'Сервер не подтвердил сохранение расписания.');
+else{names.forEach(d=>S.sched.dirty[d]=false);renderTabsDirty();ok('Сохранены дни: '+names.join(', ')+'. Цвета графика обновлены.');if(S.assign&&S.assign.workflowActive){const info=$('schedLoad');if(info)info.textContent='✅ Сохранено в таблицу. Дальнейшие ручные изменения можно сохранять повторно.';}}
 }catch(e){bad(e.message);}
-btn.disabled=false;btn.textContent='💾 Сохранить ВСЕ дни';
+btn.disabled=false;btn.textContent='💾 '+((S.assign&&S.assign.workflowActive)?'Сохранить расписание':'Сохранить ВСЕ дни');
 }
 async function schedSend(){
+if(S.assign&&S.assign.workflowActive&&S.assign.dayNames.some(d=>S.sched.dirty[d])){bad('Сначала сохраните ручные корректировки расписания.');return;}
 const btn=$('schedSendBtn');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Отправка…';
 try{const msg=await api('sendWeeklySchedule');ok(String(msg));}
 catch(e){bad(e.message);}
@@ -1573,7 +1795,7 @@ btn.disabled=false;btn.textContent='📨 Отправить расписание
 }
 function schedSummary(){
 let h='<h3>📋 Сводка недели</h3><div class="tscroll" style="max-height:66vh"><table class="dt"><thead><tr><th>День</th>'+PLACES.map(p=>'<th>'+p+'</th>').join('')+'</tr></thead><tbody>';
-DAYS.forEach(d=>{
+((S.assign&&S.assign.workflowActive)?S.assign.dayNames:DAYS).forEach(d=>{
 const data=S.sched.days[d];if(!data)return;
 h+='<tr><td style="font-weight:700">'+d+'</td>'+[0,6,12,18].map(s=>'<td style="white-space:pre-wrap;text-align:left">'+esc(String(data.values[2][s]||'—'))+'</td>').join('')+'</tr>';
 });
@@ -2431,6 +2653,15 @@ histRefresh:()=>{S.hist.loaded=false;renderPart8($('partBody'));},
 hScale:t=>{S.hist.scale=Math.max(.4,Math.min(1.6,S.hist.scale+ +t.dataset.d));localStorage.setItem('hscale',S.hist.scale);const p=$('hPct');if(p)p.textContent=Math.round(S.hist.scale*100)+'%';const tb=document.querySelector('#histView table');if(tb)tb.style.zoom=S.hist.scale;},
 hView:t=>{S.hist.view=t.dataset.v;drawHistory($('partBody'));},
 histCard:t=>histCard(t.dataset.n),
+assignStart:t=>startAssignmentWorkflow(t.dataset.cycle),
+assignQuit:()=>{closeAllModals();S.assign.workflowActive=false;S.assign.preview=null;S.assign.questionQueue=[];S.sched.days={};S.sched.dirty={};S.sched.loading=false;showDashboard();},
+assignRestart:()=>startAssignmentWorkflow(S.assign.cycle),
+assignDiagnostics:()=>showAssignmentDiagnostics(),
+assignEdit:()=>openAssignmentEditor(),
+assignBackToEditing:()=>openSchedule(S.sched.day||(S.assign.dayNames||[])[0]),
+assignQAddRow:()=>{const body=$('assignQuestionRows');if(body)body.insertAdjacentHTML('beforeend',assignmentQuestionRowHtml(''));},
+assignQRemoveRow:t=>{const tr=t.closest('tr');if(tr&&document.querySelectorAll('#assignQuestionRows .assign-q-row').length>1)tr.remove();},
+assignQSave:saveCurrentAssignmentQuestion,
 schedDay:t=>openSchedule(t.dataset.d),
 schedSave,schedSend,schedSummary,
 picker:t=>openPicker(t.dataset.day,+t.dataset.b),
