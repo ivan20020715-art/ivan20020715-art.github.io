@@ -540,6 +540,12 @@ body.dark .p6-sticky,body.dark .p6-phone{background:var(--surface-solid)}
 .p6-phone{left:100px;min-width:90px;font-size:11px}
 .p6-wrapper{max-height:70vh}
 }
+
+.permanent-graphic-card{margin-top:14px}
+.permanent-graphic-grid{display:grid;grid-template-columns:repeat(7,minmax(110px,1fr));gap:8px;overflow-x:auto;padding-bottom:4px}
+.permanent-graphic-field{display:flex;flex-direction:column;gap:5px;min-width:110px;font-size:11px;font-weight:700;color:var(--mut)}
+.permanent-graphic-field .inp{width:100%;min-width:0;font-size:13px;font-weight:500}
+@media(max-width:720px){.permanent-graphic-grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.permanent-graphic-field{min-width:0}.permanent-graphic-card .row .btn{flex:1;min-width:150px}}
 </style>
 </head>
 <body class="auth">
@@ -1011,7 +1017,52 @@ h+='<td style="'+(cell.bg&&cell.bg!=='#ffffff'?'background:'+cell.bg+';':'')+'pa
 }
 h+='</tr></tbody></table></div><div class="row" style="margin-top:12px"><span class="pill" id="grCount">0 изменений</span><span class="sp"></span><button class="btn pri" data-act="graphicSave" id="grSaveBtn">💾 Сохранить график</button></div>';
 body.innerHTML=h;
+appendPermanentGraphicEditor(body);
 appendGamePreferenceCalendar(body);
+}
+function appendPermanentGraphicEditor(body){
+  const section=document.createElement('section');
+  section.className='card permanent-graphic-card';
+  section.id='permanentGraphicEditor';
+  const labels=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+  section.innerHTML='<div class="row" style="align-items:center;margin-bottom:8px"><h4 style="margin:0">🔁 Постоянный график</h4><span class="sp"></span><span class="pill" id="perGraphicStatus">Загрузка…</span></div>'+ 
+    '<div class="small mut" style="margin-bottom:10px">Укажите повторяющуюся доступность по дням недели. В субботу шаблон автоматически публикуется на следующую неделю: Пн → Пн, Вт → Вт и так далее. Ручные значения в графике не перезаписываются.</div>'+ 
+    '<div class="permanent-graphic-grid">'+labels.map((day,i)=>'<label class="permanent-graphic-field"><span>'+day+'</span><input class="inp" id="perGraphic'+i+'" maxlength="120" placeholder="Например: +, -, 12:00–20:00"></label>').join('')+'</div>'+ 
+    '<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn ok" data-act="permanentGraphicSave" id="perGraphicSaveBtn">💾 Сохранить постоянный график</button><button class="btn pri" data-act="permanentGraphicFill" id="perGraphicFillBtn">📅 Заполнить следующую неделю</button></div>';
+  body.appendChild(section);
+  loadPermanentGraphicData();
+}
+async function loadPermanentGraphicData(){
+  const status=$('perGraphicStatus');if(status)status.textContent='Загрузка…';
+  try{
+    const data=await api('getPermanentGraphicData',S.name);
+    const values=data&&Array.isArray(data.values)?data.values:[];
+    for(let i=0;i<7;i++){const input=$('perGraphic'+i);if(input)input.value=String(values[i]||'');}
+    if(status)status.textContent=data&&data.exists?'Сохранён':'Ещё не заполнен';
+  }catch(e){if(status)status.textContent='Ошибка загрузки';warn('Не удалось загрузить постоянный график: '+e.message);}
+}
+async function savePermanentGraphic(){
+  const btn=$('perGraphicSaveBtn');if(btn){btn.disabled=true;btn.textContent='Сохранение…';}
+  try{
+    const values=Array.from({length:7},(_,i)=>String($('perGraphic'+i)?.value||'').trim());
+    await api('savePermanentGraphicData',S.name,values);
+    if($('perGraphicStatus'))$('perGraphicStatus').textContent='Сохранён';
+    ok('Постоянный график сохранён.');
+  }catch(e){bad(e.message);}
+  finally{if(btn){btn.disabled=false;btn.textContent='💾 Сохранить постоянный график';}}
+}
+function openPermanentGraphicFill(){
+  openModal('<h3>📅 Заполнить следующую неделю</h3><p>Значения постоянного графика будут перенесены на соответствующие дни следующей недели — с понедельника по воскресенье.</p><p class="small mut">Пустые ячейки и значения, ранее опубликованные из постоянного графика, будут обновлены. Уже заполненные вручную значения останутся без изменений.</p><div class="mfoot"><button class="btn" data-act="mclose">Отмена</button><button class="btn pri" data-act="permanentGraphicFillConfirm" id="perGraphicFillConfirm">Заполнить</button></div>',{w:480});
+}
+async function confirmPermanentGraphicFill(){
+  const btn=$('perGraphicFillConfirm');if(btn){btn.disabled=true;btn.textContent='Публикация…';}
+  try{
+    const result=await api('fillPermanentGraphicForNextWeek',S.name);
+    if(result&&result.success===false)throw new Error(result.message||'Постоянный график не опубликован.');
+    closeModal();
+    try{await api('updateGraphicOnly',S.name);const d=await api('getPartData',S.name,2);S.parts.part2=(d&&d.rows)?d:{rows:[]};showPart(2);}catch(refreshError){warn('Значения опубликованы, но таблица на странице не обновилась. Перезагрузите график.');}
+    ok(result&&result.message?result.message:'Постоянный график заполнен.');
+  }catch(e){bad(e.message);if(btn){btn.disabled=false;btn.textContent='Заполнить';}}
 }
 async function graphicSave(){
 const inputs=[...document.querySelectorAll('.gcell[data-inp="graphic"]')];
@@ -3201,7 +3252,7 @@ more:openMore,tile:t=>runAction(t.dataset.k),
 form:showForm,profile:openProfile,
 refreshAll:manualRefresh,
 mclose:t=>closeModal(t.closest('.overlay')),
-salaryRefresh,graphicSave,
+salaryRefresh,graphicSave,permanentGraphicSave:savePermanentGraphic,permanentGraphicFill:openPermanentGraphicFill,permanentGraphicFillConfirm:confirmPermanentGraphicFill,
 mtkSave,gamePrefReload:loadGamePreferenceCalendar,gamePrefVote:gamePreferenceVote,gamePrefBuyOpen:openGamePriorityPurchase,gamePrefBuyDo:buyGamePriority,
 gamePrefToday:()=>{S.eventPrefs.selectedDate=S.eventPrefs.todayKey||gpDateKey(new Date());loadGamePreferenceCalendar();},
 gamePrefPrev:()=>gamePrefNavigate(-1),gamePrefNext:()=>gamePrefNavigate(1),gamePrefView:gamePrefSetView,
