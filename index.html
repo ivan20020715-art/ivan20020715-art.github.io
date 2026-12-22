@@ -2253,7 +2253,7 @@ function showAssignmentReconciliation(){
   const dayMeta={};
   (S.assign.dayNames||[]).forEach(day=>{
     const d=S.assign.preview.days&&S.assign.preview.days[day];if(!d)return;
-    dayMeta[day]={dateKey:d.dateKey,affectedCount:Number(d.affectedCount)||0,broadImpact:!!d.broadImpact,scope:d.suggestedReviewScope||'event',fullDayProposal:d.fullDayProposal||null,fullDayProposalError:d.fullDayProposalError||''};
+    dayMeta[day]={dateKey:d.dateKey,affectedCount:Number(d.affectedCount)||0,broadImpact:!!d.broadImpact,scope:d.suggestedReviewScope||'event',fullDayProposal:d.fullDayProposal||null,fullDayProposalError:d.fullDayProposalError||'',calendarAppliedWarnings:d.calendarAppliedWarnings||[],calendarAppliedReady:Array.isArray(d.calendarAppliedValues)};
     (d.calendarReconciliation||[]).forEach(x=>{rows.push({day:day,dateKey:d.dateKey,...x});if(counts[x.status]!==undefined)counts[x.status]++;});
   });
   const statusLabel={added:'Добавлено',removed:'Удалено',changed:'Изменено',unchanged:'Без изменений',warning:'Предупреждение'};
@@ -2279,7 +2279,9 @@ function showAssignmentReconciliation(){
           '<option value="day" '+(recommended==='day'?'selected':'')+'>Весь день — открыть текущий состав для ручной проверки</option>'+
           (meta.fullDayProposal?'<option value="proposal">Вставить предложенный вариант полного дня в редактор</option>':'')+
           '<option value="skip">Пропустить изменения этого дня</option></select></label>':'')+
-        (meta.broadImpact?'<div class="small mut" style="margin-top:6px">Изменение времени, площадки, типа или количества сотрудников может повлиять на другие игры дня. Ни один сотрудник не будет переставлен автоматически.</div>':'')+dayProposalHtml+
+        (meta.broadImpact?'<div class="small mut" style="margin-top:6px">Изменение времени, площадки, типа или количества сотрудников может повлиять на другие игры дня. Ни один сотрудник не будет переставлен автоматически.</div>':'')+
+        (meta.calendarAppliedReady?'<div class="small" style="margin-top:6px;color:var(--ok)">Изменения календаря подготовлены для переноса в редактор.</div>':'<div class="small mut" style="margin-top:6px">Не удалось подготовить полный черновик с изменениями календаря.</div>')+
+        (meta.calendarAppliedWarnings&&meta.calendarAppliedWarnings.length?'<div class="small" style="margin-top:6px;color:var(--warn)">'+meta.calendarAppliedWarnings.map(esc).join('<br>')+'</div>':'')+dayProposalHtml+
         '</div>';
     }
     const label=statusLabel[x.status]||x.status||'Изменение';
@@ -2292,7 +2294,7 @@ function showAssignmentReconciliation(){
   });
   const summary=['added','removed','changed','unchanged'].map(k=>'<span class="pill">'+statusLabel[k]+': <b>'+counts[k]+'</b></span>').join(' ');
   const body=rows.length?content:'<div class="empty">Изменений не обнаружено. Текущие назначения сохранены.</div>';
-  openModal('<h3>🔄 Сверка текущего расписания с календарём</h3><p class="small mut">Период: '+esc(S.assign.label||'')+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">'+summary+'</div><div style="max-height:58vh;overflow:auto">'+body+'</div><div class="card" style="padding:10px;margin-top:10px"><b>Важно: автоматической перерасстановки нет</b><div class="small">Назначенные сотрудники не меняются сами. Прошедшие даты не загружались и не затрагиваются. Новые, изменённые и удалённые мероприятия показаны отдельно; кандидаты — только рекомендации. Выбранные изменения можно внести вручную в редакторе и сохранить только нужные дни. Пропущенные дни и дни без ручных правок останутся нетронутыми.</div></div><div class="mfoot"><button class="btn" data-act="assignQuit">Отмена</button><button class="btn ok" data-act="assignReconcileContinue">Открыть редактор без авторасстановки</button></div>',{w:960});
+  openModal('<h3>🔄 Сверка текущего расписания с календарём</h3><p class="small mut">Период: '+esc(S.assign.label||'')+'</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px">'+summary+'</div><div style="max-height:58vh;overflow:auto">'+body+'</div><div class="card" style="padding:10px;margin-top:10px"><b>Как применяются изменения</b><div class="small">Кнопка «Внести изменения календаря в редактор» переносит новое время, площадку, название и число сотрудников в черновик. У совпавших игр сохраняются текущие сотрудники; для новых незакрытых мест ставится «-», отсутствующие в календаре игры убираются из черновика. Это ещё не сохраняет листы: проверьте редактор и нажмите «Сохранить». Кандидаты — только рекомендации. Автоматической перестановки сотрудников нет. Прошедшие даты не затрагиваются.</div></div><div class="mfoot"><button class="btn" data-act="assignQuit">Отмена</button><button class="btn" data-act="assignReconcileContinue">Открыть без применения</button><button class="btn ok" data-act="assignApplyCalendar">Внести изменения календаря в редактор</button></div>',{w:960});
 }
 function showAssignmentShortage(shortages){
   const items=shortages.map(x=>{
@@ -2347,6 +2349,24 @@ function showAssignmentDiagnostics(){
   const nextButton=inEditor?'':'<button class="btn ok" data-act="assignEdit">Перейти к ручной корректировке →</button>';
   openModal('<h3>🔎 Почему сотрудники назначены именно так</h3><p class="small mut">Контрольный отчёт авторасстановки. Score — итоговый приоритет для конкретного места, а не постоянный рейтинг сотрудника. УВ показан до и после назначения. Альтернативы раскрываются отдельно.</p><div style="max-height:62vh;overflow:auto">'+(content||'<div class="empty">Назначений нет.</div>')+'</div><div class="mfoot"><button class="btn" data-act="'+closeAction+'">'+closeLabel+'</button>'+nextButton+'</div>',{w:980});
 }
+function applyCalendarChangesFromReconciliation(){
+  if(!S.assign||!S.assign.preview||S.assign.mode!=='reconcile')return;
+  S.assign.reviewScopes={};
+  document.querySelectorAll('[data-reconcile-scope]').forEach(x=>{S.assign.reviewScopes[x.dataset.reconcileScope]=x.value;});
+  const selected=(S.assign.dayNames||[]).filter(day=>S.assign.reviewScopes[day]!=='skip');
+  if(!selected.length){bad('Все дни пропущены. Нечего переносить в редактор.');return;}
+  const missing=selected.filter(day=>{
+    const d=S.assign.preview.days&&S.assign.preview.days[day];
+    return d&&Number(d.affectedCount)>0&&!Array.isArray(d.calendarAppliedValues)&&S.assign.reviewScopes[day]!=='proposal';
+  });
+  if(missing.length){bad('Не удалось подготовить изменения календаря для дней: '+missing.join(', ')+'. Откройте редактор без применения или обновите сверку.');return;}
+  const invalidProposal=selected.filter(day=>S.assign.reviewScopes[day]==='proposal'&&!(S.assign.preview.days[day]&&S.assign.preview.days[day].fullDayProposal&&Array.isArray(S.assign.preview.days[day].fullDayProposal.values)));
+  if(invalidProposal.length){bad('Для выбранных дней нет готового варианта полного распределения: '+invalidProposal.join(', '));return;}
+  S.assign.dayNames=selected;
+  S.assign.applyCalendarChanges=true;
+  S.assign.reconciliationReviewed=true;
+  openAssignmentEditor();
+}
 function openAssignmentEditor(){
   const preview=S.assign.preview;if(!preview) return;
   closeAllModals();
@@ -2355,11 +2375,12 @@ function openAssignmentEditor(){
     const data=preview.days&&preview.days[day];
     if(data&&!data.error){
       const useFullDayProposal=S.assign.mode==='reconcile'&&S.assign.reviewScopes&&S.assign.reviewScopes[day]==='proposal'&&data.fullDayProposal&&Array.isArray(data.fullDayProposal.values);
-      S.sched.days[day]={values:useFullDayProposal?data.fullDayProposal.values:data.values};
-      // Сверка открывает исходные назначения без изменений. Единственное исключение —
-      // администратор явно выбрал сгенерированный вариант полного дня: он становится
-      // черновиком редактора, но всё равно требует визуальной проверки и сохранения.
-      S.sched.dirty[day]=S.assign.mode==='reconcile'?!!useFullDayProposal:true;
+      const useCalendarValues=S.assign.mode==='reconcile'&&S.assign.applyCalendarChanges&&S.assign.reviewScopes&&S.assign.reviewScopes[day]!=='skip'&&!useFullDayProposal&&Array.isArray(data.calendarAppliedValues);
+      const values=useFullDayProposal?data.fullDayProposal.values:(useCalendarValues?data.calendarAppliedValues:data.values);
+      S.sched.days[day]={values:values};
+      // Календарные значения и вариант полного дня становятся черновиками,
+      // которые обязательно остаются на проверке до нажатия «Сохранить».
+      S.sched.dirty[day]=S.assign.mode==='reconcile'?!!(useFullDayProposal||useCalendarValues):true;
     }
   });
   S.assign.workflowActive=true;
@@ -2488,7 +2509,7 @@ const btn=$('schedSaveBtn');btn.disabled=true;btn.innerHTML='<span class="spin">
 try{
 const r=await api('saveAllScheduleDays',days);
 if(!r||r.error||r.success!==true)bad(r&&r.error||'Сервер не подтвердил сохранение расписания.');
-else{names.forEach(d=>S.sched.dirty[d]=false);renderTabsDirty();ok('Сохранены дни: '+names.join(', ')+'. Цвета графика обновлены.');if(S.assign&&S.assign.workflowActive){const info=$('schedLoad');if(info)info.textContent='✅ Сохранено в таблицу. Дальнейшие ручные изменения можно сохранять повторно.';}}
+else{names.forEach(d=>S.sched.dirty[d]=false);renderTabsDirty();const hs=r.historySync;const historyText=hs&&hs.success?(Number(hs.updatedDates)>0?' История смен переписана по '+hs.updatedDates+' актуальным датам.':(Number(hs.skippedPast)>0?' История прошлых дат сохранена без изменений.':' История смен синхронизирована.')):' История смен не подтвердила обновление.';ok('Сохранены дни: '+names.join(', ')+'.'+historyText+' Цвета графика обновлены.');if(S.assign&&S.assign.workflowActive){const info=$('schedLoad');if(info)info.textContent='✅ Сохранено в таблицу. Дальнейшие ручные изменения можно сохранять повторно.';}}
 }catch(e){bad(e.message);}
 btn.disabled=false;btn.textContent='💾 '+((S.assign&&S.assign.workflowActive)?'Сохранить расписание':'Сохранить ВСЕ дни');
 }
@@ -3366,7 +3387,8 @@ hView:t=>{S.hist.view=t.dataset.v;drawHistory($('partBody'));},
 histCard:t=>histCard(t.dataset.n),
 assignStart:t=>startAssignmentWorkflow(t.dataset.cycle),
 assignEditCurrent:()=>startCurrentScheduleEditWorkflow(),
-assignReconcileContinue:()=>{S.assign.reviewScopes={};document.querySelectorAll('[data-reconcile-scope]').forEach(x=>{S.assign.reviewScopes[x.dataset.reconcileScope]=x.value;});S.assign.dayNames=(S.assign.dayNames||[]).filter(d=>S.assign.reviewScopes[d]!=='skip');if(!S.assign.dayNames.length){closeAllModals();S.assign.workflowActive=false;S.assign.preview=null;S.assign.questionQueue=[];S.sched.days={};S.sched.dirty={};S.sched.loading=false;info('Изменения всех дней пропущены. Сохранённое расписание не менялось.');return;}const invalidProposal=S.assign.dayNames.filter(d=>S.assign.reviewScopes[d]==='proposal'&&!(S.assign.preview.days[d]&&S.assign.preview.days[d].fullDayProposal&&Array.isArray(S.assign.preview.days[d].fullDayProposal.values)));if(invalidProposal.length){bad('Для выбранных дней нет готового варианта полного распределения: '+invalidProposal.join(', '));return;}S.assign.reconciliationReviewed=true;openAssignmentEditor();},
+assignApplyCalendar:applyCalendarChangesFromReconciliation,
+assignReconcileContinue:()=>{S.assign.applyCalendarChanges=false;S.assign.reviewScopes={};document.querySelectorAll('[data-reconcile-scope]').forEach(x=>{S.assign.reviewScopes[x.dataset.reconcileScope]=x.value;});S.assign.dayNames=(S.assign.dayNames||[]).filter(d=>S.assign.reviewScopes[d]!=='skip');if(!S.assign.dayNames.length){closeAllModals();S.assign.workflowActive=false;S.assign.preview=null;S.assign.questionQueue=[];S.sched.days={};S.sched.dirty={};S.sched.loading=false;info('Изменения всех дней пропущены. Сохранённое расписание не менялось.');return;}const invalidProposal=S.assign.dayNames.filter(d=>S.assign.reviewScopes[d]==='proposal'&&!(S.assign.preview.days[d]&&S.assign.preview.days[d].fullDayProposal&&Array.isArray(S.assign.preview.days[d].fullDayProposal.values)));if(invalidProposal.length){bad('Для выбранных дней нет готового варианта полного распределения: '+invalidProposal.join(', '));return;}S.assign.reconciliationReviewed=true;openAssignmentEditor();},
 assignQuit:()=>{closeAllModals();S.assign.workflowActive=false;S.assign.preview=null;S.assign.questionQueue=[];S.sched.days={};S.sched.dirty={};S.sched.loading=false;showDashboard();},
 assignRestart:()=>S.assign.mode==='reconcile'?startCurrentScheduleEditWorkflow():startAssignmentWorkflow(S.assign.cycle),
 assignDiagnostics:()=>showAssignmentDiagnostics(),
