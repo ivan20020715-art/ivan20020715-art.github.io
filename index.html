@@ -369,21 +369,92 @@ body.dark .mtk-readonly{background:#1e293b;color:#e2e8f0}
 .mtk-user-table .mtk-total-cell,.mtk-employees-table .mtk-total-cell{font-weight:800;color:var(--acc);min-width:80px}
 body.dark .mtk-user-table td,body.dark .mtk-employees-table td{border-color:rgba(148,163,184,.2)}
 body.dark .mtk-user-table th,body.dark .mtk-employees-table th{border-color:rgba(148,163,184,.3)}
-/* Календарь мероприятий и личные приоритеты под блоком графика */
-.game-pref-section{margin-top:22px;padding-top:18px;border-top:2px solid var(--border-sub)}
-.game-pref-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
-.game-pref-balance{margin-left:auto;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-weight:700;white-space:nowrap}
-.game-pref-day{margin:14px 0 8px;font-size:13px;font-weight:800;color:var(--tx2);letter-spacing:.3px}
-.game-pref-card{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px;margin:8px 0;box-shadow:var(--shadow-sm,0 1px 3px rgba(0,0,0,.04))}
-.game-pref-title{font-weight:800;font-size:14px;margin-bottom:4px}
-.game-pref-meta{font-size:12px;color:var(--mut);margin-bottom:9px;line-height:1.55}
-.game-pref-state{font-size:12px;color:var(--tx2);margin:7px 0}
-.game-pref-actions{display:flex;gap:7px;flex-wrap:wrap}
-.game-pref-actions .btn{font-size:12px;padding:7px 10px}
-.game-pref-actions .on-like{background:rgba(16,185,129,.15);border-color:var(--ok);color:var(--ok)}
-.game-pref-actions .on-dislike{background:rgba(239,68,68,.12);border-color:var(--bad);color:var(--bad)}
-.game-pref-muted{font-size:11px;color:var(--mut);margin-top:8px}
-@media(max-width:768px){.game-pref-balance{margin-left:0;width:100%;text-align:center}.game-pref-actions .btn{flex:1 1 100%;min-height:38px}}
+/* Google Calendar-подобный календарь предпочтений */
+.game-pref-section{margin-top:24px;padding-top:20px;border-top:1px solid var(--border-sub)}
+.game-pref-topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.game-pref-topbar h4{margin:0;font-size:19px;font-weight:750;letter-spacing:-.3px}
+.game-pref-toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-left:auto}
+.game-pref-toolbar .btn{min-height:36px}
+.game-pref-month-title{min-width:190px;text-align:center;font-size:19px;font-weight:700;text-transform:capitalize}
+.game-pref-balance{margin:0 0 14px;display:inline-flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;white-space:nowrap}
+.game-pref-shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.game-pref-sidebar{border:1px solid var(--border);border-radius:14px;background:var(--surface);padding:13px;position:sticky;top:12px}
+.game-pref-mini-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;gap:6px}
+.game-pref-mini-title{font-size:14px;font-weight:750;text-transform:capitalize}
+.game-pref-mini-nav{display:flex;gap:3px}
+.game-pref-mini-nav .btn{width:29px;height:29px;padding:0;justify-content:center}
+.game-pref-mini-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
+.game-pref-mini-weekday{text-align:center;color:var(--mut);font-size:10px;font-weight:700;padding:4px 0}
+.game-pref-mini-day{border:0;background:transparent;color:var(--tx);height:27px;border-radius:50%;font-size:11px;cursor:pointer;position:relative;padding:0}
+.game-pref-mini-day:hover{background:var(--acc-soft)}
+.game-pref-mini-day.other{color:var(--mut);opacity:.55}
+.game-pref-mini-day.today{outline:1px solid var(--acc);font-weight:800}
+.game-pref-mini-day.selected{background:var(--acc);color:white;font-weight:800}
+.game-pref-mini-day.has-events:after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:3px;height:3px;border-radius:50%;background:var(--ok)}
+.game-pref-mini-day.selected.has-events:after{background:white}
+.game-pref-mini-hint{margin-top:12px;padding-top:10px;border-top:1px solid var(--border-sub);font-size:11px;line-height:1.55;color:var(--mut)}
+.game-pref-main{min-width:0;border:1px solid var(--border);border-radius:14px;background:var(--surface);overflow:hidden}
+.game-pref-weekdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--border)}
+.game-pref-weekday{text-align:center;padding:10px 4px;color:var(--mut);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.3px}
+.game-pref-month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.game-pref-day-cell{min-width:0;min-height:125px;border-right:1px solid var(--border-sub);border-bottom:1px solid var(--border-sub);padding:5px;background:var(--surface);transition:background .15s}
+.game-pref-day-cell:nth-child(7n){border-right:0}
+.game-pref-day-cell.other-month{background:var(--surface2);opacity:.68}
+.game-pref-day-cell.selected-day{background:var(--acc-soft)}
+.game-pref-day-num{width:26px;height:26px;border:0;border-radius:50%;background:transparent;color:var(--tx);font-size:12px;font-weight:650;cursor:pointer;margin-bottom:4px}
+.game-pref-day-num:hover{background:var(--surface2)}
+.game-pref-day-num.today{background:var(--acc);color:#fff}
+.game-pref-day-events{display:flex;flex-direction:column;gap:5px}
+.game-pref-event{border:1px solid var(--border-sub);border-left:3px solid var(--acc);background:var(--surface2);border-radius:7px;padding:5px 5px 4px;min-width:0}
+.game-pref-event.locked{border-left-color:#9ca3af;background:rgba(148,163,184,.10)}
+.game-pref-event-main{display:block;width:100%;border:0;background:transparent;color:var(--tx);text-align:left;padding:0;cursor:pointer;font:inherit;min-width:0}
+.game-pref-event-title{font-size:11px;font-weight:750;line-height:1.3;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-pref-event-meta{font-size:10px;color:var(--mut);line-height:1.3;margin-top:2px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.game-pref-event-status{font-size:9px;color:var(--mut);font-weight:700;margin-top:3px;display:block}
+.game-pref-event-actions{display:flex;gap:3px;margin-top:5px}
+.game-pref-event-actions .btn{min-width:0;flex:1;padding:3px 4px;min-height:23px;border-radius:5px;font-size:10px;line-height:1}
+.game-pref-event-actions .btn:disabled,.game-pref-event-actions .btn[disabled]{background:rgba(148,163,184,.13)!important;color:#9ca3af!important;border-color:rgba(148,163,184,.25)!important;opacity:.62;cursor:not-allowed;box-shadow:none}
+.game-pref-event-actions .btn.on-like{background:rgba(16,185,129,.15);border-color:var(--ok);color:var(--ok)}
+.game-pref-event-actions .btn.on-dislike{background:rgba(239,68,68,.12);border-color:var(--bad);color:var(--bad)}
+.gp-full-label{display:none}
+.game-pref-detail .gp-full-label{display:inline}.game-pref-detail .gp-short-label{display:none}
+.game-pref-mobile-agenda{display:none}
+.game-pref-mobile-toggle{display:none}
+.game-pref-mobile-day{padding:10px 12px;border-bottom:1px solid var(--border-sub)}
+.game-pref-mobile-day:last-child{border-bottom:0}
+.game-pref-mobile-dayhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:13px;font-weight:800}
+.game-pref-mobile-dayhead .mut{font-size:11px;font-weight:500}
+.game-pref-mobile-empty{color:var(--mut);font-size:12px;padding:5px 0}
+.game-pref-mobile-event{border:1px solid var(--border);border-left:4px solid var(--acc);border-radius:10px;padding:10px;margin:7px 0;background:var(--surface2)}
+.game-pref-mobile-event.locked{border-left-color:#9ca3af;opacity:.82}
+.game-pref-mobile-event .title{font-weight:800;font-size:13px}
+.game-pref-mobile-event .meta{font-size:11px;color:var(--mut);margin:4px 0 8px}
+.game-pref-mobile-event .game-pref-event-actions .btn{min-height:34px;font-size:11px}
+.game-pref-detail{padding:4px 0}
+.game-pref-detail-title{font-size:17px;font-weight:800;margin-bottom:5px}
+.game-pref-detail-meta{font-size:12px;color:var(--mut);line-height:1.6;margin-bottom:12px}
+.game-pref-detail .game-pref-event-actions .btn{min-height:38px;font-size:12px}
+@media(max-width:980px){.game-pref-shell{grid-template-columns:205px minmax(0,1fr)}.game-pref-day-cell{min-height:112px}.game-pref-event-actions .btn{font-size:9px;padding:3px 2px}}
+@media(max-width:720px){
+ .game-pref-topbar{align-items:flex-start}.game-pref-topbar h4{font-size:17px;width:100%}
+ .game-pref-toolbar{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .game-pref-toolbar .btn{min-width:0;padding:7px 5px;font-size:11px;justify-content:center}
+ .game-pref-month-title{grid-column:1/-1;grid-row:1;text-align:left;min-width:0;font-size:18px;padding:4px 0}
+ .game-pref-balance{width:100%;box-sizing:border-box;justify-content:center;border-radius:10px;white-space:normal;text-align:center}
+ .game-pref-shell{display:block}
+ .game-pref-mobile-toggle{display:flex;width:100%;margin-bottom:8px;justify-content:space-between;align-items:center}
+ .game-pref-sidebar{display:none;position:static;margin-bottom:10px}
+ .game-pref-sidebar.mobile-open{display:block}
+ .game-pref-mini-day{height:34px;font-size:12px}
+ .game-pref-main{display:none}
+ .game-pref-mobile-agenda{display:block;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
+ .game-pref-mobile-event .game-pref-event-actions{display:grid;grid-template-columns:1fr 1fr 1.15fr}
+ .game-pref-mobile-event .game-pref-event-actions .btn{min-width:0;padding:7px 4px}
+ .game-pref-mobile-event .gp-full-label{display:inline}.game-pref-mobile-event .gp-short-label{display:none}
+ .game-pref-mobile-event .title{font-size:14px}
+ .game-pref-mobile-day{padding:12px}
+}
+@media(min-width:721px){.game-pref-mobile-agenda{display:none!important}}
 .mtk-transfer-section{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
 .mtk-transfer-grid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(140px,190px) auto;gap:10px;align-items:end;margin-top:12px}
 .mtk-transfer-info{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.55}
@@ -641,7 +712,7 @@ gf:{f:null,last:null},
 an:{start:null,end:null,sort:{field:'events',dir:'desc'},data:null,general:null},
 p6scale:1,inv:{orig:null,ch:{}},mtk:{orig:null,origNotes:null,ch:{}},
 notif:{seen:new Set(),timer:null},
-eventPrefs:{events:[],balance:null,pricePerPoint:10,loaded:false,loading:false},
+eventPrefs:{events:[],balance:null,pricePerPoint:10,loaded:false,loading:false,selectedDate:'',todayKey:'',viewMode:'month',miniOpen:false},
 mtkTransfer:{balance:null,monthLabel:'',recipients:[],pending:null},
 user:{avatar:'',bg:'',font:'default',palette:'indigo'},
 transferInfo:null};
@@ -903,129 +974,232 @@ showPart(2);loadUserPrefs();ok(msg||'График сохранён');
 function appendGamePreferenceCalendar(body){
   const section=document.createElement('section');
   section.className='game-pref-section';
-  section.innerHTML='<div class="game-pref-head"><h4 style="margin:0">🗓️ Мероприятия из Google Calendar</h4>'+ 
-    '<span class="sp"></span><button class="btn sm" data-act="gamePrefReload">↻ Обновить</button></div>'+ 
-    '<div class="small mut" style="margin-bottom:10px">Ближайшие 14 дней. Отметки влияют на приоритет вашего назначения именно на выбранное мероприятие.</div>'+ 
+  section.innerHTML='<div class="game-pref-topbar"><h4>🗓️ Календарь игр</h4>'+ 
+    '<div class="game-pref-toolbar">'+
+      '<button class="btn sm" data-act="gamePrefToday">Сегодня</button>'+ 
+      '<button class="btn sm" data-act="gamePrefPrev" aria-label="Назад">‹</button>'+ 
+      '<button class="btn sm" data-act="gamePrefNext" aria-label="Вперёд">›</button>'+ 
+      '<button class="btn sm" data-act="gamePrefView" data-view="week">Неделя</button>'+ 
+      '<button class="btn sm" data-act="gamePrefView" data-view="month">Месяц</button>'+ 
+      '<button class="btn sm" data-act="gamePrefReload">↻ Обновить</button>'+ 
+      '<span id="gamePrefMonthTitle" class="game-pref-month-title">Загрузка…</span>'+ 
+    '</div></div>'+ 
     '<div id="gamePrefBalance" class="game-pref-balance">Баланс меткариков: …</div>'+ 
-    '<div id="gamePrefCalendar"><div class="empty"><span class="spin"></span> Загрузка календаря…</div></div>';
+    '<button class="btn sm game-pref-mobile-toggle" data-act="gamePrefMiniToggle">📅 Выбрать дату <span>⌄</span></button>'+ 
+    '<div class="game-pref-shell">'+
+      '<aside id="gamePrefSidebar" class="game-pref-sidebar"><div id="gamePrefMiniCalendar"></div><div class="game-pref-mini-hint">Выберите день, чтобы перейти к нему. Точки отмечают даты с мероприятиями.</div></aside>'+ 
+      '<div class="game-pref-main"><div class="game-pref-weekdays"><span class="game-pref-weekday">Пн</span><span class="game-pref-weekday">Вт</span><span class="game-pref-weekday">Ср</span><span class="game-pref-weekday">Чт</span><span class="game-pref-weekday">Пт</span><span class="game-pref-weekday">Сб</span><span class="game-pref-weekday">Вс</span></div><div id="gamePrefMonthGrid" class="game-pref-month-grid"><div class="empty">Загрузка календаря…</div></div></div>'+ 
+      '<div id="gamePrefMobileAgenda" class="game-pref-mobile-agenda"><div class="empty">Загрузка календаря…</div></div>'+ 
+    '</div>';
   body.appendChild(section);
   loadGamePreferenceCalendar();
 }
 
+function gpParseDate(key){
+  const p=String(key||'').split('-').map(Number);
+  if(p.length!==3||!p[0]||!p[1]||!p[2])return null;
+  return new Date(p[0],p[1]-1,p[2],12,0,0,0);
+}
+function gpDateKey(date){return date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');}
+function gpAddDays(date,n){const d=new Date(date.getFullYear(),date.getMonth(),date.getDate()+n,12);return d;}
+function gpMonthStart(date){return new Date(date.getFullYear(),date.getMonth(),1,12);}
+function gpWeekStart(date){const d=gpAddDays(date,-((date.getDay()+6)%7));return d;}
+function gpShiftMonth(date,n){return new Date(date.getFullYear(),date.getMonth()+n,Math.min(date.getDate(),new Date(date.getFullYear(),date.getMonth()+n+1,0).getDate()),12);}
+function gpFormatMonth(date){return date.toLocaleDateString('ru-RU',{month:'long',year:'numeric'});}
+function gpFormatDate(date,opts){return date.toLocaleDateString('ru-RU',opts||{day:'numeric',month:'long'});}
+function gpGetRange(){
+  const st=S.eventPrefs, selected=gpParseDate(st.selectedDate)||gpParseDate(st.todayKey)||new Date();
+  // Six weeks give the mini-calendar event dots even while the main view is in week mode.
+  const gridStart=gpWeekStart(gpMonthStart(selected));
+  return {start:gpDateKey(gridStart),end:gpDateKey(gpAddDays(gridStart,42))};
+}
+function gpFindEvent(id,dateKey){return (S.eventPrefs.events||[]).find(x=>String(x.id)===String(id)&&String(x.dateKey)===String(dateKey));}
+function gpEventActions(ev,compact){
+  const vote=Number(ev.votePriority)||0;
+  const locked=!!ev.scheduleLocked;
+  const past=!!(S.eventPrefs.todayKey&&ev.dateKey<S.eventPrefs.todayKey);
+  const checkError=ev.scheduleStatus==='check-error';
+  const disabled=locked||past||checkError;
+  const reason=ev.scheduleLockReason||(past?'Мероприятие уже прошло':checkError?'Не удалось проверить расписание':'');
+  const escReason=esc(reason||'');
+  const clsLike=vote===10?' on-like':'',clsDis=vote===-10?' on-dislike':'';
+  const size=compact?' sm':'';
+  const attrs=' data-id="'+esc(ev.id)+'" data-date="'+esc(ev.dateKey)+'"';
+  const dis=disabled?' disabled aria-disabled="true" title="'+escReason+'"':'';
+  return '<div class="game-pref-event-actions">'+
+    '<button class="btn'+size+clsLike+'" data-act="gamePrefVote" data-choice="10"'+attrs+dis+' title="Хочу (+10)" aria-label="Хочу (+10)">♥ <span class="gp-short-label">+10</span><span class="gp-full-label">Хочу +10</span></button>'+
+    '<button class="btn'+size+clsDis+'" data-act="gamePrefVote" data-choice="-10"'+attrs+dis+' title="Не хочу (−10)" aria-label="Не хочу (−10)">× <span class="gp-short-label">−10</span><span class="gp-full-label">Не хочу −10</span></button>'+ 
+    '<button class="btn'+size+' pri" data-act="gamePrefBuyOpen"'+attrs+dis+' title="Купить приоритет">🛒</button>'+ 
+    '</div>';
+}
+function gpRenderEvent(ev, mobile){
+  const locked=!!ev.scheduleLocked;
+  const past=!!(S.eventPrefs.todayKey&&ev.dateKey<S.eventPrefs.todayKey);
+  const checkError=ev.scheduleStatus==='check-error';
+  const reason=ev.scheduleLockReason||(past?'Мероприятие уже прошло':'');
+  const title=esc(ev.displayTitle||ev.title||'Мероприятие');
+  const time=esc(ev.time||'Время не указано');
+  const place=esc(ev.place||ev.location||'Площадка не определена');
+  const people=ev.participantCount?' · '+esc(ev.participantCount)+' чел.':'';
+  const total=(Number(ev.votePriority)||0)+(Number(ev.purchasedPriority)||0);
+  const totalText=(total>0?'+':'')+total;
+  const lockedLabel=locked?'Расписание составлено':past?'Мероприятие прошло':checkError?'Проверка расписания недоступна':'';
+  return '<article class="'+(mobile?'game-pref-mobile-event':'game-pref-event')+(locked||past||checkError?' locked':'')+'">'+
+    (mobile?'<div class="title">'+title+'</div>':'<button class="game-pref-event-main" data-act="gamePrefEventOpen" data-id="'+esc(ev.id)+'" data-date="'+esc(ev.dateKey)+'"><span class="game-pref-event-title">'+time+' · '+title+'</span><span class="game-pref-event-meta">'+place+people+'</span></button>')+
+    (mobile?'<div class="meta">'+time+' · '+place+people+'</div>':'')+
+    (lockedLabel?'<span class="game-pref-event-status">🔒 '+esc(lockedLabel)+'</span>':'<span class="game-pref-event-status">Ваш приоритет: '+esc(totalText)+'</span>')+
+    gpEventActions(ev,true)+
+    (reason?'<span class="game-pref-event-status">'+esc(reason)+'</span>':'')+
+    '</article>';
+}
+function gpSetMiniMonth(delta){
+  const d=gpParseDate(S.eventPrefs.selectedDate)||gpParseDate(S.eventPrefs.todayKey)||new Date();
+  S.eventPrefs.selectedDate=gpDateKey(gpShiftMonth(d,delta));
+  S.eventPrefs.miniOpen=true;
+  loadGamePreferenceCalendar();
+}
+function renderGamePreferenceMini(){
+  const box=$('gamePrefMiniCalendar');if(!box)return;
+  const st=S.eventPrefs,selected=gpParseDate(st.selectedDate)||new Date(),month=gpMonthStart(selected),start=gpWeekStart(month);
+  const eventDates=new Set((st.events||[]).map(x=>x.dateKey));
+  let h='<div class="game-pref-mini-head"><span class="game-pref-mini-title">'+esc(gpFormatMonth(month))+'</span><span class="game-pref-mini-nav"><button class="btn sm" data-act="gamePrefMiniPrev" aria-label="Предыдущий месяц">‹</button><button class="btn sm" data-act="gamePrefMiniNext" aria-label="Следующий месяц">›</button></span></div><div class="game-pref-mini-grid">';
+  ['П','В','С','Ч','П','С','В'].forEach(x=>h+='<span class="game-pref-mini-weekday">'+x+'</span>');
+  for(let i=0;i<42;i++){
+    const d=gpAddDays(start,i),key=gpDateKey(d),cls=[];
+    if(d.getMonth()!==month.getMonth())cls.push('other');
+    if(key===st.todayKey)cls.push('today');
+    if(key===st.selectedDate)cls.push('selected');
+    if(eventDates.has(key))cls.push('has-events');
+    h+='<button class="game-pref-mini-day '+cls.join(' ')+'" data-act="gamePrefSelectDate" data-date="'+key+'">'+d.getDate()+'</button>';
+  }
+  h+='</div>';
+  box.innerHTML=h;
+}
+function gpRenderMonthGrid(){
+  const box=$('gamePrefMonthGrid');if(!box)return;
+  const st=S.eventPrefs,selected=gpParseDate(st.selectedDate)||new Date(),month=gpMonthStart(selected),start=gpWeekStart(month);
+  const byDate={};(st.events||[]).forEach(ev=>{(byDate[ev.dateKey]||(byDate[ev.dateKey]=[])).push(ev);});
+  const gridStart=st.viewMode==='week'?gpWeekStart(selected):start;
+  const dayCount=st.viewMode==='week'?7:42;
+  let h='';
+  for(let i=0;i<dayCount;i++){
+    const d=gpAddDays(gridStart,i),key=gpDateKey(d),events=byDate[key]||[];
+    const cls=['game-pref-day-cell'];if(d.getMonth()!==month.getMonth())cls.push('other-month');if(key===st.selectedDate)cls.push('selected-day');
+    h+='<div class="'+cls.join(' ')+'"><button class="game-pref-day-num'+(key===st.todayKey?' today':'')+'" data-act="gamePrefSelectDate" data-date="'+key+'">'+d.getDate()+'</button><div class="game-pref-day-events">';
+    events.slice(0,3).forEach(ev=>h+=gpRenderEvent(ev,false));
+    if(events.length>3)h+='<button class="btn sm" style="width:100%;justify-content:center" data-act="gamePrefSelectDate" data-date="'+key+'">Ещё '+(events.length-3)+'…</button>';
+    h+='</div></div>';
+  }
+  box.innerHTML=h;
+}
+function gpRenderMobileAgenda(){
+  const box=$('gamePrefMobileAgenda');if(!box)return;
+  const st=S.eventPrefs,selected=gpParseDate(st.selectedDate)||new Date();
+  const range=gpGetRange();
+  const start=st.viewMode==='week'?gpWeekStart(selected):gpParseDate(range.start);
+  const end=st.viewMode==='week'?gpAddDays(start,7):gpParseDate(range.end);
+  const byDate={};(st.events||[]).forEach(ev=>{(byDate[ev.dateKey]||(byDate[ev.dateKey]=[])).push(ev);});
+  let h='';
+  for(let d=new Date(start);d<end;d=gpAddDays(d,1)){
+    const key=gpDateKey(d),events=byDate[key]||[];
+    if(st.viewMode==='week'||d.getMonth()===selected.getMonth()){
+      h+='<section class="game-pref-mobile-day"><div class="game-pref-mobile-dayhead"><span>'+esc(gpFormatDate(d,{weekday:'long',day:'numeric',month:'long'}))+'</span><span class="mut">'+(key===st.todayKey?'Сегодня':events.length?events.length+' игр':'')+'</span></div>';
+      if(!events.length)h+='<div class="game-pref-mobile-empty">Нет мероприятий</div>';
+      events.forEach(ev=>h+=gpRenderEvent(ev,true));
+      h+='</section>';
+    }
+  }
+  box.innerHTML=h||'<div class="empty">Нет дней для отображения.</div>';
+}
+function gpUpdateCalendarTitle(){
+  const node=$('gamePrefMonthTitle');if(!node)return;
+  const selected=gpParseDate(S.eventPrefs.selectedDate)||new Date();
+  node.textContent=S.eventPrefs.viewMode==='week'?gpFormatDate(gpWeekStart(selected),{day:'numeric',month:'short'})+' — '+gpFormatDate(gpAddDays(gpWeekStart(selected),6),{day:'numeric',month:'short',year:'numeric'}):gpFormatMonth(selected);
+  document.querySelectorAll('[data-act="gamePrefView"]').forEach(b=>b.classList.toggle('pri',b.dataset.view===S.eventPrefs.viewMode));
+}
+function renderGamePreferenceCalendar(){
+  if(!$('gamePrefCalendar')&&!$('gamePrefMonthGrid'))return;
+  gpUpdateCalendarTitle();renderGamePreferenceMini();gpRenderMonthGrid();gpRenderMobileAgenda();
+}
 async function loadGamePreferenceCalendar(){
-  const box=$('gamePrefCalendar');
-  if(!box)return;
-  box.innerHTML='<div class="empty"><span class="spin"></span> Загрузка календаря…</div>';
+  const grid=$('gamePrefMonthGrid'),mobile=$('gamePrefMobileAgenda');
+  if(grid)grid.innerHTML='<div class="empty"><span class="spin"></span> Загрузка календаря…</div>';
   try{
-    const data=await api('getGamePreferenceCalendar',S.name);
+    const st=S.eventPrefs;
+    const range=st.selectedDate?gpGetRange():null;
+    const args=range?[S.name,range.start,range.end]:[S.name];
+    const data=await api.apply(null,['getGamePreferenceCalendar'].concat(args));
     if(!data||data.error)throw new Error(data&&data.error||'Не удалось загрузить календарь');
-    S.eventPrefs={events:Array.isArray(data.events)?data.events:[],balance:data.balance,pricePerPoint:Number(data.pricePerPoint)||10,loaded:true,loading:false};
+    st.events=Array.isArray(data.events)?data.events:[];st.balance=data.balance;st.pricePerPoint=Number(data.pricePerPoint)||10;st.todayKey=data.todayKey||st.todayKey;st.rangeStart=data.rangeStart||'';st.rangeEnd=data.rangeEnd||'';st.loaded=true;st.loading=false;
+    if(!st.selectedDate){st.selectedDate=st.todayKey||gpDateKey(new Date());st.viewMode='month';st.miniOpen=false;return loadGamePreferenceCalendar();}
     const balance=$('gamePrefBalance');
-    if(balance)balance.textContent='Баланс меткариков: '+(data.balance===null||data.balance===undefined?'не найден':money(data.balance)+' МТК')+' · 1 балл = '+S.eventPrefs.pricePerPoint+' МТК';
+    if(balance)balance.textContent='● Баланс: '+(data.balance===null||data.balance===undefined?'не найден':money(data.balance)+' МТК')+' · 1 балл = '+st.pricePerPoint+' МТК';
     renderGamePreferenceCalendar();
   }catch(e){
     S.eventPrefs.loaded=false;
-    box.innerHTML='<div class="err">'+esc(e.message)+'</div>';
+    if(grid)grid.innerHTML='<div class="err" style="margin:12px">'+esc(e.message)+'</div>';
+    if(mobile)mobile.innerHTML='<div class="err" style="margin:12px">'+esc(e.message)+'</div>';
   }
 }
-
-function renderGamePreferenceCalendar(){
-  const box=$('gamePrefCalendar');
-  if(!box)return;
-  const events=S.eventPrefs.events||[];
-  if(!events.length){box.innerHTML='<div class="empty">На ближайшие 14 дней мероприятий в календаре нет.</div>';return;}
-  const groups={};
-  events.forEach(ev=>{const key=ev.dateKey||'Без даты';(groups[key]||(groups[key]=[])).push(ev);});
-  let h='';
-  Object.keys(groups).sort().forEach(key=>{
-    const arr=groups[key];
-    h+='<div class="game-pref-day">'+esc(arr[0].dayLabel||arr[0].dateDisplay||key)+'</div>';
-    arr.forEach(ev=>{
-      const vote=Number(ev.votePriority)||0;
-      const bought=Number(ev.purchasedPriority)||0;
-      const total=vote+bought;
-      const totalText=(total>0?'+':'')+total;
-      const place=ev.place||ev.location||'Площадка не определена';
-      const people=ev.participantCount?' · '+ev.participantCount+' чел.':'';
-      h+='<article class="game-pref-card">'+
-        '<div class="game-pref-title">'+esc(ev.displayTitle||ev.title||'Мероприятие')+'</div>'+
-        '<div class="game-pref-meta">'+esc(ev.time||'Время не указано')+' · '+esc(place)+esc(people)+'</div>'+
-        '<div class="game-pref-state">Ваш приоритет: <b>'+esc(totalText)+'</b> '+
-          '(отметка: '+(vote>0?'+10':vote<0?'−10':'нет')+'; куплено: '+(bought>0?'+':'')+bought+')</div>'+
-        '<div class="game-pref-actions">'+
-          '<button class="btn '+(vote===10?'on-like':'')+'" data-act="gamePrefVote" data-choice="10" data-id="'+esc(ev.id)+'" title="Добавляет +10 к вашему приоритету на это мероприятие">❤️ Хочу (+10)</button>'+
-          '<button class="btn '+(vote===-10?'on-dislike':'')+'" data-act="gamePrefVote" data-choice="-10" data-id="'+esc(ev.id)+'" title="Добавляет −10 к вашему приоритету на это мероприятие">👎 Не хочу (−10)</button>'+
-          '<button class="btn pri" data-act="gamePrefBuyOpen" data-id="'+esc(ev.id)+'">🛒 Купить приоритет</button>'+
-        '</div></article>';
-    });
-  });
-  box.innerHTML=h;
+function gamePrefNavigate(delta){
+  const d=gpParseDate(S.eventPrefs.selectedDate)||gpParseDate(S.eventPrefs.todayKey)||new Date();
+  S.eventPrefs.selectedDate=gpDateKey(S.eventPrefs.viewMode==='week'?gpAddDays(d,delta*7):gpShiftMonth(d,delta));
+  loadGamePreferenceCalendar();
 }
-
+function gamePrefSetView(button){
+  const view=button.dataset.view==='week'?'week':'month';
+  if(S.eventPrefs.viewMode===view)return;
+  S.eventPrefs.viewMode=view;loadGamePreferenceCalendar();
+}
+function gamePrefSelectDate(button){
+  const date=button.dataset.date;if(!date)return;
+  S.eventPrefs.selectedDate=date;
+  const nextRange=gpGetRange();
+  if(nextRange.start!==S.eventPrefs.rangeStart||nextRange.end!==S.eventPrefs.rangeEnd)loadGamePreferenceCalendar();
+  else renderGamePreferenceCalendar();
+  const sidebar=$('gamePrefSidebar');if(window.matchMedia('(max-width:720px)').matches&&sidebar)sidebar.classList.remove('mobile-open');
+}
+function gamePrefEventOpen(button){
+  const ev=gpFindEvent(button.dataset.id,button.dataset.date);if(!ev)return;
+  const vote=Number(ev.votePriority)||0,bought=Number(ev.purchasedPriority)||0,total=vote+bought;
+  const locked=!!ev.scheduleLocked||ev.scheduleStatus==='check-error'||(S.eventPrefs.todayKey&&ev.dateKey<S.eventPrefs.todayKey);
+  const balance=S.eventPrefs.balance;
+  const lockText=ev.scheduleLockReason||(S.eventPrefs.todayKey&&ev.dateKey<S.eventPrefs.todayKey?'Мероприятие уже прошло':'');
+  openModal('<div class="game-pref-detail"><div class="game-pref-detail-title">'+esc(ev.displayTitle||ev.title||'Мероприятие')+'</div><div class="game-pref-detail-meta">'+esc(ev.dateDisplay||ev.dateKey)+' · '+esc(ev.time||'')+'<br>'+esc(ev.place||ev.location||'Площадка не определена')+(ev.participantCount?' · '+esc(ev.participantCount)+' чел.':'')+'</div><div class="sect"><div class="inforow"><span>Ваш приоритет</span><b>'+(total>0?'+':'')+total+'</b></div><div class="inforow"><span>Отметка</span><b>'+(vote>0?'+10':vote<0?'−10':'нет')+'</b></div><div class="inforow"><span>Куплено</span><b>'+(bought>0?'+':'')+bought+'</b></div><div class="inforow"><span>Баланс МТК</span><b>'+(balance==null?'не найден':money(balance)+' МТК')+'</b></div></div>'+(locked?'<div class="game-pref-mobile-empty">🔒 '+esc(lockText||'Расписание уже составлено. Приоритеты заблокированы.')+'</div>':'')+gpEventActions(ev,false)+'</div>',{w:520});
+}
 async function gamePreferenceVote(button){
-  const id=String(button.dataset.id||'');
-  const choice=Number(button.dataset.choice);
-  const ev=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
-  if(!ev)return;
+  const id=String(button.dataset.id||''),dateKey=String(button.dataset.date||'');
+  const choice=Number(button.dataset.choice),ev=gpFindEvent(id,dateKey);if(!ev||ev.scheduleLocked)return;
   button.disabled=true;
   try{
     const result=await api('setGamePreference',S.name,id,ev.dateKey,choice,ev.displayTitle||ev.title||'',ev.place||ev.location||'');
     if(!result||!result.success)throw new Error(result&&result.message||'Не удалось сохранить отметку');
-    const updated=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
-    if(updated){updated.votePriority=Number(result.votePriority)||0;updated.purchasedPriority=Number(result.purchasedPriority)||0;}
-    renderGamePreferenceCalendar();
-    ok(result.message||'Приоритет обновлён');
+    ev.votePriority=Number(result.votePriority)||0;ev.purchasedPriority=Number(result.purchasedPriority)||0;
+    closeAllModals();renderGamePreferenceCalendar();ok(result.message||'Приоритет обновлён');
   }catch(e){button.disabled=false;bad(e.message);}
 }
-
 function openGamePriorityPurchase(button){
-  const id=String(button.dataset.id||'');
-  const ev=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
-  if(!ev)return;
-  const balance=S.eventPrefs.balance;
-  const unit=Number(S.eventPrefs.pricePerPoint)||10;
+  const id=String(button.dataset.id||''),dateKey=String(button.dataset.date||'');
+  const ev=gpFindEvent(id,dateKey);if(!ev||ev.scheduleLocked)return;
+  const balance=S.eventPrefs.balance,unit=Number(S.eventPrefs.pricePerPoint)||10;
   const balanceText=balance===null||balance===undefined?'Баланс не найден':money(balance)+' МТК';
-  const modal=openModal('<h3>🛒 Купить приоритет</h3>'+ 
-    '<b>'+esc(ev.displayTitle||ev.title||'Мероприятие')+'</b>'+ 
-    '<div class="small mut" style="margin:4px 0 12px">'+esc(ev.dateDisplay||'')+' · '+esc(ev.time||'')+' · '+esc(ev.place||ev.location||'')+'</div>'+ 
-    '<div class="sect"><div class="row"><span>Ваш баланс</span><b style="margin-left:auto">'+esc(balanceText)+'</b></div>'+ 
-    '<div class="small mut" style="margin-top:6px">Стоимость одинаковая для положительного и отрицательного приоритета: <b>'+unit+' МТК за 1 балл</b>.</div></div>'+ 
-    '<label class="f"><span>Сколько баллов купить</span><input class="inp" id="gamePrefPoints" type="number" min="1" max="100" step="1" value="1"></label>'+ 
-    '<div class="small mut" id="gamePrefCost" style="margin:6px 0 12px">К списанию: '+unit+' МТК</div>'+ 
-    '<div class="mfoot"><button class="btn" data-act="mclose">Отмена</button>'+ 
-      '<button class="btn ok" data-act="gamePrefBuyDo" data-dir="1" data-id="'+esc(ev.id)+'">Купить +приоритет</button>'+ 
-      '<button class="btn bad" data-act="gamePrefBuyDo" data-dir="-1" data-id="'+esc(ev.id)+'">Купить −приоритет</button></div>',{w:520});
+  openModal('<h3>🛒 Купить приоритет</h3><b>'+esc(ev.displayTitle||ev.title||'Мероприятие')+'</b><div class="small mut" style="margin:4px 0 12px">'+esc(ev.dateDisplay||'')+' · '+esc(ev.time||'')+' · '+esc(ev.place||ev.location||'')+'</div><div class="sect"><div class="row"><span>Ваш баланс</span><b style="margin-left:auto">'+esc(balanceText)+'</b></div><div class="small mut" style="margin-top:6px">Стоимость одинаковая для положительного и отрицательного приоритета: <b>'+unit+' МТК за 1 балл</b>.</div></div><label class="f"><span>Сколько баллов купить</span><input class="inp" id="gamePrefPoints" type="number" min="1" max="100" step="1" value="1"></label><div class="small mut" id="gamePrefCost" style="margin:6px 0 12px">К списанию: '+unit+' МТК</div><div class="mfoot"><button class="btn" data-act="mclose">Отмена</button><button class="btn ok" data-act="gamePrefBuyDo" data-dir="1" data-id="'+esc(ev.id)+'" data-date="'+esc(ev.dateKey)+'">Купить +приоритет</button><button class="btn bad" data-act="gamePrefBuyDo" data-dir="-1" data-id="'+esc(ev.id)+'" data-date="'+esc(ev.dateKey)+'">Купить −приоритет</button></div>',{w:520});
   const input=$('gamePrefPoints'),cost=$('gamePrefCost');
-  if(input&&cost)input.addEventListener('input',()=>{
-    const n=Math.max(1,Math.min(100,Math.floor(Number(input.value)||1)));
-    cost.textContent='К списанию: '+(n*unit)+' МТК';
-  });
+  if(input&&cost)input.addEventListener('input',()=>{const n=Math.max(1,Math.min(100,Math.floor(Number(input.value)||1)));cost.textContent='К списанию: '+(n*unit)+' МТК';});
 }
-
 async function buyGamePriority(button){
-  const id=String(button.dataset.id||'');
-  const dir=Number(button.dataset.dir);
-  const ev=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
+  const id=String(button.dataset.id||''),dateKey=String(button.dataset.date||'');
+  const dir=Number(button.dataset.dir),ev=gpFindEvent(id,dateKey);
   const points=Math.floor(Number($('gamePrefPoints')&&$('gamePrefPoints').value)||0);
-  if(!ev)return;
+  if(!ev||ev.scheduleLocked)return;
   if(!Number.isInteger(points)||points<1||points>100){bad('Укажите от 1 до 100 баллов.');return;}
-  const group=document.querySelectorAll('#modalRoot [data-act="gamePrefBuyDo"]');
-  group.forEach(x=>x.disabled=true);
+  const group=document.querySelectorAll('#modalRoot [data-act="gamePrefBuyDo"]');group.forEach(x=>x.disabled=true);
   try{
     const result=await api('buyGamePriority',S.name,id,ev.dateKey,points,dir,ev.displayTitle||ev.title||'',ev.place||ev.location||'');
     if(!result||!result.success)throw new Error(result&&result.message||'Покупка не выполнена');
-    S.eventPrefs.balance=Number(result.balance);
-    const updated=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
-    if(updated){updated.purchasedPriority=Number(result.purchasedPriority)||0;updated.votePriority=Number(result.votePriority)||0;}
-    closeAllModals();
-    renderGamePreferenceCalendar();
-    const balance=$('gamePrefBalance');
-    if(balance)balance.textContent='Баланс меткариков: '+money(S.eventPrefs.balance)+' МТК · 1 балл = '+(Number(S.eventPrefs.pricePerPoint)||10)+' МТК';
-    ok(result.message||'Приоритет куплен');
-  }catch(e){
-    group.forEach(x=>x.disabled=false);
-    bad(e.message);
-  }
+    S.eventPrefs.balance=Number(result.balance);ev.purchasedPriority=Number(result.purchasedPriority)||0;ev.votePriority=Number(result.votePriority)||0;
+    closeAllModals();renderGamePreferenceCalendar();const balance=$('gamePrefBalance');if(balance)balance.textContent='● Баланс: '+money(S.eventPrefs.balance)+' МТК · 1 балл = '+(Number(S.eventPrefs.pricePerPoint)||10)+' МТК';ok(result.message||'Приоритет куплен');
+  }catch(e){group.forEach(x=>x.disabled=false);bad(e.message);}
 }
 
 function _mtkSectionToRow(section){
@@ -2872,6 +3046,10 @@ refreshAll:manualRefresh,
 mclose:t=>closeModal(t.closest('.overlay')),
 salaryRefresh,graphicSave,
 mtkSave,gamePrefReload:loadGamePreferenceCalendar,gamePrefVote:gamePreferenceVote,gamePrefBuyOpen:openGamePriorityPurchase,gamePrefBuyDo:buyGamePriority,
+gamePrefToday:()=>{S.eventPrefs.selectedDate=S.eventPrefs.todayKey||gpDateKey(new Date());loadGamePreferenceCalendar();},
+gamePrefPrev:()=>gamePrefNavigate(-1),gamePrefNext:()=>gamePrefNavigate(1),gamePrefView:gamePrefSetView,
+gamePrefMiniPrev:()=>gpSetMiniMonth(-1),gamePrefMiniNext:()=>gpSetMiniMonth(1),gamePrefSelectDate:gamePrefSelectDate,
+gamePrefMiniToggle:()=>{const b=$('gamePrefSidebar');if(b)b.classList.toggle('mobile-open');},gamePrefEventOpen:gamePrefEventOpen,
 mtkTransferOpen:openMtkTransferConfirm,mtkTransferConfirm:confirmMtkTransfer,
 mtkNote:async (t)=>{
   const r=+t.dataset.r,c=+t.dataset.c,k=r+'_'+c;
