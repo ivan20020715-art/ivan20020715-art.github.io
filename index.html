@@ -270,6 +270,11 @@ details.blk .inner{padding:10px}
 .sched-ta{width:100%;min-height:64px;border:none;background:transparent;resize:vertical;font-family:inherit;font-size:14px;line-height:1.45;padding:6px;text-align:center;color:var(--tx);border-radius:6px}
 .sched-ta:focus{outline:2px solid var(--acc);background:var(--acc-soft)}
 .sched-ta.dirty{background:rgba(245,158,11,.10)}
+.sched-table td.sched-cell-reconcile-changed{background:rgba(245,158,11,.13);box-shadow:inset 0 0 0 2px var(--warn);position:relative}
+.sched-ta.reconcile-diff{background:rgba(245,158,11,.10);border:1px solid rgba(217,119,6,.45)}
+.sched-head.reconcile-date-changed{box-shadow:inset 0 0 0 2px var(--warn)}
+.sched-diff-legend{display:flex;align-items:center;gap:7px;padding:8px 10px;margin:0 0 10px;border:1px solid rgba(245,158,11,.55);border-radius:9px;background:rgba(245,158,11,.10);font-size:12px;color:var(--tx2)}
+.sched-diff-legend .dot{width:9px;height:9px;border-radius:50%;background:var(--warn);display:inline-block;flex:0 0 auto}
 .sched-fio-wrap{display:flex;gap:4px;align-items:stretch}
 .sched-pick-btn{border:none;background:var(--acc);color:#fff;border-radius:8px;padding:0 10px;cursor:pointer;font-size:15px;min-width:38px}
 .sched-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -2323,6 +2328,7 @@ function showAssignmentShortage(shortages){
   openModal('<h3>'+title+'</h3><p>'+intro+'</p><div style="max-height:48vh;overflow:auto">'+(items||'')+(unfilled.length?'<h4>Незакрытые позиции</h4>'+unfilled.map(x=>'<div class="small">• '+esc(x.day+' · '+x.place+' · '+x.eventTitle+' · место '+x.slot)+(x.rejectionReasons&&x.rejectionReasons.length?'<div class="mut">'+esc(x.rejectionReasons.join(' | '))+'</div>':'')+'</div>').join(''):'')+(other.length?'<h4>Требуют проверки отдельно</h4>'+other.map(x=>'<div class="small">• '+esc(x)+'</div>').join(''):'')+'</div><div class="mfoot"><button class="btn" data-act="assignQuit">Отмена</button><button class="btn pri" data-act="assignDiagnostics">Далее: логика назначений</button></div>',{w:820});
 }
 function showAssignmentDiagnostics(){
+  if(S.assign&&S.assign.mode==='reconcile'){showReconciliationAssignmentDiagnostics();return;}
   const rows=[];
   (S.assign.dayNames||[]).forEach(day=>{
     const d=S.assign.preview.days[day];if(!d)return;
@@ -2367,10 +2373,58 @@ function applyCalendarChangesFromReconciliation(){
   S.assign.reconciliationReviewed=true;
   openAssignmentEditor();
 }
+function buildScheduleCellDiffs_(beforeValues,afterValues){
+  const starts=[0,6,12,18],diffs={};
+  const before=Array.isArray(beforeValues)?beforeValues:[];
+  const after=Array.isArray(afterValues)?afterValues:[];
+  starts.forEach((start,bi)=>{
+    const block={cells:{}};
+    const beforeDate=String((before[0]||[])[start]||'');
+    const afterDate=String((after[0]||[])[start]||'');
+    if(beforeDate!==afterDate)block.date={oldValue:beforeDate,newValue:afterDate};
+    for(let c=0;c<5;c++){
+      const oldValue=String((before[2]||[])[start+c]||'');
+      const newValue=String((after[2]||[])[start+c]||'');
+      if(oldValue!==newValue)block.cells[c]={oldValue:oldValue,newValue:newValue};
+    }
+    if(block.date||Object.keys(block.cells).length)diffs[bi]=block;
+  });
+  return diffs;
+}
+function scheduleDiffTitle_(diff,label){
+  if(!diff)return '';
+  const oldValue=String(diff.oldValue||'').trim()||'пусто';
+  const newValue=String(diff.newValue||'').trim()||'пусто';
+  return 'Изменено скриптом'+(label?' · '+label:'')+'\nБыло: '+oldValue+'\nСтало: '+newValue;
+}
+function scheduleDiffTitleAttr_(diff,label){
+  const title=scheduleDiffTitle_(diff,label);
+  return title?' title="'+esc(title).replace(/\n/g,'&#10;')+'"':'';
+}
+function showReconciliationAssignmentDiagnostics(){
+  const statusLabel={added:'Добавлено в календаре',removed:'Удалено из календаря',changed:'Изменено в календаре',unchanged:'Без изменений',warning:'Требует проверки'};
+  let content='';
+  (S.assign.dayNames||[]).forEach(day=>{
+    const data=S.assign.preview&&S.assign.preview.days&&S.assign.preview.days[day];
+    if(!data)return;
+    const items=data.calendarReconciliation||[];
+    if(!items.length)return;
+    content+='<h4 style="margin:12px 0 6px">'+esc(day+' · '+assignmentDateLabel(data.dateKey))+'</h4>';
+    items.forEach(item=>{
+      const employees=(item.assignedEmployees||[]).filter(Boolean);
+      const status=statusLabel[item.status]||item.status||'Изменение';
+      const candidates=(item.candidateSuggestions||[]).slice(0,6);
+      const candidateHtml=candidates.length?'<div class="small" style="margin-top:6px"><b>Подсказки по кандидатам (не назначения):</b><br>'+candidates.map(c=>'• '+esc(c.employee)+' · score '+Number(c.score||0).toFixed(1)+' · УВ '+Number(c.totalUv||0).toFixed(2)+' · '+esc(c.availability||'')).join('<br>')+'</div>':'';
+      content+='<div class="card" style="padding:9px;margin:6px 0"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>'+esc(item.eventTitle||item.oldTitle||'Мероприятие')+'</b><span class="pill">'+esc(status)+'</span></div><div class="small mut">'+esc((item.place||item.oldPlace||'')+(item.time?' · '+item.time:''))+'</div><div class="small" style="margin-top:5px"><b>Сохранённый состав:</b> '+esc(employees.join(', ')||'не определён')+'</div>'+(item.details&&item.details.length?'<div class="small" style="margin-top:5px">'+item.details.map(esc).join('<br>')+'</div>':'')+candidateHtml+'</div>';
+    });
+  });
+  openModal('<h3>🔎 Логика назначений · текущее расписание</h3><p class="small mut">Здесь показан сохранённый состав, обнаруженные изменения календаря и подсказки по кандидатам. Это диагностический просмотр: сотрудники не назначаются и не переставляются автоматически.</p><div style="max-height:62vh;overflow:auto">'+(content||'<div class="empty">Данных сверки нет.</div>')+'</div><div class="mfoot"><button class="btn" data-act="assignBackToEditing">Вернуться к расписанию</button></div>',{w:980});
+}
 function openAssignmentEditor(){
   const preview=S.assign.preview;if(!preview) return;
   closeAllModals();
   S.sched.days={};S.sched.dirty={};S.sched.loading=false;
+  S.assign.cellDiffs={};
   (S.assign.dayNames||[]).forEach(day=>{
     const data=preview.days&&preview.days[day];
     if(data&&!data.error){
@@ -2378,6 +2432,10 @@ function openAssignmentEditor(){
       const useCalendarValues=S.assign.mode==='reconcile'&&S.assign.applyCalendarChanges&&S.assign.reviewScopes&&S.assign.reviewScopes[day]!=='skip'&&!useFullDayProposal&&Array.isArray(data.calendarAppliedValues);
       const values=useFullDayProposal?data.fullDayProposal.values:(useCalendarValues?data.calendarAppliedValues:data.values);
       S.sched.days[day]={values:values};
+      if(S.assign.mode==='reconcile'&&(useFullDayProposal||useCalendarValues)){
+        const diff=buildScheduleCellDiffs_(data.values,values);
+        if(Object.keys(diff).length)S.assign.cellDiffs[day]=diff;
+      }
       // Календарные значения и вариант полного дня становятся черновиками,
       // которые обязательно остаются на проверке до нажатия «Сохранить».
       S.sched.dirty[day]=S.assign.mode==='reconcile'?!!(useFullDayProposal||useCalendarValues):true;
@@ -2448,27 +2506,35 @@ const targetISO=iso(target);
 const blocks=[{s:0,c:'#b5b5b5',n:'Подземка'},{s:6,c:'#dad291',n:'Вышка'},{s:12,c:'#69c144',n:'Парк'},{s:18,c:'#d54488',n:'Выезд'}];
 const tabDays=(S.assign&&S.assign.workflowActive)?S.assign.dayNames:DAYS;
 let reviewScope=S.assign&&S.assign.reviewScopes?S.assign.reviewScopes[day]:'';
+const dayDiffs=S.assign&&S.assign.cellDiffs?S.assign.cellDiffs[day]||{}:{};
+const hasDayDiffs=Object.keys(dayDiffs).length>0;
 let reviewScopeText=reviewScope==='day'?'Полный ручной пересмотр дня: проверьте все мероприятия и при необходимости измените назначения.':reviewScope==='proposal'?'Выбран предложенный вариант полного дня. Он загружен как черновик; проверьте все строки перед сохранением.':reviewScope==='event'?'Точечная проверка: меняйте только затронутые мероприятия. Остальные назначения оставьте без изменений.':'Автоматических назначений нет. Изменения дня сохраняются только после правки полей.';
-let h=(S.assign&&S.assign.workflowActive?(S.assign.mode==='reconcile'?'<div class="card" style="padding:9px;margin-bottom:8px"><b>🔎 Ручная сверка · '+esc(S.assign.label)+'</b><div class="small mut">'+esc(reviewScopeText)+' Прошедшие дни исключены.</div></div>':'<div class="small mut" style="margin-bottom:8px">🤖 '+esc(S.assign.label)+' · предварительная версия · до сохранения лист не изменяется</div>'):'')+'<div class="sched-tabs" id="schedTabs">'+tabDays.map(d=>'<button class="sched-tab'+(d===day?' on':'')+'" data-act="schedDay" data-d="'+d+'">'+d.slice(0,2)+(S.sched.dirty[d]?'<span class="dot"></span>':'')+'</button>').join('')+'</div>';
+let h=(S.assign&&S.assign.workflowActive?(S.assign.mode==='reconcile'?'<div class="card" style="padding:9px;margin-bottom:8px"><b>🔎 Ручная сверка · '+esc(S.assign.label)+'</b><div class="small mut">'+esc(reviewScopeText)+' Прошедшие дни исключены.</div></div>':'<div class="small mut" style="margin-bottom:8px">🤖 '+esc(S.assign.label)+' · предварительная версия · до сохранения лист не изменяется</div>'):'')+(hasDayDiffs?'<div class="sched-diff-legend"><span class="dot"></span><b>Изменено скриптом.</b> Подсвеченные ячейки показывают, что было заменено. Наведите курсор, чтобы увидеть старое и новое значение.</div>':'')+'<div class="sched-tabs" id="schedTabs">'+tabDays.map(d=>'<button class="sched-tab'+(d===day?' on':'')+'" data-act="schedDay" data-d="'+d+'">'+d.slice(0,2)+(S.sched.dirty[d]?'<span class="dot"></span>':'')+'</button>').join('')+'</div>';
 blocks.forEach((b,bi)=>{
 const dateStr=String(data.values[0][b.s]||'');
 const p=dateStr.split('.');
 const dObj=p.length===3?new Date(+p[2],+p[1]-1,+p[0]):null;
-h+='<div class="sched-block"><div class="sched-head" style="background:'+b.c+'">'+esc(b.n)+
-'<input type="date" data-inp="schedDate" data-day="'+day+'" data-b="'+bi+'" value="'+(dObj?iso(dObj):targetISO)+'"></div>'+
+const blockDiff=dayDiffs[bi]||null;
+const dateDiff=blockDiff&&blockDiff.date?blockDiff.date:null;
+h+='<div class="sched-block"><div class="sched-head'+(dateDiff?' reconcile-date-changed':'')+'" style="background:'+b.c+'"'+scheduleDiffTitleAttr_(dateDiff,b.n+' · дата')+'>'+esc(b.n)+
+'<input type="date" data-inp="schedDate" data-day="'+day+'" data-b="'+bi+'" value="'+(dObj?iso(dObj):targetISO)+'"'+scheduleDiffTitleAttr_(dateDiff,b.n+' · дата')+'></div>'+
 '<div class="sched-scroll"><table class="sched-table"><thead><tr>'+['ФИО','Время','ЛТ','Сюжет / Персонаж','Допы'].map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody><tr>';
 for(let c=0;c<5;c++){
 const val=String(data.values[2][b.s+c]||'');
+const cellDiff=blockDiff&&blockDiff.cells?blockDiff.cells[c]:null;
+const cellTitle=scheduleDiffTitleAttr_(cellDiff,b.n+' · '+['ФИО','Время','ЛТ','Сюжет / Персонаж','Допы'][c]);
+const cellClass=cellDiff?' class="sched-cell-reconcile-changed"':'';
+const taClass='sched-ta'+(cellDiff?' reconcile-diff':'');
 if(c===0){
-h+='<td style="min-width:170px"><div class="sched-fio-wrap"><textarea class="sched-ta" rows="3" data-inp="schedTa" data-day="'+day+'" data-b="'+bi+'" data-c="'+c+'">'+esc(val)+'</textarea>'+
+h+='<td'+cellClass+cellTitle+' style="min-width:170px"><div class="sched-fio-wrap"><textarea class="'+taClass+'" rows="3" data-inp="schedTa" data-day="'+day+'" data-b="'+bi+'" data-c="'+c+'"'+cellTitle+'>'+esc(val)+'</textarea>'+
 '<button class="sched-pick-btn" data-act="picker" data-day="'+day+'" data-b="'+bi+'" title="Выбрать сотрудников">👥</button></div></td>';
 }else{
-h+='<td style="min-width:'+(c===3?150:110)+'px"><textarea class="sched-ta" rows="3" data-inp="schedTa" data-day="'+day+'" data-b="'+bi+'" data-c="'+c+'">'+esc(val)+'</textarea></td>';
+h+='<td'+cellClass+cellTitle+' style="min-width:'+(c===3?150:110)+'px"><textarea class="'+taClass+'" rows="3" data-inp="schedTa" data-day="'+day+'" data-b="'+bi+'" data-c="'+c+'"'+cellTitle+'>'+esc(val)+'</textarea></td>';
 }
 }
 h+='</tr></tbody></table></div></div>';
 });
-h+='<div class="sched-actions">'+(S.assign&&S.assign.workflowActive&&S.assign.mode!=='reconcile'?'<button class="btn" data-act="assignDiagnostics">🔎 Логика назначений</button>':'')+'<button class="btn ok" data-act="schedSave" id="schedSaveBtn">💾 '+(S.assign&&S.assign.workflowActive?'Сохранить расписание':'Сохранить ВСЕ дни')+'</button>'+
+h+='<div class="sched-actions">'+(S.assign&&S.assign.workflowActive?'<button class="btn" data-act="assignDiagnostics">🔎 Логика назначений</button>':'')+'<button class="btn ok" data-act="schedSave" id="schedSaveBtn">💾 '+(S.assign&&S.assign.workflowActive?'Сохранить расписание':'Сохранить ВСЕ дни')+'</button>'+
 '<button class="btn pri" data-act="schedSend" id="schedSendBtn">📨 Отправить расписание</button>'+
 '<button class="btn" data-act="schedSummary">📋 Сводка</button></div>';
 root.innerHTML=h;
@@ -2520,13 +2586,33 @@ try{const msg=await api('sendWeeklySchedule');ok(String(msg));}
 catch(e){bad(e.message);}
 btn.disabled=false;btn.textContent='📨 Отправить расписание';
 }
-function schedSummary(){
-let h='<h3>📋 Сводка недели</h3><div class="tscroll" style="max-height:66vh"><table class="dt"><thead><tr><th>День</th>'+PLACES.map(p=>'<th>'+p+'</th>').join('')+'</tr></thead><tbody>';
-((S.assign&&S.assign.workflowActive)?S.assign.dayNames:DAYS).forEach(d=>{
-const data=S.sched.days[d];if(!data)return;
-h+='<tr><td style="font-weight:700">'+d+'</td>'+[0,6,12,18].map(s=>'<td style="white-space:pre-wrap;text-align:left">'+esc(String(data.values[2][s]||'—'))+'</td>').join('')+'</tr>';
-});
-openModal(h+'</tbody></table></div>',{w:820});
+async function schedSummary(){
+const day=S.sched.day||(S.assign&&S.assign.dayNames&&S.assign.dayNames[0])||DAYS[0];
+const ov=openModal('<h3>⚖️ Удельный вес на начало дня</h3><p class="small mut">'+esc(day)+' · накопленный УВ за 30 дней до выбранной даты. Мероприятия самого дня и будущие назначения не учитываются.</p><div id="schedUvSummaryBody" class="empty"><span class="spin"></span> Рассчитываю УВ…</div><div class="mfoot"><button class="btn pri" data-act="mclose">Готово</button></div>',{w:620});
+try{
+  const snapshot=await api('getScheduleUvSnapshot',day);
+  if(!document.body.contains(ov))return;
+  const body=ov.querySelector('#schedUvSummaryBody');
+  if(!body)return;
+  const employees=Array.isArray(snapshot&&snapshot.employees)?snapshot.employees:[];
+  if(!employees.length){
+    body.className='empty';
+    body.textContent=snapshot&&snapshot.warning?'Нет данных истории УВ: '+snapshot.warning:'Нет сотрудников или данных для отображения.';
+    return;
+  }
+  const dateLabel=snapshot.dateKey?assignmentDateLabel(snapshot.dateKey):day;
+  let html='<div class="small mut" style="margin-bottom:8px">Состояние на '+esc(dateLabel)+' · история до предыдущего дня</div>';
+  html+='<div class="tscroll" style="max-height:58vh"><table class="dt"><thead><tr><th>Сотрудник</th><th style="text-align:right">УВ</th></tr></thead><tbody>';
+  employees.forEach(item=>{
+    html+='<tr><td>'+esc(item.employee||'')+'</td><td style="text-align:right;font-weight:700;font-variant-numeric:tabular-nums">'+Number(item.uv||0).toFixed(2)+'</td></tr>';
+  });
+  html+='</tbody></table></div>';
+  body.className='';body.innerHTML=html;
+}catch(e){
+  if(!document.body.contains(ov))return;
+  const body=ov.querySelector('#schedUvSummaryBody');
+  if(body){body.className='err';body.textContent='Не удалось рассчитать УВ: '+(e&&e.message||e);}
+}
 }
 async function openPicker(day,bi){
 const data=S.sched.days[day];
@@ -3391,7 +3477,7 @@ assignApplyCalendar:applyCalendarChangesFromReconciliation,
 assignReconcileContinue:()=>{S.assign.applyCalendarChanges=false;S.assign.reviewScopes={};document.querySelectorAll('[data-reconcile-scope]').forEach(x=>{S.assign.reviewScopes[x.dataset.reconcileScope]=x.value;});S.assign.dayNames=(S.assign.dayNames||[]).filter(d=>S.assign.reviewScopes[d]!=='skip');if(!S.assign.dayNames.length){closeAllModals();S.assign.workflowActive=false;S.assign.preview=null;S.assign.questionQueue=[];S.sched.days={};S.sched.dirty={};S.sched.loading=false;info('Изменения всех дней пропущены. Сохранённое расписание не менялось.');return;}const invalidProposal=S.assign.dayNames.filter(d=>S.assign.reviewScopes[d]==='proposal'&&!(S.assign.preview.days[d]&&S.assign.preview.days[d].fullDayProposal&&Array.isArray(S.assign.preview.days[d].fullDayProposal.values)));if(invalidProposal.length){bad('Для выбранных дней нет готового варианта полного распределения: '+invalidProposal.join(', '));return;}S.assign.reconciliationReviewed=true;openAssignmentEditor();},
 assignQuit:()=>{closeAllModals();S.assign.workflowActive=false;S.assign.preview=null;S.assign.questionQueue=[];S.sched.days={};S.sched.dirty={};S.sched.loading=false;showDashboard();},
 assignRestart:()=>S.assign.mode==='reconcile'?startCurrentScheduleEditWorkflow():startAssignmentWorkflow(S.assign.cycle),
-assignDiagnostics:()=>showAssignmentDiagnostics(),
+assignDiagnostics:()=>S.assign&&S.assign.mode==='reconcile'?showReconciliationAssignmentDiagnostics():showAssignmentDiagnostics(),
 assignEdit:()=>openAssignmentEditor(),
 assignBackToEditing:()=>openSchedule(S.sched.day||(S.assign.dayNames||[])[0]),
 assignQAddRow:()=>{const body=$('assignQuestionRows');if(body)body.insertAdjacentHTML('beforeend',assignmentQuestionRowHtml(''));},
