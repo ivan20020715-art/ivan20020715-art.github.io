@@ -369,6 +369,25 @@ body.dark .mtk-readonly{background:#1e293b;color:#e2e8f0}
 .mtk-user-table .mtk-total-cell,.mtk-employees-table .mtk-total-cell{font-weight:800;color:var(--acc);min-width:80px}
 body.dark .mtk-user-table td,body.dark .mtk-employees-table td{border-color:rgba(148,163,184,.2)}
 body.dark .mtk-user-table th,body.dark .mtk-employees-table th{border-color:rgba(148,163,184,.3)}
+/* Календарь мероприятий и личные приоритеты под блоком графика */
+.game-pref-section{margin-top:22px;padding-top:18px;border-top:2px solid var(--border-sub)}
+.game-pref-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.game-pref-balance{margin-left:auto;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:8px 12px;font-weight:700;white-space:nowrap}
+.game-pref-day{margin:14px 0 8px;font-size:13px;font-weight:800;color:var(--tx2);letter-spacing:.3px}
+.game-pref-card{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:12px;margin:8px 0;box-shadow:var(--shadow-sm,0 1px 3px rgba(0,0,0,.04))}
+.game-pref-title{font-weight:800;font-size:14px;margin-bottom:4px}
+.game-pref-meta{font-size:12px;color:var(--mut);margin-bottom:9px;line-height:1.55}
+.game-pref-state{font-size:12px;color:var(--tx2);margin:7px 0}
+.game-pref-actions{display:flex;gap:7px;flex-wrap:wrap}
+.game-pref-actions .btn{font-size:12px;padding:7px 10px}
+.game-pref-actions .on-like{background:rgba(16,185,129,.15);border-color:var(--ok);color:var(--ok)}
+.game-pref-actions .on-dislike{background:rgba(239,68,68,.12);border-color:var(--bad);color:var(--bad)}
+.game-pref-muted{font-size:11px;color:var(--mut);margin-top:8px}
+@media(max-width:768px){.game-pref-balance{margin-left:0;width:100%;text-align:center}.game-pref-actions .btn{flex:1 1 100%;min-height:38px}}
+.mtk-transfer-section{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface2)}
+.mtk-transfer-grid{display:grid;grid-template-columns:minmax(180px,1fr) minmax(140px,190px) auto;gap:10px;align-items:end;margin-top:12px}
+.mtk-transfer-info{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.55}
+@media(max-width:768px){.mtk-transfer-grid{grid-template-columns:1fr}.mtk-transfer-grid .btn{width:100%}}
 /* ============================================================
    График сотрудников (P6)
    ============================================================ */
@@ -555,7 +574,7 @@ function confirmDlg(text,onYes,danger){
 openModal('<h3>Подтверждение</h3><p style="white-space:pre-wrap;font-size:14px;margin:0 0 6px">'+esc(text)+'</p><div class="mfoot"><button class="btn" data-act="mclose">Отмена</button><button class="btn '+(danger?'bad':'pri')+'" id="cfYes">Подтвердить</button></div>');
 $('cfYes').onclick=()=>{closeModal();onYes();};
 }
-function cellNorm(c){if(typeof c!=='object'||c===null)c={value:c};return{value:c.value??'',bg:c.bg||'',fc:c.fontColor||'',fw:c.fontWeight||'',fs:c.fontStyle||'',fz:c.fontSize||'',ha:c.hAlign||'center',va:c.vAlign||'middle'};}
+function cellNorm(c){if(typeof c!=='object'||c===null)c={value:c};return{value:c.value??'',bg:c.bg||'',fc:c.fontColor||'',fw:c.fontWeight||'',fs:c.fontStyle||'',fz:c.fontSize||'',ha:c.hAlign||'center',va:c.vAlign||'middle',note:c.note||''};}
 // Выбирает читаемый цвет текста для фактического фона ячейки.
 // На любых цветных фонах используется чисто чёрный текст по запросу пользователя.
 function readableCellText(bg,preferred){
@@ -622,6 +641,8 @@ gf:{f:null,last:null},
 an:{start:null,end:null,sort:{field:'events',dir:'desc'},data:null,general:null},
 p6scale:1,inv:{orig:null,ch:{}},mtk:{orig:null,origNotes:null,ch:{}},
 notif:{seen:new Set(),timer:null},
+eventPrefs:{events:[],balance:null,pricePerPoint:10,loaded:false,loading:false},
+mtkTransfer:{balance:null,monthLabel:'',recipients:[],pending:null},
 user:{avatar:'',bg:'',font:'default',palette:'indigo'},
 transferInfo:null};
 const PALETTES=[{k:'indigo',n:'Индиго',a:'#6366f1',b:'#8b5cf6'},{k:'ocean',n:'Океан',a:'#0ea5e9',b:'#06b6d4'},{k:'forest',n:'Лес',a:'#10b981',b:'#14b8a6'},{k:'sunset',n:'Закат',a:'#f97316',b:'#f59e0b'},{k:'rose',n:'Роза',a:'#ec4899',b:'#f43f5e'},{k:'violet',n:'Фиалка',a:'#8b5cf6',b:'#a855f7'},{k:'crimson',n:'Багрянец',a:'#dc2626',b:'#ef4444'},{k:'teal',n:'Бирюза',a:'#14b8a6',b:'#06b6d4'}];
@@ -796,7 +817,7 @@ async function showPart(part){
 S.view='p'+part;
 setNav(part>=1&&part<=5?String(part):'more');
 if(part===9){openDayModal();return;}
-const selfLoad={7:1,8:1,10:1,11:1};
+const selfLoad={3:1,7:1,8:1,10:1,11:1};
 if(!selfLoad[part]&&part<=6){
 let pd=S.parts['part'+part];
 if((!pd||!pd.rows||!pd.rows.length)&&!S.tried[part]){
@@ -865,6 +886,7 @@ h+='<td style="'+(cell.bg&&cell.bg!=='#ffffff'?'background:'+cell.bg+';':'')+'pa
 }
 h+='</tr></tbody></table></div><div class="row" style="margin-top:12px"><span class="pill" id="grCount">0 изменений</span><span class="sp"></span><button class="btn pri" data-act="graphicSave" id="grSaveBtn">💾 Сохранить график</button></div>';
 body.innerHTML=h;
+appendGamePreferenceCalendar(body);
 }
 async function graphicSave(){
 const inputs=[...document.querySelectorAll('.gcell[data-inp="graphic"]')];
@@ -878,65 +900,263 @@ const d=await api('getPartData',S.name,2);S.parts.part2=(d&&d.rows)?d:{rows:[]};
 showPart(2);loadUserPrefs();ok(msg||'График сохранён');
 }catch(e){bad(e.message);btn.disabled=false;btn.textContent='💾 Сохранить график';}
 }
-async function renderPart3(body){
-  const rows=(S.parts.part3||{}).rows||[];
-  if(rows.length<2){body.innerHTML='<div class="empty">Нет данных</div>';return;}
-  const head=rows[0],data=rows[1];
-  const yr=new Date().getFullYear();
-  const headers=head.map(c=>{const d=parseDateFlexible(String(c.value),yr);return d?MON_S[d.getMonth()]+' '+String(d.getFullYear()).slice(-2):String(c.value);});
-  let h='<h4 style="margin-bottom:10px">📊 Ваши меткарики</h4>';
-  h+='<div class="mtk-user-table"><table><thead><tr>';
-  h+='<th class="mtk-name-cell">Месяц</th>';
-  headers.forEach((hdr,i)=>{if(i<12)h+='<th>'+esc(hdr)+'</th>';});
-  h+='<th class="mtk-total-cell">Итого</th>';
-  h+='</tr></thead><tbody><tr>';
-  h+='<td class="mtk-name-cell"><b>'+esc(S.name)+'</b></td>';
-  for(let c=0;c<12&&c<data.length;c++){
-    const cell=cellNorm(data[c]||{});
-    const note=cell.note||'';
-    h+='<td style="'+cellStyle(cell)+'"'+(note?' title="'+esc(note)+'"':'')+'>'+esc(fmtCellDate(String(cell.value)))+'</td>';
-  }
-  const totalCell=cellNorm(data[12]||{});
-  h+='<td class="mtk-total-cell" style="'+cellStyle(totalCell)+'"><b>'+esc(fmtCellDate(String(totalCell.value)))+'</b></td>';
-  h+='</tr></tbody></table></div>';
-  h+='<div id="mtkEmpBox" style="margin-top:16px"><div class="empty"><span class="spin"></span> Загрузка данных сотрудников…</div></div>';
-  body.innerHTML=h;
-  try{
-    const emp=await api('getMTKEmployeesRange');
-    const box=$('mtkEmpBox');if(!box)return;
-    if(!emp||!emp.values||!emp.values.length){box.innerHTML='<div class="empty">Нет данных сотрудников</div>';}
-    else box.innerHTML=renderMTKEmployeesTable(emp);
-  }catch(e){const b=$('mtkEmpBox');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
-  if(S.role==='Админ')appendMTKAdmin(body);
+function appendGamePreferenceCalendar(body){
+  const section=document.createElement('section');
+  section.className='game-pref-section';
+  section.innerHTML='<div class="game-pref-head"><h4 style="margin:0">🗓️ Мероприятия из Google Calendar</h4>'+ 
+    '<span class="sp"></span><button class="btn sm" data-act="gamePrefReload">↻ Обновить</button></div>'+ 
+    '<div class="small mut" style="margin-bottom:10px">Ближайшие 14 дней. Отметки влияют на приоритет вашего назначения именно на выбранное мероприятие.</div>'+ 
+    '<div id="gamePrefBalance" class="game-pref-balance">Баланс меткариков: …</div>'+ 
+    '<div id="gamePrefCalendar"><div class="empty"><span class="spin"></span> Загрузка календаря…</div></div>';
+  body.appendChild(section);
+  loadGamePreferenceCalendar();
 }
-function renderMTKEmployeesTable(emp) {
-  const vals = emp.values, bgs = emp.backgrounds || [], fcs = emp.fontColors || [], notes = emp.notes || [];
-  let t = '<h4 style="margin-bottom:12px">👥 Данные сотрудников</h4>';
-  t += '<div class="mtk-employees-table">';
-  t += '<table class="mtk-table"><thead><tr>';
-  t += '<th class="mtk-name-col">Сотрудник</th>';
-  (vals[0] || []).forEach((v, i) => { if (i < 12) t += '<th>' + esc(fmtCellDate(String(v ?? ''))) + '</th>'; });
-  t += '<th class="mtk-total-col">Итого</th>';
-  t += '</tr></thead><tbody>';
-  for (let r = 1; r < vals.length; r++) {
-    const name = vals[r][0] || ''; if (!name) continue;
-    t += '<tr>';
-    t += '<td class="mtk-name-cell"><b>' + esc(String(name)) + '</b></td>';
-    for (let c = 1; c < 13 && c < vals[r].length; c++) {
-      const v = vals[r][c];
-      const bg = (bgs[r] || [])[c] || '';
-      const fc = (fcs[r] || [])[c] || '';
-      const note = (notes[r] || [])[c] || '';
-      const isEmpty = (v === '' || v === null || v === undefined);
-      t += '<td class="mtk-cell" style="' + (bg && !['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(bg).trim().toLowerCase()) ? 'background:' + bg + ';' : '') + 'color:' + readableCellText(bg) + '!important;' + '"' + (note ? ' title="' + esc(note) + '"' : '') + '>' + (isEmpty ? '' : esc(fmtCellDate(String(v)))) + '</td>';
-    }
-    const totalVal = vals[r][12] || '';
-    const totalBg = (bgs[r] || [])[12] || '';
-    const totalFc = (fcs[r] || [])[12] || '';
-    t += '<td class="mtk-total-cell" style="' + (totalBg && !['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(totalBg).trim().toLowerCase()) ? 'background:' + totalBg + ';' : '') + 'color:' + readableCellText(totalBg) + '!important;' + '"><b>' + esc(fmtCellDate(String(totalVal))) + '</b></td>';
-    t += '</tr>';
+
+async function loadGamePreferenceCalendar(){
+  const box=$('gamePrefCalendar');
+  if(!box)return;
+  box.innerHTML='<div class="empty"><span class="spin"></span> Загрузка календаря…</div>';
+  try{
+    const data=await api('getGamePreferenceCalendar',S.name);
+    if(!data||data.error)throw new Error(data&&data.error||'Не удалось загрузить календарь');
+    S.eventPrefs={events:Array.isArray(data.events)?data.events:[],balance:data.balance,pricePerPoint:Number(data.pricePerPoint)||10,loaded:true,loading:false};
+    const balance=$('gamePrefBalance');
+    if(balance)balance.textContent='Баланс меткариков: '+(data.balance===null||data.balance===undefined?'не найден':money(data.balance)+' МТК')+' · 1 балл = '+S.eventPrefs.pricePerPoint+' МТК';
+    renderGamePreferenceCalendar();
+  }catch(e){
+    S.eventPrefs.loaded=false;
+    box.innerHTML='<div class="err">'+esc(e.message)+'</div>';
   }
-  t += '</tbody></table></div>';
+}
+
+function renderGamePreferenceCalendar(){
+  const box=$('gamePrefCalendar');
+  if(!box)return;
+  const events=S.eventPrefs.events||[];
+  if(!events.length){box.innerHTML='<div class="empty">На ближайшие 14 дней мероприятий в календаре нет.</div>';return;}
+  const groups={};
+  events.forEach(ev=>{const key=ev.dateKey||'Без даты';(groups[key]||(groups[key]=[])).push(ev);});
+  let h='';
+  Object.keys(groups).sort().forEach(key=>{
+    const arr=groups[key];
+    h+='<div class="game-pref-day">'+esc(arr[0].dayLabel||arr[0].dateDisplay||key)+'</div>';
+    arr.forEach(ev=>{
+      const vote=Number(ev.votePriority)||0;
+      const bought=Number(ev.purchasedPriority)||0;
+      const total=vote+bought;
+      const totalText=(total>0?'+':'')+total;
+      const place=ev.place||ev.location||'Площадка не определена';
+      const people=ev.participantCount?' · '+ev.participantCount+' чел.':'';
+      h+='<article class="game-pref-card">'+
+        '<div class="game-pref-title">'+esc(ev.displayTitle||ev.title||'Мероприятие')+'</div>'+
+        '<div class="game-pref-meta">'+esc(ev.time||'Время не указано')+' · '+esc(place)+esc(people)+'</div>'+
+        '<div class="game-pref-state">Ваш приоритет: <b>'+esc(totalText)+'</b> '+
+          '(отметка: '+(vote>0?'+10':vote<0?'−10':'нет')+'; куплено: '+(bought>0?'+':'')+bought+')</div>'+
+        '<div class="game-pref-actions">'+
+          '<button class="btn '+(vote===10?'on-like':'')+'" data-act="gamePrefVote" data-choice="10" data-id="'+esc(ev.id)+'" title="Добавляет +10 к вашему приоритету на это мероприятие">❤️ Хочу (+10)</button>'+
+          '<button class="btn '+(vote===-10?'on-dislike':'')+'" data-act="gamePrefVote" data-choice="-10" data-id="'+esc(ev.id)+'" title="Добавляет −10 к вашему приоритету на это мероприятие">👎 Не хочу (−10)</button>'+
+          '<button class="btn pri" data-act="gamePrefBuyOpen" data-id="'+esc(ev.id)+'">🛒 Купить приоритет</button>'+
+        '</div></article>';
+    });
+  });
+  box.innerHTML=h;
+}
+
+async function gamePreferenceVote(button){
+  const id=String(button.dataset.id||'');
+  const choice=Number(button.dataset.choice);
+  const ev=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
+  if(!ev)return;
+  button.disabled=true;
+  try{
+    const result=await api('setGamePreference',S.name,id,ev.dateKey,choice,ev.displayTitle||ev.title||'',ev.place||ev.location||'');
+    if(!result||!result.success)throw new Error(result&&result.message||'Не удалось сохранить отметку');
+    const updated=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
+    if(updated){updated.votePriority=Number(result.votePriority)||0;updated.purchasedPriority=Number(result.purchasedPriority)||0;}
+    renderGamePreferenceCalendar();
+    ok(result.message||'Приоритет обновлён');
+  }catch(e){button.disabled=false;bad(e.message);}
+}
+
+function openGamePriorityPurchase(button){
+  const id=String(button.dataset.id||'');
+  const ev=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
+  if(!ev)return;
+  const balance=S.eventPrefs.balance;
+  const unit=Number(S.eventPrefs.pricePerPoint)||10;
+  const balanceText=balance===null||balance===undefined?'Баланс не найден':money(balance)+' МТК';
+  const modal=openModal('<h3>🛒 Купить приоритет</h3>'+ 
+    '<b>'+esc(ev.displayTitle||ev.title||'Мероприятие')+'</b>'+ 
+    '<div class="small mut" style="margin:4px 0 12px">'+esc(ev.dateDisplay||'')+' · '+esc(ev.time||'')+' · '+esc(ev.place||ev.location||'')+'</div>'+ 
+    '<div class="sect"><div class="row"><span>Ваш баланс</span><b style="margin-left:auto">'+esc(balanceText)+'</b></div>'+ 
+    '<div class="small mut" style="margin-top:6px">Стоимость одинаковая для положительного и отрицательного приоритета: <b>'+unit+' МТК за 1 балл</b>.</div></div>'+ 
+    '<label class="f"><span>Сколько баллов купить</span><input class="inp" id="gamePrefPoints" type="number" min="1" max="100" step="1" value="1"></label>'+ 
+    '<div class="small mut" id="gamePrefCost" style="margin:6px 0 12px">К списанию: '+unit+' МТК</div>'+ 
+    '<div class="mfoot"><button class="btn" data-act="mclose">Отмена</button>'+ 
+      '<button class="btn ok" data-act="gamePrefBuyDo" data-dir="1" data-id="'+esc(ev.id)+'">Купить +приоритет</button>'+ 
+      '<button class="btn bad" data-act="gamePrefBuyDo" data-dir="-1" data-id="'+esc(ev.id)+'">Купить −приоритет</button></div>',{w:520});
+  const input=$('gamePrefPoints'),cost=$('gamePrefCost');
+  if(input&&cost)input.addEventListener('input',()=>{
+    const n=Math.max(1,Math.min(100,Math.floor(Number(input.value)||1)));
+    cost.textContent='К списанию: '+(n*unit)+' МТК';
+  });
+}
+
+async function buyGamePriority(button){
+  const id=String(button.dataset.id||'');
+  const dir=Number(button.dataset.dir);
+  const ev=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
+  const points=Math.floor(Number($('gamePrefPoints')&&$('gamePrefPoints').value)||0);
+  if(!ev)return;
+  if(!Number.isInteger(points)||points<1||points>100){bad('Укажите от 1 до 100 баллов.');return;}
+  const group=document.querySelectorAll('#modalRoot [data-act="gamePrefBuyDo"]');
+  group.forEach(x=>x.disabled=true);
+  try{
+    const result=await api('buyGamePriority',S.name,id,ev.dateKey,points,dir,ev.displayTitle||ev.title||'',ev.place||ev.location||'');
+    if(!result||!result.success)throw new Error(result&&result.message||'Покупка не выполнена');
+    S.eventPrefs.balance=Number(result.balance);
+    const updated=(S.eventPrefs.events||[]).find(x=>String(x.id)===id);
+    if(updated){updated.purchasedPriority=Number(result.purchasedPriority)||0;updated.votePriority=Number(result.votePriority)||0;}
+    closeAllModals();
+    renderGamePreferenceCalendar();
+    const balance=$('gamePrefBalance');
+    if(balance)balance.textContent='Баланс меткариков: '+money(S.eventPrefs.balance)+' МТК · 1 балл = '+(Number(S.eventPrefs.pricePerPoint)||10)+' МТК';
+    ok(result.message||'Приоритет куплен');
+  }catch(e){
+    group.forEach(x=>x.disabled=false);
+    bad(e.message);
+  }
+}
+
+function _mtkSectionToRow(section){
+  if(!section||!section.values||!section.values.length)return [];
+  const row=section.values[0]||[];
+  const keys=['backgrounds','fontColors','fontWeights','fontStyles','fontSizes','horizontalAlignments','verticalAlignments','notes'];
+  return row.map((value,i)=>({
+    value:value,
+    bg:(section.backgrounds&&section.backgrounds[0]||[])[i]||'',
+    fontColor:(section.fontColors&&section.fontColors[0]||[])[i]||'',
+    fontWeight:(section.fontWeights&&section.fontWeights[0]||[])[i]||'',
+    fontStyle:(section.fontStyles&&section.fontStyles[0]||[])[i]||'',
+    fontSize:(section.fontSizes&&section.fontSizes[0]||[])[i]||'',
+    hAlign:(section.horizontalAlignments&&section.horizontalAlignments[0]||[])[i]||'center',
+    vAlign:(section.verticalAlignments&&section.verticalAlignments[0]||[])[i]||'middle',
+    note:(section.notes&&section.notes[0]||[])[i]||''
+  }));
+}
+
+async function renderPart3(body){
+  body.innerHTML='<div class="empty"><span class="spin"></span> Загрузка актуальных меткариков…</div>';
+  try{
+    // Читаем напрямую из основного листа МТК, не из кэшированной копии Data_<user>.
+    const info=await api('getMtkTransferInfo',S.name);
+    if(!info||!info.personalData||!info.personalData.header||!info.personalData.userRow)throw new Error(info&&info.error||'Не удалось загрузить данные МТК');
+    S.mtkTransfer={balance:Number(info.balance)||0,monthLabel:String(info.monthLabel||''),recipients:Array.isArray(info.recipients)?info.recipients:[],pending:null};
+    const head=_mtkSectionToRow(info.personalData.header);
+    const data=_mtkSectionToRow(info.personalData.userRow);
+    if(!head.length||!data.length)throw new Error('В таблице МТК отсутствует строка заголовков или сотрудника.');
+
+    let h='<h4 style="margin-bottom:10px">📊 Ваши меткарики</h4>';
+    h+='<div class="mtk-user-table" style="overflow-x:auto"><table class="mtk-table"><thead><tr>';
+    h+='<th class="mtk-name-cell">Сотрудник</th>';
+    for(let c=1;c<=13;c++)h+='<th>'+esc(String(cellNorm(head[c]||{}).value||''))+'</th>';
+    h+='<th>Потрачено</th><th class="mtk-total-cell">Итого</th>';
+    h+='</tr></thead><tbody><tr>';
+    h+='<td class="mtk-name-cell"><b>'+esc(S.name)+'</b></td>';
+    for(let c=1;c<=13;c++){
+      const cell=cellNorm(data[c]||{}),note=cell.note||'';
+      h+='<td style="'+cellStyle(cell)+'"'+(note?' title="'+esc(note)+'"':'')+'>'+esc(fmtCellDate(String(cell.value??'')))+'</td>';
+    }
+    const spent=cellNorm(data[14]||{}),total=cellNorm(data[15]||{});
+    h+='<td style="'+cellStyle(spent)+'" title="'+esc(spent.note||'')+'">'+esc(fmtCellDate(String(spent.value??'')))+'</td>';
+    h+='<td class="mtk-total-cell" style="'+cellStyle(total)+'"><b>'+esc(fmtCellDate(String(total.value??'')))+'</b></td>';
+    h+='</tr></tbody></table></div>';
+    h+='<div id="mtkTransferBox"></div>';
+    h+='<div id="mtkEmpBox" style="margin-top:16px"><div class="empty"><span class="spin"></span> Загрузка данных сотрудников…</div></div>';
+    body.innerHTML=h;
+    renderMtkTransferPanel(info);
+    try{
+      const emp=await api('getMTKEmployeesRange');
+      const box=$('mtkEmpBox');if(!box)return;
+      if(!emp||!emp.values||emp.values.length<2){box.innerHTML='<div class="empty">Нет данных сотрудников</div>';}
+      else box.innerHTML=renderMTKEmployeesTable(emp);
+    }catch(e){const b=$('mtkEmpBox');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
+    if(S.role==='Админ')appendMTKAdmin(body);
+  }catch(e){body.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
+}
+
+function renderMtkTransferPanel(info){
+  const box=$('mtkTransferBox');if(!box)return;
+  const recipients=Array.isArray(info.recipients)?info.recipients:[];
+  const month=String(info.monthLabel||'текущий месяц');
+  let options='<option value="">Выберите сотрудника</option>';
+  recipients.forEach(name=>{options+='<option value="'+esc(name)+'">'+esc(name)+'</option>';});
+  box.innerHTML='<section class="mtk-transfer-section">'+
+    '<div class="game-pref-head"><h4 style="margin:0">↔️ Перевод меткариков</h4><span class="sp"></span><span class="pill">Баланс: '+esc(money(info.balance))+' МТК</span></div>'+
+    (recipients.length?'<div class="mtk-transfer-grid">'+
+      '<label class="f" style="margin:0"><span>Кому перевести</span><select class="inp" id="mtkTransferRecipient">'+options+'</select></label>'+
+      '<label class="f" style="margin:0"><span>Количество МТК</span><input class="inp" id="mtkTransferAmount" type="number" min="1" max="1000000" step="1" placeholder="Например, 500"></label>'+
+      '<button class="btn pri" data-act="mtkTransferOpen">↗️ Перевести</button></div>'+
+      '<div class="mtk-transfer-info">Перевод будет отражён в колонке текущего месяца <b>'+esc(month)+'</b>: у вас −N, у получателя +N. Колонка «Потрачено» не изменяется. В примечаниях обеих ячеек появятся связанные записи с датой и ID операции.</div>'
+      :'<div class="empty">Нет других сотрудников, которым можно перевести меткарики.</div>')+
+    '</section>';
+}
+
+function openMtkTransferConfirm(){
+  const recipient=String(($('mtkTransferRecipient')||{}).value||'').trim();
+  const amount=Number(($('mtkTransferAmount')||{}).value);
+  if(!recipient){bad('Выберите сотрудника-получателя.');return;}
+  if(!Number.isInteger(amount)||amount<=0||amount>1000000){bad('Укажите целое количество меткариков больше нуля.');return;}
+  const balance=Number(S.mtkTransfer.balance)||0;
+  if(amount>balance){bad('Недостаточно меткариков. Ваш баланс: '+money(balance)+' МТК.');return;}
+  S.mtkTransfer.pending={recipient:recipient,amount:amount};
+  openModal('<h3>↗️ Подтвердите перевод</h3>'+ 
+    '<div class="sect"><div class="inforow"><span>Отправитель</span><b>'+esc(S.name)+'</b></div>'+ 
+    '<div class="inforow"><span>Получатель</span><b>'+esc(recipient)+'</b></div>'+ 
+    '<div class="inforow"><span>Количество</span><b>'+esc(money(amount))+' МТК</b></div>'+ 
+    '<div class="inforow"><span>Ваш баланс после перевода</span><b>'+esc(money(balance-amount))+' МТК</b></div>'+ 
+    '<div class="inforow"><span>Месяц записи</span><b>'+esc(S.mtkTransfer.monthLabel||'текущий')+'</b></div></div>'+ 
+    '<div class="small mut">После подтверждения у вас в ячейке текущего месяца будет −'+esc(money(amount))+', у получателя +'+esc(money(amount))+'. «Потрачено» не затрагивается. Операция сразу изменит баланс обоих сотрудников.</div>'+ 
+    '<div class="mfoot"><button class="btn" data-act="mclose">Отмена</button><button class="btn ok" data-act="mtkTransferConfirm">Подтвердить перевод</button></div>',{w:520});
+}
+
+async function confirmMtkTransfer(button){
+  const pending=S.mtkTransfer.pending;
+  if(!pending)return;
+  button.disabled=true;button.innerHTML='<span class="spin"></span> Перевод…';
+  try{
+    const result=await api('transferMTK',S.name,pending.recipient,pending.amount);
+    if(!result||!result.success)throw new Error(result&&result.message||'Перевод не выполнен');
+    S.mtkTransfer.pending=null;
+    closeAllModals();
+    await showPart(3); // заново загружает личную строку и таблицу сотрудников из листа МТК.
+    ok(result.message||'Меткарики переведены.');
+  }catch(e){button.disabled=false;button.textContent='Подтвердить перевод';bad(e.message);}
+}
+
+function renderMTKEmployeesTable(emp) {
+  const vals=emp.values,bgs=emp.backgrounds||[],fcs=emp.fontColors||[],notes=emp.notes||[];
+  const header=vals[0]||[];
+  let t='<h4 style="margin-bottom:12px">👥 Данные сотрудников</h4>';
+  t+='<div class="mtk-employees-table" style="overflow-x:auto"><table class="mtk-table"><thead><tr>';
+  t+='<th class="mtk-name-col">'+esc(String(header[0]||'Меткарики'))+'</th>';
+  for(let c=1;c<=13;c++)t+='<th>'+esc(String(header[c]||''))+'</th>';
+  t+='<th>Потрачено</th><th class="mtk-total-col">Итого</th>';
+  t+='</tr></thead><tbody>';
+  for(let r=1;r<vals.length;r++){
+    const name=vals[r][0]||'';if(!name)continue;
+    t+='<tr><td class="mtk-name-cell"><b>'+esc(String(name))+'</b></td>';
+    for(let c=1;c<=13;c++){
+      const v=vals[r][c];const bg=(bgs[r]||[])[c]||'';const fc=(fcs[r]||[])[c]||'';const note=(notes[r]||[])[c]||'';
+      const empty=v===''||v===null||v===undefined;
+      t+='<td class="mtk-cell" style="'+(bg&&!['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(bg).trim().toLowerCase())?'background:'+bg+';':'')+'color:'+(fc||readableCellText(bg))+'!important;"'+(note?' title="'+esc(note)+'"':'')+'>'+(empty?'':esc(fmtCellDate(String(v))))+'</td>';
+    }
+    const spent=vals[r][14],spentBg=(bgs[r]||[])[14]||'',spentNote=(notes[r]||[])[14]||'';
+    const total=vals[r][15],totalBg=(bgs[r]||[])[15]||'';
+    t+='<td class="mtk-cell" style="'+(spentBg&&!['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(spentBg).trim().toLowerCase())?'background:'+spentBg+';':'')+'color:'+readableCellText(spentBg)+'!important;"'+(spentNote?' title="'+esc(spentNote)+'"':'')+'>'+(spent===''||spent===null||spent===undefined?'':esc(fmtCellDate(String(spent))))+'</td>';
+    t+='<td class="mtk-total-cell" style="'+(totalBg&&!['#ffffff','#fff','white','transparent','rgb(255, 255, 255)'].includes(String(totalBg).trim().toLowerCase())?'background:'+totalBg+';':'')+'color:'+readableCellText(totalBg)+'!important;" ><b>'+esc(fmtCellDate(String(total??'')))+'</b></td></tr>';
+  }
+  t+='</tbody></table></div>';
   return t;
 }
 function appendMTKAdmin(body) {
@@ -2651,7 +2871,8 @@ form:showForm,profile:openProfile,
 refreshAll:manualRefresh,
 mclose:t=>closeModal(t.closest('.overlay')),
 salaryRefresh,graphicSave,
-mtkSave,
+mtkSave,gamePrefReload:loadGamePreferenceCalendar,gamePrefVote:gamePreferenceVote,gamePrefBuyOpen:openGamePriorityPurchase,gamePrefBuyDo:buyGamePriority,
+mtkTransferOpen:openMtkTransferConfirm,mtkTransferConfirm:confirmMtkTransfer,
 mtkNote:async (t)=>{
   const r=+t.dataset.r,c=+t.dataset.c,k=r+'_'+c;
   const origNote=(S.mtk.origNotes&&S.mtk.origNotes[r]&&S.mtk.origNotes[r][c])||'';
