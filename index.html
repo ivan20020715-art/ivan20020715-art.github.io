@@ -1135,6 +1135,13 @@ function gpFormatMonth(date){return date.toLocaleDateString('ru-RU',{month:'long
 function gpFormatDate(date,opts){return date.toLocaleDateString('ru-RU',opts||{day:'numeric',month:'long'});}
 function gpGetRange(){
   const st=S.eventPrefs, selected=gpParseDate(st.selectedDate)||gpParseDate(st.todayKey)||new Date();
+  // Не загружаем 42 дня для всех режимов: день = 1 сутки, неделя = 7 суток,
+  // месяц = полная шестинедельная сетка для корректного отображения соседних дат.
+  if(st.viewMode==='day') return {start:gpDateKey(selected),end:gpDateKey(gpAddDays(selected,1))};
+  if(st.viewMode==='week'){
+    const weekStart=gpWeekStart(selected);
+    return {start:gpDateKey(weekStart),end:gpDateKey(gpAddDays(weekStart,7))};
+  }
   const gridStart=gpWeekStart(gpMonthStart(selected));
   return {start:gpDateKey(gridStart),end:gpDateKey(gpAddDays(gridStart,42))};
 }
@@ -1278,11 +1285,12 @@ function renderGamePreferenceMini(){
   const box=$('gamePrefMiniCalendar');if(!box)return;
   const st=S.eventPrefs,selected=gpParseDate(st.selectedDate)||new Date(),month=gpMonthStart(selected),start=gpWeekStart(month);
   const eventDates=new Set((st.events||[]).map(x=>x.dateKey));
+  const coverageStart=String(st.rangeStart||''),coverageEnd=String(st.rangeEnd||'');
   let h='<div class="game-pref-mini-head"><span class="game-pref-mini-title">'+esc(gpFormatMonth(month))+'</span><span class="game-pref-mini-nav"><button class="btn sm" data-act="gamePrefMiniPrev" aria-label="Предыдущий месяц">‹</button><button class="btn sm" data-act="gamePrefMiniNext" aria-label="Следующий месяц">›</button></span></div><div class="game-pref-mini-grid">';
   ['П','В','С','Ч','П','С','В'].forEach(x=>h+='<span class="game-pref-mini-weekday">'+x+'</span>');
   for(let i=0;i<42;i++){
     const d=gpAddDays(start,i),key=gpDateKey(d),cls=[];
-    if(d.getMonth()!==month.getMonth())cls.push('other');if(key===st.todayKey)cls.push('today');if(key===st.selectedDate)cls.push('selected');if(eventDates.has(key))cls.push('has-events');
+    if(d.getMonth()!==month.getMonth())cls.push('other');if(key===st.todayKey)cls.push('today');if(key===st.selectedDate)cls.push('selected');if(key>=coverageStart&&key<coverageEnd&&eventDates.has(key))cls.push('has-events');
     h+='<button class="game-pref-mini-day '+cls.join(' ')+'" data-act="gamePrefSelectDate" data-date="'+key+'">'+d.getDate()+'</button>';
   }
   h+='</div>';box.innerHTML=h;
