@@ -780,7 +780,6 @@ const S={name:'',role:'',month:'',zMonth:'',parts:{},tried:{},totals:null,catego
 empList:[],graphicAll:{},
 sched:{headers:null,days:{},dirty:{},day:null,loading:false},
 assign:{workflowActive:false,cycle:null,label:'',dayNames:[],preview:null,questionIndex:0,questionQueue:[],activeQuestion:null},
-hist:{loaded:false,headers:[],blocks:[],employees:[],dates:[],sel:new Set(),view:'cards',scale:0.85,from:'',to:'',place:''},
 gf:{f:null,last:null},
 an:{start:null,end:null,sort:{field:'events',dir:'desc'},data:null,general:null},
 p6scale:1,inv:{orig:null,ch:{}},mtk:{orig:null,origNotes:null,ch:{}},
@@ -791,7 +790,7 @@ user:{avatar:'',bg:'',font:'default',palette:'indigo'},
 transferInfo:null};
 const PALETTES=[{k:'indigo',n:'Индиго',a:'#6366f1',b:'#8b5cf6'},{k:'ocean',n:'Океан',a:'#0ea5e9',b:'#06b6d4'},{k:'forest',n:'Лес',a:'#10b981',b:'#14b8a6'},{k:'sunset',n:'Закат',a:'#f97316',b:'#f59e0b'},{k:'rose',n:'Роза',a:'#ec4899',b:'#f43f5e'},{k:'violet',n:'Фиалка',a:'#8b5cf6',b:'#a855f7'},{k:'crimson',n:'Багрянец',a:'#dc2626',b:'#ef4444'},{k:'teal',n:'Бирюза',a:'#14b8a6',b:'#06b6d4'}];
 const FONTS=[{k:'default',n:'🅰️ Стандартный',h:'Inter — чистый и современный'},{k:'serif',n:'📖 Книжный',h:'Georgia — как в книге'},{k:'mono',n:'💻 Терминал',h:'JetBrains Mono'},{k:'rounded',n:'🧸 Мягкий',h:'Nunito — округлый'},{k:'condensed',n:'📐 Узкий',h:'Roboto Condensed'}];
-const PART_TITLES={1:'💰 Зарплата',2:'📅 График',3:'📊 Меткарики',4:'📋 Категории',5:'🏷️ Расписание',6:'👥 График сотрудников',7:'🗒️ Ответы на форму',8:'📜 История смен',9:'📝 Составление расписания',10:'📈 Аналитика',11:'📦 Инвент'};
+const PART_TITLES={1:'💰 Зарплата',2:'📅 График',3:'📊 Меткарики',4:'📋 Категории',5:'🏷️ Расписание',6:'👥 График сотрудников',7:'🗒️ Ответы на форму',9:'📝 Составление расписания',10:'📈 Аналитика',11:'📦 Инвент'};
 function applyTheme(t){document.body.classList.toggle('dark',t==='dark');$('themeBtn').textContent=t==='dark'?'☀️':'🌙';localStorage.setItem('theme',t);}
 function applyPalette(k){k=String(k||'indigo').toLowerCase();PALETTES.forEach(p=>document.body.classList.remove('pal-'+p.k));if(k!=='indigo')document.body.classList.add('pal-'+k);S.user.palette=k;}
 function applyFont(k){['serif','mono','rounded','condensed'].forEach(x=>document.body.classList.remove('font-'+x));if(k&&k!=='default')document.body.classList.add('font-'+k);S.user.font=k||'default';}
@@ -893,11 +892,11 @@ if(!S.name)return;
 try{const d=await api('getCurrentData',S.name);S.parts=d||{};S.tried={};}catch(e){S.parts={};}
 }
 function navActions(){
-const a=[{k:'home',i:'🏠',t:'Главная'},{k:'p1',i:'💰',t:'Зарплата'},{k:'p2',i:'📅',t:'График'},{k:'p3',i:'📊',t:'Меткарики'},{k:'p11',i:'📦',t:'Инвент'},{k:'p4',i:'📋',t:'Категории'},{k:'p5',i:'🏷️',t:'Расписание'},{k:'p6',i:'👥',t:'График сотрудников'},{k:'p7',i:'🗒️',t:'Ответы на форму'},{k:'p8',i:'📜',t:'История смен'}];
+const a=[{k:'home',i:'🏠',t:'Главная'},{k:'p1',i:'💰',t:'Зарплата'},{k:'p2',i:'📅',t:'График'},{k:'p3',i:'📊',t:'Меткарики'},{k:'p11',i:'📦',t:'Инвент'},{k:'p4',i:'📋',t:'Категории'},{k:'p5',i:'🏷️',t:'Расписание'},{k:'p6',i:'👥',t:'График сотрудников'},{k:'p7',i:'🗒️',t:'Ответы на форму'}];
 if(S.role==='Админ'){a.push({k:'addUser',i:'➕',t:'Добавить сотрудника'},{k:'delUser',i:'🗑️',t:'Уволить сотрудника'},{k:'p9',i:'📝',t:'Составление расписания'});}
 if(S.role!=='Менеджер ОП')a.push({k:'p10',i:'📈',t:'Аналитика'});
 if(S.role!=='Менеджер ОП')a.push({k:'form',i:'📝',t:'Заполнить форму'});
-if(S.role==='Менеджер ОП')return a.filter(x=>['home','p6','p8'].includes(x.k));
+if(S.role==='Менеджер ОП')return a.filter(x=>['home','p6'].includes(x.k));
 return a;
 }
 function setNav(key){document.querySelectorAll('.navi').forEach(b=>b.classList.toggle('on',b.dataset.nav===String(key)));}
@@ -964,8 +963,9 @@ catch(e){hideUpdSoon('⚠️ Ошибка');bad(e.message);if(btn){btn.disabled=
 async function showPart(part){
 S.view='p'+part;
 setNav(part>=1&&part<=5?String(part):'more');
+if(part===8){showDashboard();return;}
 if(part===9){openDayModal();return;}
-const selfLoad={3:1,7:1,8:1,10:1,11:1};
+const selfLoad={3:1,7:1,10:1,11:1};
 if(!selfLoad[part]&&part<=6){
 let pd=S.parts['part'+part];
 if((!pd||!pd.rows||!pd.rows.length)&&!S.tried[part]){
@@ -989,7 +989,7 @@ case 4:renderPart4(body);break;
 case 5:renderPart5(body);break;
 case 6:renderPart6(body);break;
 case 7:renderPart7(body);break;
-case 8:renderPart8(body);break;
+
 case 10:renderAnalytics(body);break;
 case 11:renderInvent(body);break;
 }
@@ -1958,136 +1958,6 @@ else{err.textContent=r&&r.message||'Ошибка';err.style.display='block';}}
 catch(e){err.textContent=e.message;err.style.display='block';}
 btn.disabled=false;btn.textContent='📥 Занести';
 }
-async function renderPart8(body){
-if(!S.hist.loaded){
-body.innerHTML='<div class="empty"><span class="spin"></span> Загрузка истории…</div>';
-try{
-const res=await api('getAllHistoryHTML');
-if(!res||res.error||!res.html){body.innerHTML='<div class="err">'+esc(res&&res.error||'Нет данных')+'</div>';return;}
-parseHistory(res.html);S.hist.loaded=true;
-const n=new Date();S.hist.from=iso(new Date(n.getFullYear(),n.getMonth(),1));S.hist.to=iso(new Date(n.getFullYear(),n.getMonth()+1,0));
-}catch(e){body.innerHTML='<div class="err">'+esc(e.message)+'</div>';return;}
-}
-drawHistory(body);
-}
-function parseHistory(html){
-const tmp=document.createElement('div');tmp.innerHTML=html;
-const table=tmp.querySelector('table');if(!table)return;
-const headers=[...table.querySelectorAll('thead th')].map(th=>({text:th.textContent.trim(),bg:th.style.background||'',color:th.style.color||''}));
-const dates=[];
-for(let i=2;i<headers.length;i++){const p=headers[i].text.split('.');dates.push(p.length===3?p[2]+'-'+p[1]+'-'+p[0]:'');}
-const rows=[...table.querySelectorAll('tbody tr')].map(tr=>[...tr.querySelectorAll('td')].map(td=>({text:td.textContent,bg:td.style.background||'',color:td.style.color||''})));
-const blocks=[],employees=[];
-for(let i=0;i<rows.length;i+=5){
-const b=rows.slice(i,i+5);if(!b.length||!b[0]||!b[0][0])continue;
-b.places=b[0].slice(2).map(c=>c.text.trim());
-blocks.push(b);
-const nm=b[0][0].text.trim();if(nm&&!employees.includes(nm))employees.push(nm);
-}
-S.hist.headers=headers;S.hist.dates=dates;S.hist.blocks=blocks;S.hist.employees=employees.sort((a,b)=>a.localeCompare(b,'ru'));
-S.hist.sel=new Set(employees);
-}
-function drawHistory(body){
-const H=S.hist;
-const empDd='<span class="dd" data-dd="histEmp"><button class="btn sm" data-act="ddToggle" data-key="histEmp">Сотрудники ('+H.sel.size+')</button><span class="dd-menu">'+
-'<label style="border-bottom:1px solid var(--border-sub)"><input type="checkbox" data-chg="histAll"'+(H.sel.size===H.employees.length?' checked':'')+'> <b>Все</b></label>'+
-H.employees.map(n=>'<label><input type="checkbox" data-chg="histEmp" value="'+esc(n)+'"'+(H.sel.has(n)?' checked':'')+'> '+esc(n)+'</label>').join('')+'</span></span>';
-const rowCols=[{id:'time',label:'🕒 Время'},{id:'lt',label:'🎯 ЛТ'},{id:'story',label:'📖 Сюжет'},{id:'extras',label:'🧩 Допы'},{id:'hideEmpty',label:'Скрывать пустые строки',default:false}];
-let h='<div class="row" style="margin-bottom:10px;background:var(--surface2);padding:10px;border-radius:10px;border:1px solid var(--border-sub)">'+empDd+
-'<label class="small">С: <input type="date" class="inp" id="hFrom" value="'+H.from+'" data-chg="hDate" style="width:auto"></label>'+
-'<label class="small">По: <input type="date" class="inp" id="hTo" value="'+H.to+'" data-chg="hDate" style="width:auto"></label>'+
-'<label class="small">Площадка: <select class="inp" id="hPlace" data-chg="hDate" style="width:auto"><option value="">Все</option>'+PLACES.map(p=>'<option'+(H.place===p?' selected':'')+'>'+p+'</option>').join('')+'</select></label>'+
-'<button class="btn sm" data-act="histReset">Сбросить</button><button class="btn sm" data-act="histRefresh">🔄</button><span class="sp"></span>'+
-'<button class="btn sm" data-act="hScale" data-d="-0.1">−</button><span class="pill" id="hPct">'+Math.round(H.scale*100)+'%</span><button class="btn sm" data-act="hScale" data-d="0.1">+</button>'+
-colsButton('history',rowCols,()=>drawHistory($('partBody')))+'</div>'+
-'<div class="seg" style="margin-bottom:10px"><button class="'+(H.view==='cards'?'on':'')+'" data-act="hView" data-v="cards">🃏 Карточки</button><button class="'+(H.view==='table'?'on':'')+'" data-act="hView" data-v="table">📋 Таблица</button></div><div id="histView"></div>';
-body.innerHTML=h;
-H.view==='cards'?drawHistCards():drawHistTable();
-}
-function histFilteredCols(){
-const H=S.hist,cols=[0,1];
-for(let i=2;i<H.headers.length;i++){
-const d=H.dates[i-2];
-if(d){if(H.from&&d<H.from)continue;if(H.to&&d>H.to)continue;}
-if(H.place){
-const pl=H.place.toLowerCase();
-const has=H.blocks.some(b=>(b.places[i-2]||'').toLowerCase()===pl);
-if(!has)continue;
-}
-cols.push(i);
-}
-return cols;
-}
-function histFilteredBlocks(){
-const H=S.hist;
-let bl=H.blocks.filter(b=>H.sel.has(b[0][0].text.trim()));
-if(H.place){const pl=H.place.toLowerCase();bl=bl.filter(b=>b.places.some(p=>p.toLowerCase()===pl));}
-return bl;
-}
-function drawHistCards(){
-const box=$('histView');if(!box)return;
-const bl=histFilteredBlocks(),H=S.hist;
-if(!bl.length){box.innerHTML='<div class="empty">Нет данных для выбранных фильтров</div>';return;}
-box.innerHTML='<div class="hcards">'+bl.map((b,i)=>{
-const nm=b[0][0].text.trim();
-// Считаем смены: дни с любой активностью (ЛТ, Сюжет или Допы)
-let cnt=0;
-const maxC=Math.max((b[2]||[]).length,(b[3]||[]).length,(b[4]||[]).length);
-for(let c=2;c<maxC;c++){
-  const lt=b[2]&&b[2][c]?b[2][c].text.trim():'';
-  const st=b[3]&&b[3][c]?b[3][c].text.trim():'';
-  const ex=b[4]&&b[4][c]?b[4][c].text.trim():'';
-  if(lt||st||ex)cnt++;
-}
-const ds=H.headers.slice(2).map(x=>x.text).filter(Boolean);
-return'<div class="hcard" data-act="histCard" data-n="'+esc(nm)+'"><b>'+esc(nm)+'</b><div class="small mut">📅 '+esc(ds[0]||'—')+' — '+esc(ds[ds.length-1]||'—')+'</div>'+
-'<div class="st"><div><div class="small mut">СМЕН</div><div class="v">'+cnt+'</div></div><div><div class="small mut">ПОСЛЕДНЯЯ</div><div style="font-size:13px;font-weight:700;margin-top:3px">'+esc(ds[ds.length-1]||'—')+'</div></div></div></div>';
-}).join('')+'</div>';
-}
-function histCard(name){
-const H=S.hist,b=H.blocks.find(x=>x[0][0].text.trim()===name);if(!b)return;
-let h='<h3>👤 '+esc(name)+'</h3><div class="tscroll" style="max-height:70vh"><table class="dt"><thead><tr>'+
-H.headers.map((x,i)=>'<th'+(i<2?' style="position:sticky;left:'+(i===0?0:110)+'px;z-index:8;background:var(--surface2)"':'')+'>'+esc(x.text)+'</th>').join('')+'</tr></thead><tbody>';
-b.forEach(r=>{h+='<tr>'+H.headers.map((_,i)=>{
-const c=r[i]||{text:'',bg:'',color:''};
-let st=(c.bg&&c.bg!=='#ffffff'?'background:'+c.bg+';':'')+'color:'+readableCellText(c.bg)+' !important;'+'white-space:pre-wrap;';
-if(i===0)st+='position:sticky;left:0;background:var(--surface-solid);font-weight:700;min-width:110px;';
-if(i===1)st+='position:sticky;left:110px;background:var(--surface-solid);min-width:80px;';
-return'<td style="'+st+'">'+esc(c.text)+'</td>';}).join('')+'</tr>';});
-openModal(h+'</tbody></table></div>',{w:900});
-}
-function drawHistTable(){
-const box=$('histView');if(!box)return;
-const H=S.hist,cols=histFilteredCols(),bl=histFilteredBlocks();
-if(!bl.length||cols.length<=2){box.innerHTML='<div class="empty">Нет данных для выбранных фильтров</div>';return;}
-const show={time:colVisible('history','time'),lt:colVisible('history','lt'),story:colVisible('history','story'),extras:colVisible('history','extras'),hideEmpty:colVisible('history','hideEmpty',false)};
-let h='<div class="tscroll" style="max-height:76vh"><table class="dt" style="width:auto;zoom:'+H.scale+'"><thead><tr>'+
-cols.map(ci=>{const hd=H.headers[ci];let st=ci===0?'position:sticky;left:0;z-index:9;':ci===1?'position:sticky;left:110px;z-index:9;':'';return'<th style="'+st+'">'+esc(hd.text)+'</th>';}).join('')+'</tr></thead><tbody>';
-bl.forEach(b=>{
-for(let r=0;r<b.length;r++){
-const lbl=(b[r][1]?b[r][1].text:'').toLowerCase();
-const isT=lbl==='время',isL=lbl==='лт',isS=lbl.includes('сюжет'),isE=lbl==='допы';
-if((isT&&!show.time)||(isL&&!show.lt)||(isS&&!show.story)||(isE&&!show.extras))continue;
-if(show.hideEmpty&&(isT||isL||isS||isE)){
-let has=false;for(let k=2;k<cols.length;k++){const c=b[r][cols[k]];if(c&&c.text.trim()){has=true;break;}}
-if(!has)continue;
-}
-h+='<tr>'+cols.map(ci=>{
-let c={text:'',bg:'',color:''};
-if(ci<2)c=b[r][ci]||c;
-else{
-const pl=(b.places[ci-2]||'').toLowerCase();
-if(!H.place||pl===H.place.toLowerCase())c=b[r][ci]||c;
-}
-let st=(c.bg&&c.bg!=='#ffffff'?'background:'+c.bg+';':'')+'color:'+readableCellText(c.bg)+' !important;'+'white-space:pre-wrap;min-width:56px;';
-if(ci===0)st+='position:sticky;left:0;background:var(--surface-solid);font-weight:700;min-width:110px;max-width:130px;z-index:6;';
-if(ci===1)st+='position:sticky;left:110px;background:var(--surface-solid);min-width:80px;z-index:6;border-right:2px solid var(--border);';
-if(r===b.length-1)st+='border-bottom:2px solid var(--border);';
-return'<td style="'+st+'">'+esc(c.text)+'</td>';}).join('')+'</tr>';
-}
-});
-box.innerHTML=h+'</tbody></table></div>';
-}
 function assignmentLoadingModal(text){
   closeAllModals();
   openModal('<h3>🤖 Составление расписания</h3><div class="empty"><span class="spin"></span> '+esc(text||'Выполняется расчёт…')+'</div>',{w:460});
@@ -2579,7 +2449,7 @@ const btn=$('schedSaveBtn');btn.disabled=true;btn.innerHTML='<span class="spin">
 try{
 const r=await api('saveAllScheduleDays',days);
 if(!r||r.error||r.success!==true)bad(r&&r.error||'Сервер не подтвердил сохранение расписания.');
-else{names.forEach(d=>S.sched.dirty[d]=false);renderTabsDirty();const hs=r.historySync;const historyText=hs&&hs.success?(Number(hs.updatedDates)>0?' История смен переписана по '+hs.updatedDates+' актуальным датам.':(Number(hs.skippedPast)>0?' История прошлых дат сохранена без изменений.':' История смен синхронизирована.')):' История смен не подтвердила обновление.';ok('Сохранены дни: '+names.join(', ')+'.'+historyText+' Цвета графика обновлены.');if(S.assign&&S.assign.workflowActive){const info=$('schedLoad');if(info)info.textContent='✅ Сохранено в таблицу. Дальнейшие ручные изменения можно сохранять повторно.';}}
+else{names.forEach(d=>S.sched.dirty[d]=false);renderTabsDirty();ok('Сохранены дни: '+names.join(', ')+'. Цвета графика обновлены.');if(S.assign&&S.assign.workflowActive){const info=$('schedLoad');if(info)info.textContent='✅ Сохранено в таблицу. Дальнейшие ручные изменения можно сохранять повторно.';}}
 }catch(e){bad(e.message);}
 btn.disabled=false;btn.textContent='💾 '+((S.assign&&S.assign.workflowActive)?'Сохранить расписание':'Сохранить ВСЕ дни');
 }
@@ -3351,7 +3221,7 @@ function optimizeMobileTables(){
 if(!document.getElementById('mobileTableStyles')){
 const style = document.createElement('style');
 style.id = 'mobileTableStyles';
-style.textContent = `@media (max-width:768px){.tscroll{position:relative;-webkit-overflow-scrolling:touch}.tscroll::after{content:'';position:sticky;right:0;top:0;bottom:0;width:20px;background:linear-gradient(to right,transparent,rgba(0,0,0,.05));pointer-events:none;z-index:4}table.dt td:first-child,table.dt th:first-child{position:sticky;left:0;z-index:3;background:var(--surface-solid);box-shadow:2px 0 4px rgba(0,0,0,.05)}table.dt td{padding:6px 8px;font-size:12.5px;min-width:48px}table.dt th{padding:6px 8px;font-size:10px}.shift{min-width:100%;margin-bottom:10px}.games{grid-template-columns:1fr}.game{padding:10px 12px}.sched-ta{font-size:14px;min-height:56px}.sched-head{font-size:13px;padding:6px 10px}.sched-tab{padding:6px 10px;font-size:13px;min-height:36px}.hcards{grid-template-columns:1fr}.pies{flex-direction:column}.piebox{flex:1 1 100%}.kpis{gap:8px}.kpi{flex:1 1 100%;padding:10px 12px}.kpi .vl{font-size:20px}.modal{max-width:100%;max-height:95vh;border-radius:12px}#bar{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}.navi{min-width:0;flex:1;padding:2px 3px}.navi i{font-size:20px}.navi span{font-size:10px}#fab,#zoomBtn{width:48px;height:48px}}@media (max-width:380px){body{font-size:14px;padding:8px 6px calc(var(--barH) + 8px)}.card{padding:10px 8px;border-radius:12px}.vhead h3{font-size:16px}.btn{padding:7px 12px;font-size:13px}.inp,select.inp,textarea.inp{font-size:15px;padding:8px 10px}}body.dark #pullIndicator{background:var(--surface-solid);border-color:var(--border)}`;
+style.textContent = `@media (max-width:768px){.tscroll{position:relative;-webkit-overflow-scrolling:touch}.tscroll::after{content:'';position:sticky;right:0;top:0;bottom:0;width:20px;background:linear-gradient(to right,transparent,rgba(0,0,0,.05));pointer-events:none;z-index:4}table.dt td:first-child,table.dt th:first-child{position:sticky;left:0;z-index:3;background:var(--surface-solid);box-shadow:2px 0 4px rgba(0,0,0,.05)}table.dt td{padding:6px 8px;font-size:12.5px;min-width:48px}table.dt th{padding:6px 8px;font-size:10px}.shift{min-width:100%;margin-bottom:10px}.games{grid-template-columns:1fr}.game{padding:10px 12px}.sched-ta{font-size:14px;min-height:56px}.sched-head{font-size:13px;padding:6px 10px}.sched-tab{padding:6px 10px;font-size:13px;min-height:36px}.pies{flex-direction:column}.piebox{flex:1 1 100%}.kpis{gap:8px}.kpi{flex:1 1 100%;padding:10px 12px}.kpi .vl{font-size:20px}.modal{max-width:100%;max-height:95vh;border-radius:12px}#bar{padding:4px 8px calc(4px + env(safe-area-inset-bottom))}.navi{min-width:0;flex:1;padding:2px 3px}.navi i{font-size:20px}.navi span{font-size:10px}#fab,#zoomBtn{width:48px;height:48px}}@media (max-width:380px){body{font-size:14px;padding:8px 6px calc(var(--barH) + 8px)}.card{padding:10px 8px;border-radius:12px}.vhead h3{font-size:16px}.btn{padding:7px 12px;font-size:13px}.inp,select.inp,textarea.inp{font-size:15px;padding:8px 10px}}body.dark #pullIndicator{background:var(--surface-solid);border-color:var(--border)}`;
 document.head.appendChild(style);
 }
 }
@@ -3470,11 +3340,6 @@ remindOpen:t=>remindOpen(+t.dataset.i),remindSend:t=>remindSend(+t.dataset.i),
 replaceOpen:t=>replaceOpen(+t.dataset.i),replaceDo:t=>replaceDo(+t.dataset.i,+t.dataset.j),
 gameDelete:t=>gameDelete(+t.dataset.i),
 orphanAdd:t=>orphanAdd(+t.dataset.i),orphanDo:t=>orphanDo(+t.dataset.i),
-histReset:()=>{const n=new Date();S.hist.from=iso(new Date(n.getFullYear(),n.getMonth(),1));S.hist.to=iso(new Date(n.getFullYear(),n.getMonth()+1,0));S.hist.place='';S.hist.sel=new Set(S.hist.employees);drawHistory($('partBody'));},
-histRefresh:()=>{S.hist.loaded=false;renderPart8($('partBody'));},
-hScale:t=>{S.hist.scale=Math.max(.4,Math.min(1.6,S.hist.scale+ +t.dataset.d));localStorage.setItem('hscale',S.hist.scale);const p=$('hPct');if(p)p.textContent=Math.round(S.hist.scale*100)+'%';const tb=document.querySelector('#histView table');if(tb)tb.style.zoom=S.hist.scale;},
-hView:t=>{S.hist.view=t.dataset.v;drawHistory($('partBody'));},
-histCard:t=>histCard(t.dataset.n),
 assignStart:t=>startAssignmentWorkflow(t.dataset.cycle),
 assignEditCurrent:()=>startCurrentScheduleEditWorkflow(),
 assignApplyCalendar:applyCalendarChangesFromReconciliation,
@@ -3536,9 +3401,6 @@ const p=$('invCount');if(p){const n=Object.keys(S.inv.ch).length;p.textContent=n
 const CHG={
 zmonth:t=>{S.zMonth=t.value;},
 col:t=>{colSet(t.dataset.key,t.dataset.id,t.checked);const fn=COLREG[t.dataset.key];if(fn)fn();},
-histEmp:t=>{if(t.checked)S.hist.sel.add(t.value);else S.hist.sel.delete(t.value);drawHistory($('partBody'));},
-histAll:t=>{S.hist.sel=t.checked?new Set(S.hist.employees):new Set();drawHistory($('partBody'));},
-hDate:()=>{S.hist.from=$('hFrom').value;S.hist.to=$('hTo').value;S.hist.place=$('hPlace').value;S.hist.view==='cards'?drawHistCards():drawHistTable();},
 gfAll:t=>{if(t.checked)document.querySelectorAll('.gfEm').forEach(c=>c.checked=false);},
 trAll:t=>{const box=$('trEvents');if(box){box.style.opacity=t.checked?'.4':'1';box.style.pointerEvents=t.checked?'none':'auto';}}
 };
@@ -3567,7 +3429,6 @@ window.addEventListener('resize',()=>{if(S.name)applyRole();});
     document.body.classList.add('bar-collapsed');
   }
   try{S.p6scale=parseFloat(localStorage.getItem('p6scale'))||1;}catch(e){}
-  try{S.hist.scale=parseFloat(localStorage.getItem('hscale'))||.85;}catch(e){}
   initZoom();
   initPWA();
   function _clearSession(){localStorage.removeItem('userName');localStorage.removeItem('userToken');localStorage.removeItem('userRole');}
