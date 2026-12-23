@@ -936,13 +936,17 @@ async function loadCategory(){
 try{const c=await api('getUserCategory',S.name,S.month);if($('kCat'))$('kCat').textContent=c||'—';}
 catch(e){if($('kCat'))$('kCat').textContent='—';}
 }
+function dashboardShiftEventLabel_(s){
+const parts=[s&&s.classic,s&&s.story].map(v=>String(v||'').trim()).filter(v=>v&&v!=='-');
+return parts.join(' · ')||'—';
+}
 async function loadDashShifts(){
 const box=$('dashShifts');if(!box)return;
 try{
 const list=await api('getUpcomingShiftsForUser',S.name,3);
 if(!Array.isArray(list)||!list.length){box.innerHTML='<div class="empty">Нет предстоящих смен 🌙</div>';return;}
 box.innerHTML=list.map(s=>{
-const ev=(s.story&&s.story.trim()&&s.story!=='-')?s.story:(s.classic&&s.classic!=='-'?s.classic:'—');
+const ev=dashboardShiftEventLabel_(s);
 return'<div class="shift"><div class="hd" style="background:'+placeColor(s.place)+'">'+esc(s.place)+'</div><div class="bd">'+
 '<div class="ln"><span>📅 Дата</span><b>'+esc(s.dateDisplay)+'</b></div>'+
 '<div class="ln"><span>🕒 Время</span><b>'+esc(s.time||'—')+'</b></div>'+
