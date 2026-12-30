@@ -776,7 +776,7 @@ cols.forEach(c=>{const v=colVisible(key,c.id,c.default!==false);
 h+='<label><input type="checkbox" data-chg="col" data-key="'+key+'" data-id="'+esc(c.id)+'" '+(v?'checked':'')+'> '+esc(c.label)+'</label>';});
 return h+'</span></span>';
 }
-const S={name:'',role:'',month:'',zMonth:'',parts:{},tried:{},totals:null,category:null,view:'home',
+const S={name:'',role:'',month:'',zMonth:'',zYear:'',parts:{},tried:{},totals:null,category:null,view:'home',
 empList:[],graphicAll:{},
 sched:{headers:null,days:{},dirty:{},day:null,loading:false},
 assign:{workflowActive:false,cycle:null,label:'',dayNames:[],preview:null,questionIndex:0,questionQueue:[],activeQuestion:null},
@@ -841,6 +841,7 @@ setAvatar($('barAvatar'), S.name, '');
 const now = new Date();
 S.month = MONTHS[now.getMonth()];
 S.zMonth = S.month;
+S.zYear = '';
 applyRole();
 loadUserPrefs();
 try {
@@ -999,15 +1000,17 @@ const rows=(S.parts.part1||{}).rows||[];
 let h='<div class="row" style="margin-bottom:12px;background:var(--surface2);padding:10px 12px;border-radius:10px;border:1px solid var(--border-sub)">'+
 '<label style="font-weight:700;font-size:14px">Месяц:</label><select class="inp" id="monthSel" data-chg="zmonth" style="width:auto;min-width:140px">'+
 MONTHS.map(m=>'<option value="'+m+'"'+(m===S.zMonth?' selected':'')+'>'+m.charAt(0).toUpperCase()+m.slice(1)+'</option>').join('')+'</select>'+
+'<label style="font-weight:700;font-size:14px">Год:</label><select class="inp" id="yearSel" data-chg="zyear" style="width:auto"><option value=""'+(S.zYear===''?' selected':'')+'>Рабочий лист</option><option value="2026"'+(S.zYear==='2026'?' selected':'')+'>2026 (резерв)</option></select>'+
 '<button class="btn pri sm" data-act="salaryRefresh" id="salRefreshBtn">🔄 Обновить за месяц</button></div>';
 h+=renderCellsTable(rows);
 body.innerHTML=h;
 }
 async function salaryRefresh(){
 const m=$('monthSel')?$('monthSel').value:S.zMonth;S.zMonth=m;
+const y=$('yearSel')?$('yearSel').value:S.zYear;S.zYear=y;
 const btn=$('salRefreshBtn');if(btn){btn.disabled=true;btn.innerHTML='<span class="spin"></span> Обновление…';}
 try{
-const msg=await api('updateZarplataOnly',S.name,m);
+const msg=await api('updateZarplataOnly',S.name,m,y||null);
 const d=await api('getPartData',S.name,1);S.parts.part1=(d&&d.rows)?d:{rows:[]};
 showPart(1);loadUserPrefs();
 if(msg&&String(msg).startsWith('⚠️'))warn(msg);else ok('Зарплата обновлена за '+m);
@@ -3400,6 +3403,7 @@ const p=$('invCount');if(p){const n=Object.keys(S.inv.ch).length;p.textContent=n
 };
 const CHG={
 zmonth:t=>{S.zMonth=t.value;},
+zyear:t=>{S.zYear=t.value;},
 col:t=>{colSet(t.dataset.key,t.dataset.id,t.checked);const fn=COLREG[t.dataset.key];if(fn)fn();},
 gfAll:t=>{if(t.checked)document.querySelectorAll('.gfEm').forEach(c=>c.checked=false);},
 trAll:t=>{const box=$('trEvents');if(box){box.style.opacity=t.checked?'.4':'1';box.style.pointerEvents=t.checked?'none':'auto';}}
@@ -3472,3 +3476,4 @@ window.addEventListener('resize',()=>{if(S.name)applyRole();});
 </script>
 </body>
 </html>
+
