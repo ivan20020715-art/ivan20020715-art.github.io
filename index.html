@@ -559,6 +559,26 @@ body.dark .p6-sticky,body.dark .p6-phone{background:var(--surface-solid)}
 .permanent-graphic-field{display:flex;flex-direction:column;gap:5px;min-width:110px;font-size:11px;font-weight:700;color:var(--mut)}
 .permanent-graphic-field .inp{width:100%;min-width:0;font-size:13px;font-weight:500}
 @media(max-width:720px){.permanent-graphic-grid{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.permanent-graphic-field{min-width:0}.permanent-graphic-card .row .btn{flex:1;min-width:150px}}
+
+/* Читаемые кнопки и диалоги на узких экранах */
+.btn.pri,.btn.pri:hover{background:#4338ca;color:#fff;border-color:transparent}
+.btn.ok,.btn.ok:hover{background:#08734f;color:#fff;border-color:transparent}
+.btn.warn,.btn.warn:hover{background:#92400e;color:#fff;border-color:transparent}
+.btn.bad,.btn.bad:hover{background:#b91c1c;color:#fff;border-color:transparent}
+.modal{min-width:0;overflow-wrap:anywhere;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px)}
+.modal :focus-visible{outline:2px solid #2563eb;outline-offset:2px}
+.modal h3:focus{outline:none}
+@media(max-width:768px){
+  .overlay{padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .modal{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-bottom));padding:14px 12px;overscroll-behavior:contain}
+  .modal .mx{width:40px;height:40px;top:8px;right:8px}
+  .modal h3{padding-right:44px}
+  .modal .mfoot,.row,.vhead{flex-wrap:wrap}
+  .modal .mfoot .btn{min-width:110px}
+  .card,.sect,.vhead,.row{min-width:0}
+  .tscroll,.p6-wrapper,.mtk-admin-wrapper,.sched-scroll{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .modal input,.modal select,.modal textarea{font-size:16px}
+}
 </style>
 </head>
 <body class="auth">
@@ -701,19 +721,49 @@ t.querySelector('button').onclick=()=>t.remove();
 $('toasts').appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(()=>t.remove(),320);},type==='error'?7000:4200);
 }
 const ok=m=>toast(m,'success'),bad=m=>toast(m,'error'),warn=m=>toast(m,'warn'),info=m=>toast(m,'info');
+let modalSequence=0;
+function modalTop(){const all=document.querySelectorAll('#modalRoot .overlay');return all[all.length-1]||null;}
+function modalFocus(el){if(el&&el.isConnected&&typeof el.focus==='function'){try{el.focus({preventScroll:true});}catch(e){el.focus();}}}
 function openModal(html,opts={}){
+const previous=modalTop(), opener=document.activeElement;
 const ov=document.createElement('div');ov.className='overlay';if(opts.id)ov.id=opts.id;
-ov.innerHTML='<div class="modal" style="max-width:'+(opts.w||560)+'px"><button class="mx" data-act="mclose" aria-label="Закрыть">✕</button>'+html+'</div>';
+ov._returnFocus=opener;
+ov.innerHTML='<div class="modal" role="dialog" aria-modal="true" tabindex="-1" style="max-width:'+(opts.w||560)+'px"><button class="mx" data-act="mclose" aria-label="Закрыть">✕</button>'+html+'</div>';
+const dialog=ov.querySelector('.modal'), title=dialog.querySelector('h3,.game-pref-detail-title');
+if(title){title.id='dialog-title-'+(++modalSequence);title.tabIndex=-1;dialog.setAttribute('aria-labelledby',title.id);}
+else dialog.setAttribute('aria-label',opts.label||'Диалог');
 ov.addEventListener('click',e=>{if(e.target===ov)closeModal(ov);});
-$('modalRoot').appendChild(ov);document.body.classList.add('modal-open');return ov;
+$('modalRoot').appendChild(ov);document.body.classList.add('modal-open');
+if(previous){const d=previous.querySelector('.modal');if(d)d.setAttribute('aria-modal','false');}
+modalFocus(title||dialog);return ov;
 }
 function closeModal(ov){
 if(typeof ov==='string')ov=$(ov);
-if(!ov){const all=document.querySelectorAll('#modalRoot .overlay');ov=all[all.length-1];}
-if(ov&&ov.remove)ov.remove();
-if(!document.querySelector('#modalRoot .overlay'))document.body.classList.remove('modal-open');
+if(!ov)ov=modalTop();
+if(!ov)return;
+const wasTop=ov===modalTop(), opener=ov._returnFocus;
+if(ov.remove)ov.remove();
+const top=modalTop();
+if(!top)document.body.classList.remove('modal-open');
+else {const d=top.querySelector('.modal');if(d)d.setAttribute('aria-modal','true');}
+if(wasTop){if(opener&&opener.isConnected&&(!top||top.contains(opener)))modalFocus(opener);else if(top)modalFocus(top.querySelector('.modal'));}
 }
-function closeAllModals(){$('modalRoot').innerHTML='';document.body.classList.remove('modal-open');}
+function closeAllModals(){
+const root=$('modalRoot'), first=root.querySelector('.overlay'), opener=first&&first._returnFocus;
+root.innerHTML='';document.body.classList.remove('modal-open');if(first)modalFocus(opener);
+}
+document.addEventListener('keydown',e=>{
+const top=modalTop();if(!top)return;
+if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeModal(top);return;}
+if(e.key!=='Tab')return;
+const dialog=top.querySelector('.modal');
+const items=[...dialog.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')].filter(el=>!el.disabled&&el.tabIndex>=0&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');
+if(!items.length){e.preventDefault();modalFocus(dialog);return;}
+const i=items.indexOf(document.activeElement);
+if(i<0||(!e.shiftKey&&i===items.length-1)||(e.shiftKey&&i===0)){
+e.preventDefault();modalFocus(e.shiftKey?items[items.length-1]:items[0]);
+}
+},true);
 function confirmDlg(text,onYes,danger){
 openModal('<h3>Подтверждение</h3><p style="white-space:pre-wrap;font-size:14px;margin:0 0 6px">'+esc(text)+'</p><div class="mfoot"><button class="btn" data-act="mclose">Отмена</button><button class="btn '+(danger?'bad':'pri')+'" id="cfYes">Подтвердить</button></div>');
 $('cfYes').onclick=()=>{closeModal();onYes();};
@@ -890,7 +940,8 @@ location.reload();
 
 async function loadAllData(){
 if(!S.name)return;
-try{const d=await api('getCurrentData',S.name);S.parts=d||{};S.tried={};}catch(e){S.parts={};}
+S.parts={};S.tried={};
+try{await api('getCurrentData',S.name,true);}catch(e){console.warn('Не удалось подготовить личные данные');}
 }
 function navActions(){
 const a=[{k:'home',i:'🏠',t:'Главная'},{k:'p1',i:'💰',t:'Зарплата'},{k:'p2',i:'📅',t:'График'},{k:'p3',i:'📊',t:'Меткарики'},{k:'p11',i:'📦',t:'Инвент'},{k:'p4',i:'📋',t:'Категории'},{k:'p5',i:'🏷️',t:'Расписание'},{k:'p6',i:'👥',t:'График сотрудников'},{k:'p7',i:'🗒️',t:'Ответы на форму'}];
@@ -2332,29 +2383,41 @@ async function openSchedule(day){
 closeAllModals();S.view='p9';setNav('more');S.sched.day=day;
 $('view').innerHTML='<div class="card"><div class="vhead"><h3>📝 Редактирование расписания</h3><button class="btn sm" data-act="'+(S.assign&&S.assign.workflowActive?'assignQuit':'nav')+'" '+(S.assign&&S.assign.workflowActive?'':'data-nav="home"')+'>← Назад</button></div><div id="schedLoad" class="small mut" style="margin-bottom:8px"><span class="spin"></span> Загрузка дней…</div><div id="schedBody"></div></div>';
 if(S.assign&&S.assign.workflowActive){
-  const allowed=S.assign.dayNames||[];
-  if(allowed.indexOf(day)<0)day=allowed[0];
-  S.sched.day=day;
-  const msg=$('schedLoad');if(msg)msg.textContent='Предварительная расстановка · '+S.assign.label+' · изменения ещё не сохранены';
+  const allowed=S.assign.dayNames||[];if(allowed.indexOf(day)<0)day=allowed[0];
+  S.sched.day=day;const msg=$('schedLoad');if(msg)msg.textContent='Предварительная расстановка · '+S.assign.label+' · изменения ещё не сохранены';
   renderScheduleDay(day);return;
 }
-if(S.sched.loading)return;S.sched.loading=true;
+if(S.sched.loading)return;
+if(S.sched.headers&&DAYS.every(d=>S.sched.days[d])){const el=$('schedLoad');if(el)el.textContent='✅ Все дни загружены';renderScheduleDay(day);return;}
+S.sched.loading=true;
+const started=performance.now();let responseBytes=0, batchMs=0;
 try{
-if(!S.sched.headers)S.sched.headers=await api('getScheduleHeaders');
-let loaded=0;
-for(const d of DAYS){
-if(!S.sched.days[d]){
-try{const data=await api('getScheduleDataForDay',d);
-if(data&&!data.error){S.sched.days[d]=data;S.sched.dirty[d]=false;normalizeDay(d,data);}}catch(e){console.warn(d,e.message);}
-}
-loaded++;const el=$('schedLoad');if(el)el.innerHTML='<span class="spin"></span> Загружено '+loaded+' из 7 дней…';
-if(loaded===1&&S.sched.days[day])renderScheduleDay(day);
-}
-S.sched.loading=false;
-const el=$('schedLoad');if(el)el.textContent='✅ Все дни загружены';
-if(S.sched.days[day])renderScheduleDay(day);
-else $('schedBody').innerHTML='<div class="err">Не удалось загрузить данные дня «'+esc(day)+'».</div>';
-}catch(e){S.sched.loading=false;const b=$('schedBody');if(b)b.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
+  const batchStarted=performance.now();
+  const response=await api('getScheduleHeaders',true);
+  batchMs=performance.now()-batchStarted;
+  if(response&&response.headers){
+    S.sched.headers=response.headers;
+    const days=(response.batch&&response.batch.days)||{};
+    DAYS.forEach(d=>{const data=days[d];if(!S.sched.days[d]&&data&&!data.error){S.sched.days[d]=data;S.sched.dirty[d]=false;normalizeDay(d,data);}});
+  }else if(Array.isArray(response))S.sched.headers=response;
+  else if(response&&response.error)throw new Error(response.error);
+  try{responseBytes=new TextEncoder().encode(JSON.stringify(response)).length;}catch(e){}
+  const missing=DAYS.filter(d=>!S.sched.days[d]);
+  // Совместимость с предыдущей версией сервера и повторная загрузка отдельных дней.
+  await Promise.all(missing.map(async d=>{
+    try{const data=await api('getScheduleDataForDay',d);
+      if(data&&!data.error){S.sched.days[d]=data;S.sched.dirty[d]=false;normalizeDay(d,data);}
+    }catch(e){console.warn('Не удалось загрузить день',d);}
+  }));
+  const el=$('schedLoad'), current=S.sched.day, complete=DAYS.every(d=>S.sched.days[d]);
+  if(el)el.textContent=complete?'✅ Все дни загружены':'⚠️ Не все дни загружены. Откройте расписание повторно.';
+  if(S.view==='p9'){
+    if(S.sched.days[current])renderScheduleDay(current);
+    else if($('schedBody'))$('schedBody').innerHTML='<div class="err">Не удалось загрузить данные дня «'+esc(current)+'».</div>';
+  }
+  console.info('Расписание загружено', {batchMs:Math.round(batchMs),totalMs:Math.round(performance.now()-started),responseBytes,fallbackDays:missing.length});
+}catch(e){const body=$('schedBody');if(S.view==='p9'&&body)body.innerHTML='<div class="err">'+esc(e.message)+'</div>';}
+finally{S.sched.loading=false;}
 }
 
 function normalizeDay(day,data){
